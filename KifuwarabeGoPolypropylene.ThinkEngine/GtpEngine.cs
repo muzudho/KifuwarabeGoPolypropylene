@@ -4,7 +4,9 @@ namespace KifuwarabeGoPolypropylene.ThinkEngine;
 public sealed class GtpEngine
 {
     private const string Columns = "ABCDEFGHJKLMNOPQRST";
-    private static readonly string[] Commands = ["protocol_version", "name", "version", "known_command", "list_commands", "boardsize", "clear_board", "komi", "play", "genmove", "cgos-genmove_analyze", "showboard", "final_score", "kfw-lessons", "quit"];
+    private static readonly string[] Commands = ["protocol_version", "name", "version", "known_command", "list_commands", "boardsize", "clear_board", "komi", "play", "genmove", "cgos-genmove_analyze", "showboard", "final_score", "kfw-lessons", "kfw-options", "kfw-get-option", "kfw-set-option", "quit"];
+    private const string MoveTimeOption = "MaxThinkingTimePerMoveSeconds";
+    private double maxThinkingTimePerMoveSeconds = 7.5;
     private readonly BattleLessons lessons = new();
     private Board board = new(19);
     private double komi;
@@ -30,7 +32,7 @@ public sealed class GtpEngine
     }
     private string Execute(string command, string[] args)
     {
-        int expected = command switch { "boardsize" or "komi" or "genmove" or "cgos-genmove_analyze" or "known_command" => 1, "play" => 2, _ => 0 };
+        int expected = command switch { "boardsize" or "komi" or "genmove" or "cgos-genmove_analyze" or "known_command" or "kfw-get-option" => 1, "play" or "kfw-set-option" => 2, _ => 0 };
         if (!Commands.Contains(command)) throw new ArgumentException("unknown command");
         if (args.Length != expected) throw new ArgumentException("invalid arguments");
         switch (command)
@@ -44,6 +46,20 @@ public sealed class GtpEngine
                 return board.ScoreTerritory(komi).Result;
             case "known_command": return Commands.Contains(args[0]) ? "true" : "false";
             case "list_commands": return string.Join('\n', Commands);
+            case "kfw-options":
+                return System.Text.Json.JsonSerializer.Serialize(new { version = 1, options = new[] {
+                    new { id = MoveTimeOption, label = "Max thinking time per move (seconds)", type = "string",
+                        @default = "7.5", value = maxThinkingTimePerMoveSeconds.ToString("R", CultureInfo.InvariantCulture) } } });
+            case "kfw-get-option":
+                if (args[0] != MoveTimeOption) throw new ArgumentException("unknown option");
+                return maxThinkingTimePerMoveSeconds.ToString("R", CultureInfo.InvariantCulture);
+            case "kfw-set-option":
+                if (args[0] != MoveTimeOption) throw new ArgumentException("unknown option");
+                if (!double.TryParse(args[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double seconds)
+                    || !double.IsFinite(seconds) || seconds < 0.001 || seconds > 7.5)
+                    throw new ArgumentException("thinking time must be between 0.001 and 7.5 seconds");
+                maxThinkingTimePerMoveSeconds = seconds;
+                return "";
             case "boardsize":
                 if (!int.TryParse(args[0], out int size) || size < 2 || size > 19) throw new ArgumentException("unacceptable size");
                 board = new Board(size) { Lessons = lessons }; return "";
@@ -56,11 +72,11 @@ public sealed class GtpEngine
                 if (board.ReachedMoveLimit) throw new ArgumentException("game finished at 400 moves");
                 if (!board.Play(Color(args[0]), ParseVertex(args[1]))) throw new ArgumentException("illegal move");
                 return "";
-            case "genmove": return FormatVertex(board.Generate(Color(args[0])));
+            case "genmove": return FormatVertex(board.Generate(Color(args[0]), TimeSpan.FromSeconds(maxThinkingTimePerMoveSeconds)));
             case "cgos-genmove_analyze":
                 int color = Color(args[0]);
                 // 通常genmoveと同じ一手を一度だけ適用し、着手後の盤上石数を返す。
-                string move = FormatVertex(board.Generate(color));
+                string move = FormatVertex(board.Generate(color, TimeSpan.FromSeconds(maxThinkingTimePerMoveSeconds)));
                 var stones = board.CountStones();
                 int own = color == 1 ? stones.Black : stones.White;
                 int total = stones.Black + stones.White;

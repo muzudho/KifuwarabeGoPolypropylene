@@ -10,6 +10,18 @@ internal static class SelfTest
             if (!ok) throw new InvalidOperationException("FAIL: " + name);
             count++;
         }
+        string timeId = "MaxThinkingTimePerMoveSeconds";
+        Check(Exchange($"kfw-get-option {timeId}\n") == "= 7.5\n\n", "move time default is fractional seconds");
+        Check(Exchange($"kfw-set-option {timeId} 0.125\nclear_board\nboardsize 19\nkfw-get-option {timeId}\n")
+            .EndsWith("= 0.125\n\n"), "move time persists through board reset");
+        foreach (string invalidTime in new[] { "NaN", "Infinity", "-1", "0", "8", "7,5", "text" })
+        {
+            string response = Exchange($"kfw-set-option {timeId} 0.5\nkfw-set-option {timeId} {invalidTime}\nkfw-get-option {timeId}\n");
+            Check(response.Contains("? thinking time") && response.EndsWith("= 0.5\n\n"), "invalid time does not change budget: " + invalidTime);
+        }
+        Check(Exchange("kfw-options\n").Contains("Max thinking time per move (seconds)"), "move time advertised to GUI");
+        Check(Exchange($"kfw-set-option {timeId} 0.001\ngenmove b\ncgos-genmove_analyze w\n")
+            .Split('\n').All(line => !line.StartsWith('?')), "normal and analyzed generation accept short budget");
         foreach (int timedColor in new[] { 1, 2 })
         {
             var timed = new Board(19);

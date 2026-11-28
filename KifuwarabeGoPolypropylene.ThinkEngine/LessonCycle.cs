@@ -95,7 +95,7 @@ internal static class LessonCycle
             provisionallyScoredGames = completed + moveLimits, moveLimit = Board.MoveLimit,
             repeatedPositions = repeated, elapsedSeconds = timer.Elapsed.TotalSeconds,
             byBoardSize = bySize.Select(pair => new { size = pair.Key, games = pair.Value[0], completed = pair.Value[1], moveLimits = pair.Value[2], repeats = pair.Value[3] }),
-            engineVersion = "0.4.0", rules = "Pure Go Pancake: avoid own protected territory; territory plus prisoners and komi; simple ko; 400 plies",
+            engineVersion = "0.3.0", rules = "Pure Go Pancake: avoid own protected territory; territory plus prisoners and komi; simple ko; 400 plies",
             komi = 0, note = "Two passes or 400 plies: provisional territory score. Dead-stone removal and seki adjudication are not implemented. Not full Japanese rules. Timeout is not adjudicated."
         };
         string json = JsonSerializer.Serialize(summary, new JsonSerializerOptions { WriteIndented = true });

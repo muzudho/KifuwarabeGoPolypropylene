@@ -34,6 +34,25 @@ public static class SplitShapePattern
 {
     /// <summary>
     ///     <pre>
+    ///         ［戦術#44・隔離試作］斜めの味方への片方の橋を敵が占める形。
+    ///             . x
+    ///             T o
+    ///         xは自石、oは敵石、Tは候補。空点条件も八対称で確認する。
+    ///         一致だけで悪手や捕獲とせず、別の連絡・取り・救出を評価側で比較する。
+    ///     </pre>
+    /// </summary>
+    public static bool MatchesBlockedDiagonal(ReadOnlySpan<int> cells, int size, int color, int target)
+    {
+        if (!LocalPatternMatcher.IsTargetValid(cells,size,color,target)) return false;
+        for (int symmetry=0;symmetry<8;symmetry++)
+            if (LocalPatternMatcher.HasStone(cells,size,target,1,1,color,symmetry)
+                && LocalPatternMatcher.HasStone(cells,size,target,1,0,3-color,symmetry)
+                && LocalPatternMatcher.HasStone(cells,size,target,0,1,0,symmetry)) return true;
+        return false;
+    }
+
+    /// <summary>
+    ///     <pre>
     ///         ［割かれ形］敵の連を自分からまたぐ候補T。
     ///             . T
     ///             o o

@@ -10,6 +10,7 @@ internal static class SelfTest
             if (!ok) throw new InvalidOperationException("FAIL: " + name);
             count++;
         }
+        LargeChainRescueRegression.Run(Check);
         string timeId = ResearchSettings.MoveTimeId;
         Check(Exchange($"kfw-get-option {timeId}\n") == "= 7.5\n\n", "move time default is fractional seconds");
         var settingsPath = Path.GetTempFileName();
@@ -410,9 +411,8 @@ internal static class SelfTest
             var plain = new Board(size);
             Check(new[] { target + 1, target + size, target + size + 1 }.All(p => plain.Play(color, p)), "tactic#20 plain fixture legal");
             string before = plain.PositionKey; int countBefore = plain.MoveCount;
-            Check(plain.ShouldDeferDumpling(color, target) == (size == 9), "tactic#20 limited to nine lines");
+            Check(plain.ShouldDeferDumpling(color, target), "tactic#20 defers plain dumpling on nine and nineteen lines");
             Check(plain.PositionKey == before && plain.MoveCount == countBefore, "tactic#20 observation leaves root unchanged");
-            if (size != 9) continue;
             var capture = new Board(size);
             Check(capture.Play(3 - color, target - 1)
                 && new[] { target + 1, target + size, target + size + 1, target - 2, target - 1 - size, target - 1 + size }.All(p => capture.Play(color, p)), "tactic#20 capture fixture legal");

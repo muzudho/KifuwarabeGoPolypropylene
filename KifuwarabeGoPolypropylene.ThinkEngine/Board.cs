@@ -483,11 +483,13 @@ public sealed class Board(int size)
     }
 
     // 戦術#5: 今すぐ取られる複数石を、安全な二呼吸点以上へ救出する。
-    // 戦術#42：二呼吸点の小連に三手で取られる脅威がある場合の限定救出。
+    // 戦術#42/#45：二呼吸点の連に三手捕獲の脅威がある場合の限定救出。
+    // 攻めは対象連の呼吸点、防御は全合法手とパス。探索打切りは不明として採用しない。
+    // 三手の脅威を解消しても、無条件の生存を保証するものではない。
     internal HashSet<int> TwoLibertyRescuePoints(int color)
     {
         var result = new HashSet<int>();
-        if (Size != 9 || IsFinished) return result;
+        if ((Size != 9 && Size != 19) || IsFinished) return result;
         Board Clone(Board b) { var c = b.Copy(); c.history.UnionWith(b.history); return c; }
         (bool forced, bool cutoff) Read(Board root, int anchor, HashSet<int> original)
         {
@@ -520,7 +522,8 @@ public sealed class Board(int size)
         {
             if (cells[anchor] != color || seen.Contains(anchor)) continue;
             var group = Group(cells, anchor).stones; seen.UnionWith(group);
-            if (group.Count is < 2 or > 6 || HasTwoEyes(color, anchor)) continue;
+            // 19路は大連7～32石に限定。9路の既存範囲2～6石を維持する。
+            if (group.Count < (Size == 19 ? 7 : 2) || group.Count > (Size == 19 ? 32 : 6) || HasTwoEyes(color, anchor)) continue;
             var liberties = NeighborsOfGroup(anchor).Distinct().Take(3).ToArray();
             if (liberties.Length != 2) continue;
             var threat = Read(this, anchor, group);
@@ -650,7 +653,7 @@ public sealed class Board(int size)
     // 必要な連絡や長期の損得すべてを判定するものではない。
     internal bool ShouldDeferDumpling(int color, int point)
     {
-        if (Size != 9 || !KifuwarabeGoPolypropylene.Domain.LocalPatterns.DumplingStones.DumplingStonesPattern.Matches(cells, Size, color, point)) return false;
+        if (Size is not (9 or 19) || !KifuwarabeGoPolypropylene.Domain.LocalPatterns.DumplingStones.DumplingStonesPattern.Matches(cells, Size, color, point)) return false;
         var trial = Copy();
         if (!trial.Play(color, point)
             || trial.cells.Count(c => c == 3 - color) < cells.Count(c => c == 3 - color)) return false;
@@ -769,7 +772,17 @@ public sealed class Board(int size)
     {
         bool openSplit = Size == 9 && KifuwarabeGoPolypropylene.Domain.LocalPatterns.SplitShape.SplitShapePattern.MatchesOneSpace(cells,Size,color,point);
         bool blockedSplit = Size is 9 or 19 && !Neighbors(point).Any(p => cells[p] == color) && KifuwarabeGoPolypropylene.Domain.LocalPatterns.SplitShape.SplitShapePattern.MatchesBlockedOneSpace(cells,Size,color,point);
-        if (!openSplit && !blockedSplit) return false;
+        bool blockedDiagonal = Size == 19 && !Neighbors(point).Any(q => cells[q] == color)
+            && KifuwarabeGoPolypropylene.Domain.LocalPatterns.SplitShape.SplitShapePattern.MatchesBlockedDiagonal(cells,Size,color,point);
+        if (blockedDiagonal)
+        {
+            int x=point%Size,y=point/Size;
+            // 別方向に二つの空いた橋があるコスミまで後回しにしない。
+            foreach(int dx in new[]{-1,1}) foreach(int dy in new[]{-1,1})
+                if ((uint)(x+dx)<(uint)Size && (uint)(y+dy)<(uint)Size
+                    && At(x+dx,y+dy)==color && At(x+dx,y)==0 && At(x,y+dy)==0) blockedDiagonal=false;
+        }
+        if (!openSplit && !blockedSplit && !blockedDiagonal) return false;
         if (HasRecoverableSplitWithKosumi(color, point)) return false;
         if (Neighbors(point).Any(p => cells[p] == color && HasTwoEyes(color, p))) return false;
         var trial = Copy();

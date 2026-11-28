@@ -10,17 +10,34 @@ internal static class SelfTest
             if (!ok) throw new InvalidOperationException("FAIL: " + name);
             count++;
         }
-        string timeId = "MaxThinkingTimePerMoveSeconds";
+        string timeId = ResearchSettings.MoveTimeId;
         Check(Exchange($"kfw-get-option {timeId}\n") == "= 7.5\n\n", "move time default is fractional seconds");
-        Check(Exchange($"kfw-set-option {timeId} 0.125\nclear_board\nboardsize 19\nkfw-get-option {timeId}\n")
-            .EndsWith("= 0.125\n\n"), "move time persists through board reset");
-        foreach (string invalidTime in new[] { "NaN", "Infinity", "-1", "0", "8", "7,5", "text" })
+        var settingsPath = Path.GetTempFileName();
+        File.Delete(settingsPath);
+        try
         {
-            string response = Exchange($"kfw-set-option {timeId} 0.5\nkfw-set-option {timeId} {invalidTime}\nkfw-get-option {timeId}\n");
-            Check(response.Contains("? thinking time") && response.EndsWith("= 0.5\n\n"), "invalid time does not change budget: " + invalidTime);
+            Check(ResearchSettings.Load(settingsPath).MaxThinkingTimePerMoveSeconds == 7.5, "missing settings use the default");
+            ResearchSettings.Set(settingsPath, timeId, "0.125");
+            var configured = ResearchSettings.Load(settingsPath).MaxThinkingTimePerMoveSeconds;
+            Check(configured == 0.125, "configured move time survives a new load");
+            Check(Exchange($"kfw-set-option {timeId} 0.5\nclear_board\nboardsize 19\nkfw-get-option {timeId}\n", configured)
+                .StartsWith("? externally managed") &&
+                Exchange($"clear_board\nboardsize 19\nkfw-get-option {timeId}\n", configured).EndsWith("= 0.125\n\n"),
+                "GTP cannot change the configured move time");
+            foreach (string invalidTime in new[] { "NaN", "Infinity", "-1", "0", "8", "7,5", "text" })
+            {
+                bool rejected = false;
+                try { ResearchSettings.Set(settingsPath, timeId, invalidTime); }
+                catch (ArgumentException) { rejected = true; }
+                Check(rejected && ResearchSettings.Load(settingsPath).MaxThinkingTimePerMoveSeconds == configured,
+                    "invalid time does not change stored budget: " + invalidTime);
+            }
+            string options = Exchange("kfw-options\n", configured);
+            Check(options.Contains("\"externallyManaged\":true") && options.Contains("\"value\":\"0.125\""),
+                "GUI receives the effective value and its external management flag");
         }
-        Check(Exchange("kfw-options\n").Contains("Max thinking time per move (seconds)"), "move time advertised to GUI");
-        Check(Exchange($"kfw-set-option {timeId} 0.001\ngenmove b\ncgos-genmove_analyze w\n")
+        finally { File.Delete(settingsPath); }
+        Check(Exchange("genmove b\ncgos-genmove_analyze w\n", 0.001)
             .Split('\n').All(line => !line.StartsWith('?')), "normal and analyzed generation accept short budget");
         foreach (int timedColor in new[] { 1, 2 })
         {
@@ -745,10 +762,10 @@ internal static class SelfTest
         var full = new Board(2);
         Check(full.Play(1, 0) && full.Play(1, 1) && full.Play(1, 2), "fill board");
         Check(full.Generate(1) is null, "no legal move passes");
-        string Exchange(string commands)
+        string Exchange(string commands, double seconds = ResearchSettings.DefaultMoveTime)
         {
             var output = new StringWriter();
-            new GtpEngine().Run(new StringReader(commands), output);
+            new GtpEngine(seconds).Run(new StringReader(commands), output);
             return output.ToString();
         }
         Check(Exchange("# comment\n1 protocol_version\nboardsize 5\nplay b D4\n2 genmove w\nquit\nname\n") == "=1 2\n\n=\n\n=\n\n=2 A1\n\n=\n\n", "GTP framing, ids, comments, generation, quit");

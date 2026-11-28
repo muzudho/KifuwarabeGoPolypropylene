@@ -5,12 +5,18 @@ public sealed class GtpEngine
 {
     private const string Columns = "ABCDEFGHJKLMNOPQRST";
     private static readonly string[] Commands = ["protocol_version", "name", "version", "known_command", "list_commands", "boardsize", "clear_board", "komi", "play", "genmove", "cgos-genmove_analyze", "showboard", "final_score", "kfw-lessons", "kfw-options", "kfw-get-option", "kfw-set-option", "quit"];
-    private const string MoveTimeOption = "MaxThinkingTimePerMoveSeconds";
-    private double maxThinkingTimePerMoveSeconds = 7.5;
+    private const string MoveTimeOption = ResearchSettings.MoveTimeId;
+    private readonly double maxThinkingTimePerMoveSeconds;
     private readonly BattleLessons lessons = new();
     private Board board = new(19);
     private double komi;
-    public GtpEngine() { board = new Board(19) { Lessons = lessons }; }
+    public GtpEngine(double maxThinkingTimePerMoveSeconds = ResearchSettings.DefaultMoveTime)
+    {
+        if (!ResearchSettings.IsValidMoveTime(maxThinkingTimePerMoveSeconds))
+            throw new ArgumentOutOfRangeException(nameof(maxThinkingTimePerMoveSeconds));
+        this.maxThinkingTimePerMoveSeconds = maxThinkingTimePerMoveSeconds;
+        board = new Board(19) { Lessons = lessons };
+    }
     public void Run(TextReader input, TextWriter output)
     {
         while (input.ReadLine() is { } line)
@@ -49,17 +55,14 @@ public sealed class GtpEngine
             case "kfw-options":
                 return System.Text.Json.JsonSerializer.Serialize(new { version = 1, options = new[] {
                     new { id = MoveTimeOption, label = "Max thinking time per move (seconds)", type = "string",
-                        @default = "7.5", value = maxThinkingTimePerMoveSeconds.ToString("R", CultureInfo.InvariantCulture) } } });
+                        @default = ResearchSettings.DefaultMoveTime.ToString("R", CultureInfo.InvariantCulture),
+                        value = maxThinkingTimePerMoveSeconds.ToString("R", CultureInfo.InvariantCulture), externallyManaged = true } } });
             case "kfw-get-option":
                 if (args[0] != MoveTimeOption) throw new ArgumentException("unknown option");
                 return maxThinkingTimePerMoveSeconds.ToString("R", CultureInfo.InvariantCulture);
             case "kfw-set-option":
                 if (args[0] != MoveTimeOption) throw new ArgumentException("unknown option");
-                if (!double.TryParse(args[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double seconds)
-                    || !double.IsFinite(seconds) || seconds < 0.001 || seconds > 7.5)
-                    throw new ArgumentException("thinking time must be between 0.001 and 7.5 seconds");
-                maxThinkingTimePerMoveSeconds = seconds;
-                return "";
+                throw new ArgumentException("externally managed; use --set-research-option on this engine");
             case "boardsize":
                 if (!int.TryParse(args[0], out int size) || size < 2 || size > 19) throw new ArgumentException("unacceptable size");
                 board = new Board(size) { Lessons = lessons }; return "";

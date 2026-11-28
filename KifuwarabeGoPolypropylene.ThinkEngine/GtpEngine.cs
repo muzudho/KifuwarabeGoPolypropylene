@@ -10,10 +10,13 @@ public sealed class GtpEngine
     private readonly BattleLessons lessons = new();
     private Board board = new(19);
     private double komi;
-    public GtpEngine(double maxThinkingTimePerMoveSeconds = ResearchSettings.DefaultMoveTime)
+    private string scoringRule;
+    public GtpEngine(double maxThinkingTimePerMoveSeconds = ResearchSettings.DefaultMoveTime, string scoringRule = ScoringRules.Japanese)
     {
         if (!ResearchSettings.IsValidMoveTime(maxThinkingTimePerMoveSeconds))
             throw new ArgumentOutOfRangeException(nameof(maxThinkingTimePerMoveSeconds));
+        if (!ScoringRules.IsValid(scoringRule)) throw new ArgumentException("invalid scoring rule");
+        this.scoringRule = scoringRule;
         this.maxThinkingTimePerMoveSeconds = maxThinkingTimePerMoveSeconds;
         board = new Board(19) { Lessons = lessons };
     }
@@ -49,18 +52,29 @@ public sealed class GtpEngine
             case "kfw-lessons": return System.Text.Json.JsonSerializer.Serialize(board.Lessons.Reports);
             case "final_score":
                 if (!board.IsFinished) throw new ArgumentException("game not finished; pass twice or reach 400 moves");
-                return board.ScoreTerritory(komi).Result;
+                return scoringRule == ScoringRules.PureGo ? board.CountStones().Result : board.ScoreTerritory(komi).Result;
             case "known_command": return Commands.Contains(args[0]) ? "true" : "false";
             case "list_commands": return string.Join('\n', Commands);
             case "kfw-options":
-                return System.Text.Json.JsonSerializer.Serialize(new { version = 1, options = new[] {
+                return System.Text.Json.JsonSerializer.Serialize(new { version = 1, options = new object[] {
                     new { id = MoveTimeOption, label = "Max thinking time per move (seconds)", type = "string",
                         @default = ResearchSettings.DefaultMoveTime.ToString("R", CultureInfo.InvariantCulture),
-                        value = maxThinkingTimePerMoveSeconds.ToString("R", CultureInfo.InvariantCulture), externallyManaged = true } } });
+                        value = maxThinkingTimePerMoveSeconds.ToString("R", CultureInfo.InvariantCulture), externallyManaged = true },
+                    new { id = ScoringRules.OptionId, label = "得点ルール", type = "combo",
+                        @default = ScoringRules.Japanese, value = scoringRule,
+                        vars = new[] { ScoringRules.PureGo, ScoringRules.Japanese } } } });
             case "kfw-get-option":
+                if (args[0] == ScoringRules.OptionId) return scoringRule;
                 if (args[0] != MoveTimeOption) throw new ArgumentException("unknown option");
                 return maxThinkingTimePerMoveSeconds.ToString("R", CultureInfo.InvariantCulture);
             case "kfw-set-option":
+                if (args[0] == ScoringRules.OptionId)
+                {
+                    if (!ScoringRules.IsValid(args[1])) throw new ArgumentException("invalid scoring rule");
+                    if (board.MoveCount != 0) throw new ArgumentException("scoring rule applies only before the game starts; clear_board first");
+                    scoringRule = args[1];
+                    return "";
+                }
                 if (args[0] != MoveTimeOption) throw new ArgumentException("unknown option");
                 throw new ArgumentException("externally managed; use --set-research-option on this engine");
             case "boardsize":
@@ -83,14 +97,18 @@ public sealed class GtpEngine
                 var stones = board.CountStones();
                 int own = color == 1 ? stones.Black : stones.White;
                 int total = stones.Black + stones.White;
+                double difference = scoringRule == ScoringRules.PureGo ? stones.Difference : board.ScoreTerritory(komi).Difference;
                 var analysis = System.Text.Json.JsonSerializer.Serialize(new
                 {
-                    comment = "石数の簡易評価（着手側視点）。winrateは盤上の自石割合で、勝つ確率ではありません。地・捕獲済み石・コミは含みません。",
-                    evaluation = "stone-count-ratio",
+                    comment = scoringRule == ScoringRules.PureGo
+                        ? "盤上石数の評価。winrateは盤上の自石割合で、勝つ確率ではありません。"
+                        : "地－自分のアゲハマ＋白のコミによる暫定評価。死石・セキ未判定。winrateは盤上の自石割合で、勝つ確率ではありません。",
+                    evaluation = scoringRule == ScoringRules.PureGo ? "stone-count-ratio" : "territory-minus-captured-stones",
+                    scoringRule,
                     perspective = "to-play",
                     blackStones = stones.Black,
                     whiteStones = stones.White,
-                    moves = new[] { new { move, score = color == 1 ? stones.Difference : -stones.Difference,
+                    moves = new[] { new { move, score = color == 1 ? difference : -difference,
                         winrate = total == 0 ? 0.5 : (double)own / total } }
                 });
                 return $"\n{analysis}\nplay {move}";

@@ -11,6 +11,30 @@ internal static class SelfTest
             count++;
         }
         LargeChainRescueRegression.Run(Check);
+        Check(new TerritoryScore(10, 10, 0, 1, 0).BlackScore == 9
+            && new TerritoryScore(10, 10, 0, 1, 0).Difference == -1, "one captured black stone costs black one point");
+        Check(new TerritoryScore(10, 10, 1, 0, 0).WhiteScore == 9
+            && new TerritoryScore(10, 10, 1, 0, 0).Difference == 1, "one captured white stone costs white one point");
+        Check(Exchange("kfw-get-option ScoringRule\n").Contains(ScoringRules.Japanese), "Japanese rule is default");
+        string scoreSetup = "boardsize 3\nkomi 6.5\nplay b A1\nplay w B1\nplay w A2\nplay b pass\nplay w pass\nfinal_score\n";
+        Check(Exchange(scoreSetup).EndsWith("= W+14.5\n\n"), "Japanese score counts territory captured black and komi once");
+        Check(Exchange("kfw-set-option ScoringRule きふわらべ流純碁ルール\n" + scoreSetup).EndsWith("= W+2\n\n"), "pure Go ignores territory prisoners and komi");
+        Check(Exchange("play b A1\nkfw-set-option ScoringRule きふわらべ流純碁ルール\nkfw-get-option ScoringRule\n").Contains("? scoring rule applies only before"), "reject midgame rule changes");
+        Check(Exchange("kfw-set-option ScoringRule invalid\nkfw-get-option ScoringRule\n").EndsWith("= " + ScoringRules.Japanese + "\n\n"), "invalid rule preserves default");
+        using (var optionJson = System.Text.Json.JsonDocument.Parse(Exchange("kfw-options\n")[2..].Trim()))
+        {
+            var rule = optionJson.RootElement.GetProperty("options").EnumerateArray().Single(x => x.GetProperty("id").GetString() == ScoringRules.OptionId);
+            Check(rule.GetProperty("type").GetString() == "combo"
+                && rule.GetProperty("default").GetString() == ScoringRules.Japanese
+                && rule.GetProperty("vars").GetArrayLength() == 2, "GUI scoring combo uses vars schema and Japanese default");
+        }
+        foreach (string side in new[] { "b", "w" })
+        {
+            var report = Exchange(scoreSetup + string.Concat(Enumerable.Repeat("play b pass\n", 395)) + $"cgos-genmove_analyze {side}\n").Split('\n').Single(x => x.StartsWith('{'));
+            using var parsed = System.Text.Json.JsonDocument.Parse(report);
+            Check(parsed.RootElement.GetProperty("moves")[0].GetProperty("score").GetDouble() == (side == "b" ? -14.5 : 14.5), "Japanese telemetry includes captured stone and komi with mover perspective");
+        }
+        Check(Exchange("kfw-set-option ScoringRule きふわらべ流純碁ルール\nclear_board\nboardsize 9\nkfw-get-option ScoringRule\n").EndsWith("= " + ScoringRules.PureGo + "\n\n"), "rule survives board resets");
         string timeId = ResearchSettings.MoveTimeId;
         Check(Exchange($"kfw-get-option {timeId}\n") == "= 7.5\n\n", "move time default is fractional seconds");
         var settingsPath = Path.GetTempFileName();
@@ -19,6 +43,9 @@ internal static class SelfTest
         {
             Check(ResearchSettings.Load(settingsPath).MaxThinkingTimePerMoveSeconds == 7.5, "missing settings use the default");
             ResearchSettings.Set(settingsPath, timeId, "0.125");
+            Check(ResearchSettings.Load(settingsPath).ScoringRule == ScoringRules.Japanese, "legacy settings default to Japanese");
+            ResearchSettings.Set(settingsPath, ScoringRules.OptionId, ScoringRules.PureGo);
+            Check(ResearchSettings.Load(settingsPath).ScoringRule == ScoringRules.PureGo, "scoring rule persists");
             var configured = ResearchSettings.Load(settingsPath).MaxThinkingTimePerMoveSeconds;
             Check(configured == 0.125, "configured move time survives a new load");
             Check(Exchange($"kfw-set-option {timeId} 0.5\nclear_board\nboardsize 19\nkfw-get-option {timeId}\n", configured)
@@ -816,15 +843,15 @@ internal static class SelfTest
         Check(Exchange("known_command cgos-genmove_analyze\n").Contains("= true"), "analysis command advertised");
         foreach (string side in new[] { "b", "w" })
         {
-            string setup = "boardsize 9\nkomi 7.5\nplay b A1\nplay w J9\n";
+            string setup = "kfw-set-option ScoringRule きふわらべ流純碁ルール\nboardsize 9\nkomi 7.5\nplay b A1\nplay w J9\n";
             string[] normal = Exchange(setup + $"genmove {side}\nshowboard\n").Split("\n\n");
             string[] analyzed = Exchange(setup + $"cgos-genmove_analyze {side}\nshowboard\n").Split("\n\n");
-            string[] lines = analyzed[4].Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            string[] lines = analyzed[5].Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             using var json = System.Text.Json.JsonDocument.Parse(lines.First(x => x.StartsWith('{')));
             var root = json.RootElement;
             var value = root.GetProperty("moves")[0];
-            Check(lines.Last() == "play " + normal[4][2..], "analysis chooses same move as genmove");
-            Check(normal[5] == analyzed[5], "analysis applies exactly one same move");
+            Check(lines.Last() == "play " + normal[5][2..], "analysis chooses same move as genmove");
+            Check(normal[6] == analyzed[6], "analysis applies exactly one same move");
             int black = root.GetProperty("blackStones").GetInt32(), white = root.GetProperty("whiteStones").GetInt32();
             int own = side == "b" ? black : white;
             Check(value.GetProperty("score").GetInt32() == (side == "b" ? black - white : white - black), "analysis score uses mover perspective");

@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 /// <summary>Options owned by this engine installation, beside its executable.</summary>
-internal sealed record ResearchSettings(int Version, double MaxThinkingTimePerMoveSeconds)
+internal sealed record ResearchSettings(int Version, double MaxThinkingTimePerMoveSeconds, string ScoringRule = ScoringRules.Japanese)
 {
     public const string MoveTimeId = "MaxThinkingTimePerMoveSeconds";
     public const double DefaultMoveTime = 7.5;
@@ -24,7 +24,7 @@ internal sealed record ResearchSettings(int Version, double MaxThinkingTimePerMo
         {
             using var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
             var settings = JsonSerializer.Deserialize<ResearchSettings>(stream, Json);
-            return settings is { Version: 1 } && IsValidMoveTime(settings.MaxThinkingTimePerMoveSeconds)
+            return settings is { Version: 1 } && IsValidMoveTime(settings.MaxThinkingTimePerMoveSeconds) && ScoringRules.IsValid(settings.ScoringRule)
                 ? settings : throw new InvalidDataException("Research options require version 1 and a move time between 0.001 and 7.5 seconds.");
         }
         catch (FileNotFoundException)
@@ -35,11 +35,19 @@ internal sealed record ResearchSettings(int Version, double MaxThinkingTimePerMo
 
     public static ResearchSettings Set(string path, string id, string value)
     {
-        if (id != MoveTimeId) throw new ArgumentException($"Unknown research option: {id}");
-        if (!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var seconds) || !IsValidMoveTime(seconds))
-            throw new ArgumentException("Thinking time must be between 0.001 and 7.5 seconds. Use a decimal point.");
-
-        var settings = Load(path) with { MaxThinkingTimePerMoveSeconds = seconds };
+        var settings = Load(path);
+        if (id == ScoringRules.OptionId)
+        {
+            if (!ScoringRules.IsValid(value)) throw new ArgumentException("invalid scoring rule");
+            settings = settings with { ScoringRule = value };
+        }
+        else if (id == MoveTimeId)
+        {
+            if (!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var seconds) || !IsValidMoveTime(seconds))
+                throw new ArgumentException("Thinking time must be between 0.001 and 7.5 seconds. Use a decimal point.");
+            settings = settings with { MaxThinkingTimePerMoveSeconds = seconds };
+        }
+        else throw new ArgumentException($"Unknown research option: {id}");
         var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {

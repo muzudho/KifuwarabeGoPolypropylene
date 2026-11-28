@@ -1,13 +1,13 @@
 # Queue a primary-slot change for the next wrapper launch; never interrupt a running game.
 [CmdletBinding(SupportsShouldProcess)]
 param(
-    [Parameter(Mandatory)][ValidateSet(1,2,3)][int]$Primary,
+    [Parameter(Mandatory)][ValidateRange(1,9)][int]$Primary,
     [string]$RootDirectory = 'D:\Projects\KifuwarabeGoPolypropylene',
     [string]$RequestId = ([guid]::NewGuid().ToString('N'))
 )
 $ErrorActionPreference = 'Stop'
 $config = Get-Content -LiteralPath (Join-Path $RootDirectory 'engine-switch.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-if (@($config.engines).Count -ne 3) { throw 'Exactly three engine slots are required.' }
+if (@($config.engines).Count -lt $Primary -or @($config.engines).Count -gt 9) { throw 'Requested slot must exist in a configuration of up to nine slots.' }
 $enginePath = [IO.Path]::GetFullPath([string]$config.engines[$Primary-1].path, $RootDirectory)
 $name = [IO.Path]::GetFileNameWithoutExtension($enginePath)
 $directory = [IO.Path]::GetDirectoryName($enginePath)

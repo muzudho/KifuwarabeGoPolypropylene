@@ -1,7 +1,7 @@
 # Copy one complete engine runtime into an explicitly selected slot.
 [CmdletBinding(SupportsShouldProcess)]
 param(
-    [Parameter(Mandatory)][ValidateSet(1, 2, 3)][int]$Slot,
+    [Parameter(Mandatory)][ValidateRange(1, 9)][int]$Slot,
     [string]$SourceDirectory = 'D:\github.com\muzudho\KifuwarabeGoPolypropylene\KifuwarabeGoPolypropylene.ThinkEngine\bin\Release\net10.0',
     [string]$DestinationRoot = 'D:\Projects\KifuwarabeGoPolypropylene'
 )

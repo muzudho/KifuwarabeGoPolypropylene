@@ -3395,6 +3395,28 @@ GitHub で公開できるのって docs フォルダーだけなんかな（＾�
 リンク切れを修正してくれだぜ（＾～＾）  
 
 
+（＾～＾）
+サンキューだぜ（＾▽＾）  
+D:\github.com\muzudho\KifuwarabeGoPolypropylene\docs\ref\tactics\1\index.html  
+の URL はどうなるんだぜ（＾～＾）？  
+
+
+［ー＿ー］
+GitHub Pagesで master の /docs を公開した場合は、このURLだぜ（＾▽＾）
+
+https://muzudho.github.io/KifuwarabeGoPolypropylene/ref/tactics/1/
+
+/docs がサイトの入口になるので、URLには docs を入れないぜ。公開設定・反映が済むまでは404になる場合があるぜ。
+
+
+（＾～＾）
+戦訓、戦術カードのドキュメントが素晴らしいぜ（＾▽＾）！  
+盤面の例も付けてくれるともっといいと思うぜ（＾▽＾）  
+`X` は黒石の着手、 `O` は白石の着手も説明を追加してくれだぜ（＾▽＾）  
+`.` は空点、 ` ` 空白はいずれでも可な（＾▽＾）  
+
+
+
 
 🌟テンプレート：  
 ［ー＿ー］戦訓カード、戦術カード作成中：定期タスク

@@ -6,6 +6,7 @@ import json
 ROOT = Path(__file__).resolve().parents[1] / "docs" / "ref"
 DATA = json.loads((ROOT / "cards.json").read_text(encoding="utf-8"))
 LABELS = {"lessons": "戦訓", "tactics": "戦術"}
+LEGEND = '<ul><li><code>x</code>：盤上の黒石。<code>o</code>：盤上の白石。</li><li><code>X</code>：黒石の着手。<code>O</code>：白石の着手。</li><li><code>.</code>：空点。</li><li>空白（スペース）：空点・黒石・白石のいずれでも可。パターン照合では、その交点の状態を条件にしません。</li><li><code>T</code>：着手候補。数字：応手や連絡点。</li></ul>'
 
 def save(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -34,7 +35,7 @@ intro = "戦訓は失敗を繰り返さないための記録、戦術は有望�
 body = f'<p class="eyebrow">公開カード集</p><h1>きふわらべの囲碁研究</h1><p class="lead">{intro}</p>'
 body += '<p>対象は主に９路盤と19路盤。各記事は、狙い・使い方・例外・検証の範囲をまとめています。番号は各系統で独立しており、後から記事を育てても番号を変えません。</p>'
 body += '<nav class="collections"><a href="lessons/index.html">戦訓カード７件</a><a href="tactics/index.html">戦術カード47件</a></nav>'
-body += '<h2>図の読み方</h2><p>空点は <code>.</code>、黒石は <code>x</code>、白石は <code>o</code>。大文字は注目する石、<code>T</code> は着手候補、数字は応手や連絡点です。列は I を飛ばし、左から A B C D E F G H J、段は下から数えます。</p>'
+body += '<h2>図の読み方</h2>' + LEGEND + '<p>列は I を飛ばし、左から A B C D E F G H J、段は下から数えます。</p>'
 body += '<h2>このカード集の使い方</h2><p>形は手掛かりであり、絶対的な着手命令ではありません。取り、救出、連絡、コウなどの事情で例外が生じます。二眼を確認できないことは死石の証明ではなく、一眼や呼吸点の多さだけで生存も保証できません。</p><p>「採用」「実装」は記載日の研究ソースでの状況を指します。配布版や、対局中に選択されているエンジンへの反映とは別です。短い読み・自己対局・固定局面の検証だけで、棋力向上や正式な勝敗を証明したとは扱いません。</p>'
 save(ROOT / "index.html", page("公開カード集", body, ""))
 related = {1:[8,11,23],2:[3,13,46],3:[7,29],4:[25,31],5:[15,42,47],6:[1,23],7:[3,32],8:[1,11],9:[42,45],10:[36,46],11:[1,8],12:[13,24],13:[12,14,24],14:[13,37],15:[5,36],16:[20,27],17:[19,38,44],18:[16,19,44],19:[17,18],20:[16,34,43],21:[9,35],22:[1,31,39],23:[1,28],24:[12,13],25:[26,41],26:[25,41],27:[16,42],28:[1,23],29:[3,22],30:[22,23],31:[22,39],32:[17,44],33:[9,44],34:[20,40],35:[18,21],36:[5,10,15],37:[14,22],38:[17,44],39:[22,31],40:[34,42],41:[25,26],42:[9,45],43:[18,20,27],44:[17,18,38],45:[5,42,47],46:[2,34],47:[5,45]}
@@ -52,7 +53,7 @@ for kind, label in LABELS.items():
         title = f'{label}#{n}：{c["title"]}'
         body = f'<nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">{label}一覧</a></nav><p class="eyebrow">{label}#{n}</p><h1>{html.escape(c["title"])}</h1><p class="lead">{html.escape(c["lead"])}</p>'
         if "diagram" in c:
-            body += f'<figure><pre>{html.escape(c["diagram"])}</pre><figcaption>{html.escape(c["caption"])}</figcaption></figure>'
+            body += f'<figure><pre>{html.escape(c["diagram"])}</pre><figcaption>{html.escape(c["caption"])}</figcaption></figure><details><summary>盤面図の記号</summary>{LEGEND}</details>'
         body += f'<h2>考え方と使い方</h2><p>{html.escape(c["procedure"])}</p><h2>例外と注意点</h2><p>{html.escape(c["exception"])}</p><aside><h2>検証・実装の状況</h2><p>{html.escape(c["status"])}</p><p class="small">{DATA["updated"]}時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside>'
         nums = lesson_related[n] if kind == "lessons" else related.get(n, [])
         body += '<h2>関連する戦術</h2><ul>'

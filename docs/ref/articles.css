@@ -1,0 +1,30 @@
+
+:root { color-scheme: light; font-family: "Yu Gothic", "Meiryo", sans-serif; color: #202d32; background: #f7f5ef; line-height: 1.9; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header, main, footer { max-width: 900px; margin: auto; padding: 24px 32px; }
+header { border-bottom: 2px solid #246256; font-weight: bold; }
+main { min-height: 65vh; padding-top: 32px; }
+a { color: #135f56; text-underline-offset: .18em; }
+a:hover { color: #953f1f; }
+a:focus-visible { outline: 3px solid #b87712; outline-offset: 4px; }
+h1 { font-size: clamp(1.65rem, 4vw, 2.35rem); line-height: 1.5; margin-top: 8px; }
+h2 { font-size: 1.25rem; margin: 2em 0 .6em; }
+p { margin: .8em 0 1.2em; }
+.lead { font-size: 1.12rem; }
+.eyebrow { font-weight: bold; color: #246256; letter-spacing: .08em; margin-bottom: 0; }
+aside { border-left: 4px solid #bd8535; padding: 8px 24px; background: #fff9e9; margin: 32px 0; }
+aside h2 { margin-top: .5em; }
+.small, figcaption, footer { font-size: .9rem; color: #4d595d; }
+figure { margin: 28px 0; }
+pre { padding: 24px; background: #fff; border: 1px solid #d7d8ce; overflow-x: auto; font-family: Consolas, "Courier New", monospace; font-size: 16px; line-height: 1.45; white-space: pre; }
+figcaption { margin-top: 12px; }
+.collections, .pager { display: flex; flex-wrap: wrap; gap: 16px; margin: 32px 0; }
+.collections a { display: block; padding: 16px 24px; background: #e5eee7; border: 1px solid #b8cec0; border-radius: 6px; font-weight: bold; }
+.card-list { padding-left: 1.8em; }
+.card-list li { padding: 16px 0; border-bottom: 1px solid #d8ddd6; }
+.card-list li > a { font-weight: bold; }
+.card-list p { margin: .4em 0; }
+footer { border-top: 1px solid #d8ddd6; }
+@media (max-width: 560px) { header, main, footer { padding: 20px; } pre { padding: 14px; font-size: 14px; } aside { padding: 8px 16px; } }
+@media print { body { background: white; } header, footer, .pager { display: none; } main { max-width: none; } aside, figure { break-inside: avoid; } }

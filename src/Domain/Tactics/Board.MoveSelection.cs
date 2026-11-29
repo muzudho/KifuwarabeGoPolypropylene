@@ -1,0 +1,222 @@
+namespace KifuwarabeGoPolypropylene.ThinkEngine;
+
+/// <summary>
+///     <pre>
+///         ［戦術］戦術候補の順位付け・思考時間・着手の一回適用
+///         個々の戦術番号・条件・例外は、各メソッドの日本語コメントを参照。
+///         説明と研究根拠は docs/開発/カード台帳.md に記録する。
+///         同じBoardクラスのファイル分割であり、判定の順番や計算は変更しない。
+///     </pre>
+/// </summary>
+public sealed partial class Board
+{
+    // 7.5秒で読みを打ち切り、8秒の応答上限に着手適用の余裕を残す。
+    public int? Generate(int color) => Generate(color, TimeSpan.FromSeconds(7.5));
+
+    public int? Generate(int color, TimeSpan budget)
+        => Generate(color, budget, null);
+
+    // 決定的な中断試験用。通常運転はコールバックを指定しない。
+    internal int? Generate(int color, TimeSpan budget, Action<int?>? checkpoint)
+    {
+        if (color is not (1 or 2)) throw new ArgumentException("invalid color");
+        if (budget < TimeSpan.Zero || budget > TimeSpan.FromSeconds(7.5))
+            throw new ArgumentException("move budget must be between zero and 7.5 seconds");
+        LastGenerationTimedOut = false;
+        if (ReachedMoveLimit) return null;
+        var work = Copy();
+        work.candidateCheckpoint = checkpoint;
+        work.history.Clear();
+        work.history.UnionWith(history);
+        foreach (var item in failedCandidates) work.failedCandidates.Add(item.Key, item.Value);
+        work.tacticApplications.AddRange(tacticApplications);
+        // 戦訓統計も通常終了までは隔離する。
+        work.Lessons.CopyFrom(Lessons);
+        var priorDeadline = generationDeadline;
+        generationDeadline = System.Diagnostics.Stopwatch.GetTimestamp()
+            + (long)(budget.TotalSeconds * System.Diagnostics.Stopwatch.Frequency);
+        int? move;
+        try
+        {
+            CheckGenerationDeadline();
+            move = work.GenerateCore(color);
+            CheckGenerationDeadline();
+        }
+        catch (TimeoutException)
+        {
+            LastGenerationTimedOut = true;
+            move = work.bestTimedMove;
+        }
+        finally { generationDeadline = priorDeadline; }
+        if (LastGenerationTimedOut)
+        {
+            // 読み途中の盤面は捨て、検証済み候補を実盤へ一度だけ適用する。
+            if (!Play(color, move)) throw new InvalidOperationException("timed move became illegal");
+            return move;
+        }
+        cells = work.cells;
+        previous = work.previous;
+        MoveCount = work.MoveCount;
+        ConsecutivePasses = work.ConsecutivePasses;
+        BlackPrisoners = work.BlackPrisoners;
+        WhitePrisoners = work.WhitePrisoners;
+        history.Clear(); history.UnionWith(work.history);
+        failedCandidates.Clear();
+        foreach (var item in work.failedCandidates) failedCandidates.Add(item.Key, item.Value);
+        tacticApplications.Clear(); tacticApplications.AddRange(work.tacticApplications);
+        Lessons.CopyFrom(work.Lessons);
+        return move;
+    }
+
+    private static int CompareMoveRanks(int[] left, int[] right)
+    {
+        for (int i = 0; i < left.Length; i++)
+            if (left[i] != right[i]) return left[i].CompareTo(right[i]);
+        return 0;
+    }
+
+    private void RememberTimedCandidate(int color, int p, int[] rank, int[] protectedOwners, IReadOnlySet<int> plannedCorners,
+        Dictionary<int, int> rescues, HashSet<int> invasionCaptures, IReadOnlyList<int> splits, IReadOnlySet<int> singleRescues)
+    {
+        CheckGenerationDeadline();
+        if (bestTimedRank is not null && CompareMoveRanks(rank, bestTimedRank) >= 0) return;
+        if (protectedOwners[p] == color || plannedCorners.Contains(p) && !rescues.ContainsKey(p)
+            && !invasionCaptures.Contains(p) && !splits.Contains(p) && !singleRescues.Contains(p)) return;
+        var trial = Copy();
+        if (!trial.Play(color, p)) return;
+        string experience = $"{Key(cells)}:{(previous is null ? "" : Key(previous))}:{color}:{p}";
+        if (failedCandidates.ContainsKey(experience) || history.Contains(Key(trial.cells)) || IsEye(color, p)) return;
+        int captured = cells.Count(c => c == 3 - color) - trial.cells.Count(c => c == 3 - color);
+        int lost = trial.StonesLostToImmediateReply(color, p);
+        if (captured == 0 && lost > 0 && !trial.HasSafeSnapback(color, p, history)
+            || captured > 0 && lost > captured) return;
+        CheckGenerationDeadline();
+        bestTimedMove = p;
+        bestTimedRank = rank;
+    }
+
+    private int? GenerateCore(int color)
+    {
+        if (color is not (1 or 2)) throw new ArgumentException("invalid color");
+        if (ReachedMoveLimit) return null;
+        var protectedOwners = ProtectedTerritoryOwners();
+        var invasionCaptures = SmallInvasionCapturePoints(color);
+        var rescues = AtariRescuePoints(color);
+        var twoLibRescues = TwoLibertyRescuePoints(color);
+        var splits = FindSmallInvasionAtariMoves(color);
+        var singleRescues = FindSafeSingleStoneRescueMoves(color);
+        // 戦術#23：9路の二眼完成を通常の形回避より優先。既存緊急手と除外検査は維持。
+        var twoEyeCompletions = Size == 9 ? FindTwoEyeCompletingMoves(color) : Array.Empty<int>();
+        // 戦術#12: 空盤の初手だけ小目C4を優先し、通常の戦訓検査を通す。
+        bool komokuOpening = Size >= 9 && MoveCount == 0 && cells.All(c => c == 0);
+        int komoku = 3 * Size + 2;
+        // 戦術#24：9/19路序盤は他所の接触だけで空き角への展開を解除しない。緊急順位は維持。
+        bool cornerOpening = MoveCount < 8 && (Size is 9 or 19 || !Enumerable.Range(0, cells.Length)
+            .Any(p => cells[p] != 0 && Neighbors(p).Any(n => cells[n] == 3 - cells[p])));
+        var openCorners = cornerOpening ? FindOpenCornerKomokuMoves() : Array.Empty<int>();
+        var plannedCorners = FindPlannedCornerPoints(color);
+        // 戦術#14: 通常候補は三/四線から。手数だけで解除せず、生きた壁の局所防御は従来順を守る。
+        bool expandOpening = Size >= 9
+            && !Enumerable.Range(0, cells.Length).Any(q => cells[q] == color && HasTwoEyes(color, q));
+        int LinePenalty(int p)
+        {
+            int edge = Math.Min(Math.Min(p % Size, Size - 1 - p % Size),
+                Math.Min(p / Size, Size - 1 - p / Size));
+            return Math.Min(Math.Abs(edge - 2), Math.Abs(edge - 3));
+        }
+        foreach (int p in Enumerable.Range(0, cells.Length)
+            .Select(p =>
+            {
+                CheckGenerationDeadline();
+                bool ordinary = !rescues.ContainsKey(p) && !invasionCaptures.Contains(p)
+                    && !splits.Contains(p) && !singleRescues.Contains(p);
+                int Flag(bool value) => value ? 1 : 0;
+                int[] rank = [
+                    -rescues.GetValueOrDefault(p), -Flag(invasionCaptures.Contains(p)),
+                    splits.Contains(p) ? splits.ToList().IndexOf(p) : int.MaxValue,
+                    -Flag(singleRescues.Contains(p)), -Flag(twoEyeCompletions.Contains(p)),
+                    -CaptureAndAtariPressure(color, p), -Flag(twoLibRescues.Contains(p)),
+                    -Flag(ShouldPrioritizeSinglePointEye(color, p)),
+                    Flag(ordinary && ShouldDeferFutileExtension(color, p)),
+                    Flag(ordinary && ShouldDeferEmptyTriangle(color, p)),
+                    Flag(ordinary && ShouldDeferOneSpaceSplit(color, p)),
+                    Flag(ordinary && ShouldDeferExposedSingle(color, p)),
+                    Flag(ordinary && ShouldDeferEnclosedExtension(color, p)),
+                    -Flag(komokuOpening && p == komoku),
+                    openCorners.Contains(p) ? openCorners.ToList().IndexOf(p) : int.MaxValue,
+                    Flag(ShouldDeferDumpling(color, p)), expandOpening ? LinePenalty(p) : 0,
+                    -Flag(expandOpening && IsOpeningKosumiExpansion(color, p)), p];
+                RememberTimedCandidate(color, p, rank, protectedOwners, plannedCorners, rescues, invasionCaptures, splits, singleRescues);
+                candidateCheckpoint?.Invoke(bestTimedMove);
+                return (point: p, rank);
+            })
+            .OrderBy(candidate => candidate.rank, Comparer<int[]>.Create(CompareMoveRanks))
+            .Select(candidate => candidate.point))
+        {
+            if (protectedOwners[p] == color) continue;
+            if (plannedCorners.Contains(p) && !rescues.ContainsKey(p)
+                && !invasionCaptures.Contains(p) && !splits.Contains(p) && !singleRescues.Contains(p)) continue;
+            var trial = Copy();
+            if (!trial.Play(color, p)) continue;
+            string experience = $"{Key(cells)}:{(previous is null ? "" : Key(previous))}:{color}:{p}";
+            if (failedCandidates.TryGetValue(experience, out string? learned))
+            {
+                Lessons.Avoid(learned);
+                continue;
+            }
+            void Observe(string id, string title)
+            {
+                Lessons.Observe(id, title);
+                Lessons.RecordExample(new(id, Size, Key(cells), color, p));
+                failedCandidates[experience] = id;
+            }
+            if (history.Contains(Key(trial.cells)))
+            {
+                Observe("repeat-position", "過去の盤面に戻った");
+                continue;
+            }
+            if (IsEye(color, p))
+            {
+                Observe("fill-eye", "自分の眼を埋めた");
+                continue;
+            }
+            int captured = cells.Count(c => c == 3 - color) - trial.cells.Count(c => c == 3 - color);
+            // 取りを伴う場合も、合法な取り返しの損失を観測する。
+            // 単純コウで禁止される取り返し、400手目後の存在しない応手は含めない。
+            int lost = trial.StonesLostToImmediateReply(color, p);
+            bool snapback = captured == 0 && lost > 0 && trial.HasSafeSnapback(color, p, history);
+            if (captured == 0 && lost > 0 && !snapback)
+            {
+                Observe("immediate-capture", "置いた石を次の一手で取られた");
+                continue;
+            }
+            if (captured > 0 && lost > captured)
+            {
+                Observe("capture-reversal", "石を取った直後に、それより多くの味方を取られた");
+                continue;
+            }
+            int captureAtariPressure = CaptureAndAtariPressure(color, p);
+            bool completedTwoEyes = twoEyeCompletions.Contains(p);
+            bool formedSinglePointEye = FormsSinglePointEye(color, p);
+            Play(color, p);
+            if (captureAtariPressure > 0) tacticApplications.Add(new("shared-liberty-pressure", MoveCount, color, p));
+            if (completedTwoEyes) tacticApplications.Add(new("complete-two-eyes", MoveCount, color, p));
+            if (formedSinglePointEye) tacticApplications.Add(new("form-single-point-eye", MoveCount, color, p));
+            if (komokuOpening && p == komoku) tacticApplications.Add(new("komoku-opening", MoveCount, color, p));
+            if (!komokuOpening && openCorners.Contains(p)) tacticApplications.Add(new("komoku-corner-plan", MoveCount, color, p));
+            if (expandOpening && LinePenalty(p) == 0 && !openCorners.Contains(p)
+                && !rescues.ContainsKey(p) && !invasionCaptures.Contains(p) && !splits.Contains(p) && !singleRescues.Contains(p))
+                tacticApplications.Add(new("opening-lines", MoveCount, color, p));
+            if (twoLibRescues.Contains(p)) tacticApplications.Add(new("rescue-two-lib-chain", MoveCount, color, p));
+            if (singleRescues.Contains(p)) tacticApplications.Add(new("safe-single-rescue", MoveCount, color, p));
+            if (snapback) tacticApplications.Add(new("resolve-before-pass", MoveCount, color, p));
+            if (invasionCaptures.Contains(p)) tacticApplications.Add(new("minimum-invasion-defense", MoveCount, color, p));
+            if (rescues.ContainsKey(p)) tacticApplications.Add(new("rescue-atari-chain", MoveCount, color, p));
+            if (splits.Contains(p)) tacticApplications.Add(new("split-small-invasion", MoveCount, color, p));
+            return p;
+        }
+        // 自分の地は候補とフォールバックから除外する。残りの合法手がなければパス。
+        Play(color, null);
+        return null;
+    }
+}

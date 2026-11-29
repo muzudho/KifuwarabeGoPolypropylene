@@ -11,6 +11,7 @@
   <ItemGroup>
     <Compile Include="../src/Domain/LocalPatterns/**/*.cs" LinkBase="Domain/LocalPatterns" />
     <Compile Include="../src/Domain/ScoreCalculations/**/*.cs" LinkBase="Domain/ScoreCalculations" />
+    <Compile Include="../src/Domain/Tactics/**/*.cs" LinkBase="Domain/Tactics" />
     <Compile Include="../src/Tests/**/*.cs" LinkBase="Tests" />
   </ItemGroup>
 

@@ -67,3 +67,5 @@ dotnet .\KifuwarabeGoPolypropylene.ThinkEngine.dll --set-research-option MaxThin
 得点計算のソースは `src/Domain/ScoreCalculations` に集約しています。`StoneScore` は純碁、`TerritoryScore` は日本ルール、`AreaScore` は面積、`ScoringRules` は選択肢、`Board.ScoreCalculations` は盤面からの集計を担当します。
 
 自作テストは `src/Tests` に集約しています。`SelfTest.cs` が実行入口、`LocalPatterns` が局所パターン、`Rescues` が救出の実戦回帰です。実行方法は従来と同じ `--self-test` です。
+
+戦術の判断処理は `src/Domain/Tactics` に集約しています。`Board.Opening`（布石）、`Board.LifeAndDeath`（眼）、`Board.Rescues`（救出）、`Board.Captures`（捕獲）、`Board.Shapes`（形）、`Board.MoveSelection`（順位と着手）の各ファイルを参照してください。カードの説明・実戦根拠は `docs/開発/カード台帳.md`、小さな形の照合は `src/Domain/LocalPatterns` にあります。

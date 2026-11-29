@@ -18,6 +18,7 @@ internal static class SelfTest
             count++;
         }
         LargeChainRescueRegression.Run(Check);
+        AtariRescuePriorityRegression.Run(Check);
         Check(new TerritoryScore(10, 10, 0, 1, 0).BlackScore == 9
             && new TerritoryScore(10, 10, 0, 1, 0).Difference == -1, "one captured black stone costs black one point");
         Check(new TerritoryScore(10, 10, 1, 0, 0).WhiteScore == 9

@@ -3,7 +3,7 @@ import html
 import json
 import re
 
-def render_board(diagram, board_size=None, replay_ply=None, show_legend=False):
+def render_board(diagram, board_size=None, replay_ply=None, show_legend=False, last_move_point=None):
     lines = diagram.splitlines()
     labels = lines[-1].split()
     rows = []
@@ -22,6 +22,22 @@ def render_board(diagram, board_size=None, replay_ply=None, show_legend=False):
     if not rows:
         raise ValueError("盤図がありません")
     coordinates = "ABCDEFGHJKLMNOPQRST"
+    # 実戦図は棋譜の着手座標から印を付け、文字図とHTMLの表示を揃える。
+    if last_move_point is not None:
+        marked = []
+        for line in lines:
+            match = re.match(r"(\s*\d+\s*\|)([^|]*)(\|.*)", line)
+            if match:
+                content = list(match[2])
+                number = int(re.match(r"\s*(\d+)", line)[1])
+                for i, label in enumerate(labels):
+                    if (number - 1) * board_size + coordinates.index(label) == last_move_point:
+                        offset = 1 + 2 * i
+                        if content[offset] in "xo": content[offset] = content[offset].upper()
+                line = match[1] + ''.join(content) + match[3]
+            marked.append(line)
+        return render_board('\n'.join(marked), board_size, replay_ply, show_legend)
+
     if board_size is None:
         extent = max(max(int(n) for n, _ in rows), max(coordinates.index(c) + 1 for c in labels))
         board_size = 19 if extent > 13 else 13 if extent > 9 else 9 if extent > 6 else extent

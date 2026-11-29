@@ -4,7 +4,7 @@ namespace KifuwarabeGoPolypropylene.ThinkEngine;
 ///     <pre>
 ///         ［戦術］アタリ・二呼吸点の救出と取り返しの安全確認
 ///         個々の戦術番号・条件・例外は、各メソッドの日本語コメントを参照。
-///         説明と研究根拠は docs/開発/カード台帳.md に記録する。
+///         説明と研究根拠は docs/internal/開発/カード台帳.md に記録する。
 ///         同じBoardクラスのファイル分割であり、判定の順番や計算は変更しない。
 ///     </pre>
 /// </summary>
@@ -16,7 +16,7 @@ public sealed partial class Board
     {
         if (color is not (1 or 2)) throw new ArgumentException("invalid color");
         // 着手直後の相手応手まで400手内で検査できる局面に限る。
-        if (IsFinished || MoveCount >= MoveLimit - 1) return Array.Empty<int>();
+        if (IsFinished || MoveCount >= EffectiveMoveLimit - 1) return Array.Empty<int>();
         var result = new HashSet<int>(); var seen = new HashSet<int>();
         var owners = ProtectedTerritoryOwners();
         for (int p = 0; p < cells.Length; p++)
@@ -178,7 +178,7 @@ public sealed partial class Board
     {
         if (color is not (1 or 2)) throw new ArgumentException("invalid color");
         var result = new HashSet<int>();
-        if (Size < 9 || MoveCount >= MoveLimit - 1 || ConsecutivePasses >= 2) return result;
+        if (Size < 9 || MoveCount >= EffectiveMoveLimit - 1 || ConsecutivePasses >= 2) return result;
         var protectedOwners = ProtectedTerritoryOwners();
         for (int p = 0; p < cells.Length; p++)
         {

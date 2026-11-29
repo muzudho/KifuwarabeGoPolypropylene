@@ -3,6 +3,9 @@ namespace KifuwarabeGoPolypropylene.ThinkEngine;
 public sealed partial class Board(int size)
 {
     public const int MoveLimit = 400;
+    // 研究対局の既定上限。実対局GTPでは無効にし、400手以降も受信・思考を続ける。
+    public bool EnforceResearchMoveLimit { get; init; } = true;
+    private int EffectiveMoveLimit => EnforceResearchMoveLimit ? MoveLimit : int.MaxValue;
     public int Size { get; } = size;
     private int[] cells = new int[size * size];
     private int[]? previous;
@@ -25,7 +28,7 @@ public sealed partial class Board(int size)
     private Board Copy()
     {
         CheckGenerationDeadline();
-        return new(Size) { cells = (int[])cells.Clone(), previous = previous, MoveCount = MoveCount, ConsecutivePasses = ConsecutivePasses, BlackPrisoners = BlackPrisoners, WhitePrisoners = WhitePrisoners };
+        return new(Size) { EnforceResearchMoveLimit = EnforceResearchMoveLimit, cells = (int[])cells.Clone(), previous = previous, MoveCount = MoveCount, ConsecutivePasses = ConsecutivePasses, BlackPrisoners = BlackPrisoners, WhitePrisoners = WhitePrisoners };
     }
     public int At(int x, int y) => cells[y * Size + x];
     public string PositionKey => Key(cells);
@@ -33,7 +36,7 @@ public sealed partial class Board(int size)
     public int MoveCount { get; private set; }
     public int BlackPrisoners { get; private set; }
     public int WhitePrisoners { get; private set; }
-    public bool ReachedMoveLimit => MoveCount >= MoveLimit;
+    public bool ReachedMoveLimit => EnforceResearchMoveLimit && MoveCount >= MoveLimit;
     public bool IsFinished => ConsecutivePasses >= 2 || ReachedMoveLimit;
     private IEnumerable<int> Neighbors(int p)
     {

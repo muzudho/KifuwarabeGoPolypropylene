@@ -3,7 +3,7 @@ from pathlib import Path
 import html
 import json
 
-ROOT = Path(__file__).resolve().parents[1] / "docs" / "ref"
+ROOT = Path(__file__).resolve().parents[1] / "docs" / "site" / "ref"
 DATA = json.loads((ROOT / "cards.json").read_text(encoding="utf-8"))
 LABELS = {"lessons": "戦訓", "tactics": "戦術"}
 

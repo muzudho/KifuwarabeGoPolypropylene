@@ -8,7 +8,7 @@ public sealed class GtpEngine
     private const string MoveTimeOption = ResearchSettings.MoveTimeId;
     private readonly double maxThinkingTimePerMoveSeconds;
     private readonly BattleLessons lessons = new();
-    private Board board = new(19);
+    private Board board = new(19) { EnforceResearchMoveLimit = false };
     private double komi;
     private string scoringRule;
     public GtpEngine(double maxThinkingTimePerMoveSeconds = ResearchSettings.DefaultMoveTime, string scoringRule = ScoringRules.Japanese)
@@ -18,7 +18,7 @@ public sealed class GtpEngine
         if (!ScoringRules.IsValid(scoringRule)) throw new ArgumentException("invalid scoring rule");
         this.scoringRule = scoringRule;
         this.maxThinkingTimePerMoveSeconds = maxThinkingTimePerMoveSeconds;
-        board = new Board(19) { Lessons = lessons };
+        board = new Board(19) { Lessons = lessons, EnforceResearchMoveLimit = false };
     }
     public void Run(TextReader input, TextWriter output)
     {
@@ -51,7 +51,7 @@ public sealed class GtpEngine
             case "version": return "0.3.0";
             case "kfw-lessons": return System.Text.Json.JsonSerializer.Serialize(board.Lessons.Reports);
             case "final_score":
-                if (!board.IsFinished) throw new ArgumentException("game not finished; pass twice or reach 400 moves");
+                if (!board.IsFinished) throw new ArgumentException("game not finished; pass twice");
                 return scoringRule == ScoringRules.PureGo ? board.CountStones().Result : board.ScoreTerritory(komi).Result;
             case "known_command": return Commands.Contains(args[0]) ? "true" : "false";
             case "list_commands": return string.Join('\n', Commands);
@@ -79,14 +79,13 @@ public sealed class GtpEngine
                 throw new ArgumentException("externally managed; use --set-research-option on this engine");
             case "boardsize":
                 if (!int.TryParse(args[0], out int size) || size < 2 || size > 19) throw new ArgumentException("unacceptable size");
-                board = new Board(size) { Lessons = lessons }; return "";
-            case "clear_board": board = new Board(board.Size) { Lessons = lessons }; return "";
+                board = new Board(size) { Lessons = lessons, EnforceResearchMoveLimit = false }; return "";
+            case "clear_board": board = new Board(board.Size) { Lessons = lessons, EnforceResearchMoveLimit = false }; return "";
             case "komi":
                 if (!double.TryParse(args[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double value) || !double.IsFinite(value)) throw new ArgumentException("invalid komi");
                 komi = value;
                 return "";
             case "play":
-                if (board.ReachedMoveLimit) throw new ArgumentException("game finished at 400 moves");
                 if (!board.Play(Color(args[0]), ParseVertex(args[1]))) throw new ArgumentException("illegal move");
                 return "";
             case "genmove": return FormatVertex(board.Generate(Color(args[0]), TimeSpan.FromSeconds(maxThinkingTimePerMoveSeconds)));

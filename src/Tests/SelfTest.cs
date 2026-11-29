@@ -19,6 +19,7 @@ internal static class SelfTest
         }
         LargeChainRescueRegression.Run(Check);
         AtariRescuePriorityRegression.Run(Check);
+        GtpMoveLimitRegression.Run(Check);
         Check(new TerritoryScore(10, 10, 0, 1, 0).BlackScore == 9
             && new TerritoryScore(10, 10, 0, 1, 0).Difference == -1, "one captured black stone costs black one point");
         Check(new TerritoryScore(10, 10, 1, 0, 0).WhiteScore == 9
@@ -40,7 +41,7 @@ internal static class SelfTest
         {
             var report = Exchange(scoreSetup + string.Concat(Enumerable.Repeat("play b pass\n", 395)) + $"cgos-genmove_analyze {side}\n").Split('\n').Single(x => x.StartsWith('{'));
             using var parsed = System.Text.Json.JsonDocument.Parse(report);
-            Check(parsed.RootElement.GetProperty("moves")[0].GetProperty("score").GetDouble() == (side == "b" ? -14.5 : 14.5), "Japanese telemetry includes captured stone and komi with mover perspective");
+            Check(parsed.RootElement.GetProperty("moves")[0].GetProperty("score").GetDouble() == (side == "b" ? -8.5 : 13.5), "Japanese telemetry includes captured stone and komi after actual generated move");
         }
         Check(Exchange("kfw-set-option ScoringRule きふわらべ流純碁ルール\nclear_board\nboardsize 9\nkfw-get-option ScoringRule\n").EndsWith("= " + ScoringRules.PureGo + "\n\n"), "rule survives board resets");
         string timeId = ResearchSettings.MoveTimeId;
@@ -867,7 +868,7 @@ internal static class SelfTest
             Check(root.GetProperty("comment").GetString()!.Contains("勝つ確率ではありません"), "analysis explains ratio proxy");
         }
         string emptyAnalysis = Exchange("boardsize 9\n" + string.Concat(Enumerable.Repeat("play b pass\n", 400)) + "cgos-genmove_analyze w\n");
-        Check(emptyAnalysis.Contains("\"winrate\":0.5") && emptyAnalysis.Contains("play pass"), "empty board analysis is finite neutral ratio at move limit");
+        Check(emptyAnalysis.Contains("\"winrate\":1") && emptyAnalysis.Contains("\"whiteStones\":1") && !emptyAnalysis.Contains("play pass"), "empty board analysis continues with an actual move after 400 passes");
         Check(Exchange("cgos-genmove_analyze invalid\n").StartsWith("? invalid color"), "analysis rejects invalid color");
         Check(Exchange("kfw-lessons\n").Contains("[]"), "GTP lesson reports");
         var empty = new Board(9);
@@ -908,8 +909,8 @@ internal static class SelfTest
         Check(limit.Generate(2) is not null && limit.MoveCount == 400 && limit.IsFinished, "400th generated move finishes game");
         string finalPosition = limit.PositionKey;
         Check(limit.Generate(1) is null && !limit.Play(1, 2) && !limit.Play(1, null) && limit.MoveCount == 400 && limit.PositionKey == finalPosition, "400-ply board frozen");
-        string atLimit = string.Concat(Enumerable.Repeat("play b pass\n", 399)) + "play b A1\nfinal_score\nplay w B1\ngenmove w\n";
-        Check(Exchange(atLimit).EndsWith("= B+360\n\n? game finished at 400 moves\n\n= pass\n\n"), "GTP provisional territory at 400th position");
+        string atLimit = string.Concat(Enumerable.Repeat("play b pass\n", 399)) + "play b A1\nplay w B1\ngenmove w\n";
+        Check(!Exchange(atLimit).Contains("?"), "GTP continues beyond research move limit");
         Check(Exchange(atLimit + "clear_board\nplay b A1\n").EndsWith("=\n\n=\n\n"), "clear resets move limit");
         // SEED2026112321 / game0 の290手目直後。H9で1石取り、H8で11石失う。
         const string reversalMoves = "0,1,2,3,4,5,6,7,9,8,10,11,1,12,13,14,15,16,18,17,19,20,21,22,23,4,24,13,25,27,26,7,16,28,0,1,8,9,19,10,29,18,30,31,32,33,34,36,35,37,38,39,40,41,42,43,33,44,45,46,47,48,49,50,51,52,54,53,55,56,29,21,38,30,57,47,58,29,59,60,41,61,63,62,64,65,66,67,68,69,70,71,73,74,75,72,54,45,55,63,76,64,77,54,78,79,7,0,17,2,50,67,6,7,15,8,16,23,17,24,7,25,26,32,33,34,40,35,41,8,6,7,16,15,42,6,49,17,50,51,57,58,68,59,40,33,41,42,75,49,76,50,77,40,66,78,66,57,76,68,75,77,75,66,-,76,-,16,-,19,-,26,-,38,-,41,-,55,-,70,-,73,-,75,80,0,1,2,3,4,5,6,7,9,8,10,11,1,12,13,14,15,16,18,17,19,20,21,22,23,4,24,13,25,27,26,7,16,28,0,1,8,9,19,10,29,18,30,31,32,33,34,36,35,37,38,39,40,41,42,43,33,44,45,46,47,48,49,50,51,52,54,53,55,56,29,21,38,30,57,47,58,29,59,60,41,61,63,62,64,65,66,67,68,69,70,71,73,74,75,72,54,45,55,63,76,64,77,54,78";

@@ -3,7 +3,7 @@
 Codex さん、こんばんわだぜ（＾▽＾）  
 別ＰＣの作業を引き継いでもらいたいんだぜ（＾▽＾）  
 このドキュメントを読んでくれだぜ（＾▽＾）  
-D:\github.com\muzudho\KifuwarabeGoPolypropylene\docs\internal\続きはここから.md  
+D:\github.com\muzudho\KifuwarabeGoPolypropylene\docs-internal\続きはここから.md  
 
 
 じゃあ、定期タスクにして、［戦訓］の作成を進めてくれだぜ（＾▽＾）  
@@ -3277,9 +3277,9 @@ LocalPatternSelfTest とか、 SelfTest って、XUnit のようなユニット�
 
 
 （＾～＾）
-`docs/site/ref/lessons` と、 `docs/site/ref/tactics` というフォルダーを作ったぜ（＾～＾）  
+`docs/ref/lessons` と、 `docs/ref/tactics` というフォルダーを作ったぜ（＾～＾）  
 このフォルダーは、人に読んでもらうために、積極的に外部公開をするためのフォルダーだぜ（＾～＾）  
-`docs/internal/開発/カード台帳.md` に書いてある戦訓や戦術を、  
+`docs-internal/開発/カード台帳.md` に書いてある戦訓や戦術を、  
 ナンバー１つずつ更に `{番号}` フォルダーを作って、その下に HTML ファイルを置くってのはどうだぜ（＾～＾）？  
 
 
@@ -3288,7 +3288,7 @@ LocalPatternSelfTest とか、 SelfTest って、XUnit のようなユニット�
 番号ごとに index.html を置くと、URLが分かりやすく、後から図や画像も追加しやすいぜ。
 
 ```
-docs/site/ref/
+docs/ref/
 ├─ lessons/
 │  ├─ index.html       ← 戦訓一覧
 │  └─ 1/
@@ -3317,7 +3317,7 @@ HTMLは人に説明する公開記事にすると良さそうだぜ。
 - 戦訓７件・戦術47件を番号別のHTMLに整理
 - 狙い・使い方・例外・実装状況を記載し、代表的な形には盤面図も追加
 - CRLFで保存、内部リンク560件を確認済み
-[公開記事の入口を開く](D:/github.com/muzudho/KifuwarabeGoPolypropylene/docs/site/ref/index.html)
+[公開記事の入口を開く](D:/github.com/muzudho/KifuwarabeGoPolypropylene/docs/ref/index.html)
 
 会場の通信制限に従い、外部への公開はまだしていないぜ。他の人に渡せるURLは、別回線で公開してから確認する必要があるぜ（＾～＾）
 
@@ -3346,7 +3346,7 @@ GUIは終局を確認してからSGFを自動保存するため、未保存に�
 
 （＾～＾）
 この URL だと HTML ソースが出てしまうぜ（＾～＾）  
-https://github.com/muzudho/KifuwarabeGoPolypropylene/blob/master/docs/site/ref/tactics/1/index.html  
+https://github.com/muzudho/KifuwarabeGoPolypropylene/blob/master/docs/ref/tactics/1/index.html  
 ウェブページを見るにはリンクはどこだぜ（＾～＾）？  
 
 
@@ -3382,6 +3382,17 @@ docs フォルダーの中を internal と site に分けたぜ（＾～＾）
 （＾～＾）
 Norton ってアンインストールした方がいいかな（＾～＾）？  
 新しい実行ファイルにしょっちゅうチェックが入るんだぜ（＾～＾）  
+
+
+（＾～＾）
+GitHub で公開できるのって docs フォルダーだけなんかな（＾～＾）？  
+そうすると、 `docs-internal` は `docs-internal` にリネームして、  
+`docs` を `docs` にした方がいいかな（＾～＾）？  
+
+
+（＾～＾）
+`docs` と `docs-internal` に分けたぜ（＾～＾）  
+リンク切れを修正してくれだぜ（＾～＾）  
 
 
 

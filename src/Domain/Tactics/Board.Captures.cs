@@ -5,7 +5,7 @@ namespace KifuwarabeGoPolypropylene.ThinkEngine;
 ///         ［戦術］捕獲・侵入石への応手・小さな取りの比較
 ///         
 ///             - 個々の戦術番号・条件・例外は、各メソッドの日本語コメントを参照。
-///             - 説明と研究根拠は docs/internal/開発/カード台帳.md に記録する。
+///             - 説明と研究根拠は docs-internal/開発/カード台帳.md に記録する。
 ///             - 同じBoardクラスのファイル分割であり、判定の順番や計算は変更しない。
 ///     </pre>
 /// </summary>

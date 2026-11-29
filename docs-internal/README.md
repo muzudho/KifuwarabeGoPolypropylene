@@ -12,4 +12,4 @@
 
 ## Web記事
 
-- [戦訓・戦術カード集](../site/ref/index.html)：人向けに整理したHTML記事。
+- [戦訓・戦術カード集](../docs/ref/index.html)：人向けに整理したHTML記事。

@@ -48,12 +48,13 @@ def render_board(diagram, board_size=None, replay_ply=None, show_legend=False):
     parts.append('<span class="go-coordinate"></span>')
     parts.extend('<span class="go-coordinate">'+html.escape(label)+'</span>' for label in labels)
     parts.append('</div></div>')
+    if show_legend:
+        parts.append(render_board_usage(replay=replay_ply is not None))
     if replay_ply is not None:
         parts.append(render_replay_controls(replay_ply))
     parts.append('<div class="go-tools"><button type="button" class="go-copy">クリップボードにマークダウン形式で盤図をコピーする</button><span class="go-copy-status" role="status" aria-live="polite"></span></div>')
     if show_legend:
         parts.append(render_legend())
-        parts.append(render_board_usage(replay=replay_ply is not None))
     parts.append('<div class="go-text" hidden><pre><code class="language-plaintext">'+html.escape(diagram)+'</code></pre></div>')
     return ''.join(parts)
 

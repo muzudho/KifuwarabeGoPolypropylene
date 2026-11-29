@@ -38,8 +38,7 @@
       if (!copied) fallbackCopy(markdown);
       status.textContent = "Markdown形式でコピーしました。";
     } catch (_) {
-      status.textContent = "コピーできませんでした。「テキスト盤図」を開いて選択してください。";
-      figure.querySelector(".go-text").open = true;
+      status.textContent = "コピーできませんでした。ブラウザーのクリップボード権限を確認して、もう一度お試しください。";
     } finally { button.disabled = false; }
   });
 })();
@@ -94,7 +93,7 @@
       }
       const outside = move && move.point !== null && !points.includes(move.point);
       status.textContent = ply + "手目" + (move ? "：" + move.color + " " + move.vertex : "：初期局面") + (outside ? "（図の範囲外）" : "") + (ply === origin ? "（解説の局面）" : "") + (data.incomplete && ply === data.frames.length - 1 ? "（復元記録の末尾・未終局）" : "");
-      board.setAttribute("aria-label", status.textContent + "。詳細はテキスト盤図を参照");
+      board.setAttribute("aria-label", status.textContent + "。マークダウン形式でコピーできます");
       previous.disabled = ply === 0;
       next.disabled = ply === data.frames.length - 1;
       reset.disabled = ply === origin;

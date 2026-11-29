@@ -25,7 +25,7 @@ def render_board(diagram, board_size=None, replay_ply=None, show_legend=False):
     if board_size is None:
         extent = max(max(int(n) for n, _ in rows), max(coordinates.index(c) + 1 for c in labels))
         board_size = 19 if extent > 13 else 13 if extent > 9 else 9 if extent > 6 else extent
-    parts = [f'<div class="go-scroll"><div class="go-board" role="img" aria-label="囲碁の局面図。詳細は下のテキスト盤図を参照" style="--columns:{len(labels)}">']
+    parts = [f'<div class="go-scroll"><div class="go-board" role="img" aria-label="囲碁の局面図。マークダウン形式でコピーできます" style="--columns:{len(labels)}">']
     for number, cells in rows:
         parts.append(f'<span class="go-coordinate">{number}</span>')
         for column, symbol in zip(labels, cells):
@@ -54,7 +54,7 @@ def render_board(diagram, board_size=None, replay_ply=None, show_legend=False):
     if show_legend:
         parts.append(render_legend())
         parts.append(render_board_usage(replay=replay_ply is not None))
-    parts.append('<details class="go-text"><summary>テキスト盤図</summary><pre><code class="language-plaintext">'+html.escape(diagram)+'</code></pre></details>')
+    parts.append('<div class="go-text" hidden><pre><code class="language-plaintext">'+html.escape(diagram)+'</code></pre></div>')
     return ''.join(parts)
 
 
@@ -81,12 +81,12 @@ LEGEND = '<ul><li>黒い丸は黒石、白い丸は白石です。</li><li>中�
 
 def render_legend():
     """最初のコピーボタン直下に置く、全記事共通の折り畳み凡例。"""
-    return '<details class="go-legend"><summary>盤面図の記号</summary>' + LEGEND + '</details>'
+    return '<details class="go-legend"><summary>マークダウン盤面図の凡例</summary>' + LEGEND + '</details>'
 
 
 def render_board_usage(replay=False):
     """操作説明は各記事の最初の盤図だけに、折り畳みで表示する。"""
-    items = '<li>［盤図をコピーする］で、マークダウンのコードブロック形式のテキスト盤図をコピーできます。</li><li>［テキスト盤図］を開くと、文字で表した盤面を確認できます。</li>'
+    items = '<li>［盤図をコピーする］で、マークダウンのコードブロック形式のテキスト盤図をコピーできます。</li>'
     if replay:
         items += '<li>［◀］で１手戻り、［▶］で１手進みます。二つのボタンは左側に並び、手数表示の長さで位置が変わりません。</li><li>［解説の局面へ］で、その図の最初の局面に戻ります。</li><li>切り抜き範囲は固定です。範囲外の着手やパスでも手数は進みます。</li><li>候補記号は解説の局面だけに表示します。本文と図の説明は元の解説局面を指します。コピーする盤図は現在表示している手数のものです。</li>'
     return '<details class="go-usage"><summary>盤図の使い方</summary><ul>' + items + '</ul></details>'

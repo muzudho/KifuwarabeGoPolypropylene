@@ -6,7 +6,7 @@ import json
 ROOT = Path(__file__).resolve().parents[1] / "docs" / "ref"
 DATA = json.loads((ROOT / "cards.json").read_text(encoding="utf-8"))
 LABELS = {"lessons": "戦訓", "tactics": "戦術"}
-LEGEND = '<ul><li><code>x</code>：盤上の黒石。<code>o</code>：盤上の白石。</li><li><code>X</code>：黒石の着手。<code>O</code>：白石の着手。</li><li><code>.</code>：空点。</li><li>空白（スペース）：空点・黒石・白石のいずれでも可。パターン照合では、その交点の状態を条件にしません。</li><li><code>T</code>：着手候補。数字：応手や連絡点。</li></ul>'
+LEGEND = '<ul><li><code>x</code>：盤上の黒石。<code>o</code>：盤上の白石。</li><li><code>X</code>：黒石の着手。<code>O</code>：白石の着手。</li><li><code>.</code>：空点。</li><li>空白（スペース）：空点・黒石・白石のいずれでも可。パターン照合では、その交点の状態を条件にしません。</li><li><code>A</code>・<code>B</code>・<code>C</code>：比較する着手候補（盤内の記号）。数字：応手や連絡点。</li></ul>'
 
 def save(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)

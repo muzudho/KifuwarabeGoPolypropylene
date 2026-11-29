@@ -17,7 +17,7 @@
 13 | . o x o o . . . o . . . . . x . o o . |
 12 | o x x x o . . . . . . o . . . x x o . |
 11 | 1 o x x x o . . . . . . . . . x o . . |
-10 | T x x x o o . . . . . . o . o o . o . |
+10 | A x x x o o . . . . . . o . o o . o . |
  9 | x o o o o x . . . . . . o . . x o . . |
  8 | . o x o x . . . . . . o . x . x x o . |
  7 | o o x o x . o . o . o . o x . . x x o |
@@ -28,6 +28,6 @@
  2 | . x x . . o o o o o o o o o o o x x . |
  1 | x . . x x x o . o . x x x x . o x x . |
    +---------------------------------------+
-     A B C D E F G H J K L M N O P Q R S T</code></pre><figcaption>実戦図：KojiGo戦の黒247手目前。T=A10でつなぐ救出と、1=A11で先に白B11を取る救出を比較する。A10は直後に取られなくても、白A8・黒A11・白B11で大きな取り返しが残る。</figcaption></figure><details><summary>盤面図の記号</summary><ul><li><code>x</code>：盤上の黒石。<code>o</code>：盤上の白石。</li><li><code>X</code>：黒石の着手。<code>O</code>：白石の着手。</li><li><code>.</code>：空点。</li><li>空白（スペース）：空点・黒石・白石のいずれでも可。パターン照合では、その交点の状態を条件にしません。</li><li><code>T</code>：着手候補。数字：応手や連絡点。</li></ul></details><h2>考え方と使い方</h2><p>救出後に相手の攻め、自分の応手、相手の取りまで比較し、先に取る救出候補とも比べる。 対KojiGoの検討例では黒A10で逃げても、白A8・黒A11・白B11で十三石を取られた。先に黒A11で白B11を取る候補と比較し、直後に取られないだけの救出を区別した。</p><h2>例外と注意点</h2><p>短い読みで取られないことは生存の証明ではない。取りを伴う救出や探索上限到達を同じ理由で除外しない。</p><aside><h2>検証・実装の状況</h2><p>19路の七〜三十二石を対象とする限定対策を研究ソースへ反映。400手の実対局停止対策も含め全29,644チェックに合格し、２系へ試験配布。切替要求の受領・ラッパーの２系起動・実行ファイルを照合した。実戦成績の改善はまだ未確認。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/5/index.html">戦術#5　アタリの複数石を救う</a></li><li><a href="../../tactics/45/index.html">戦術#45　大連はアタリになる前に守る</a></li></ul><nav class="pager" aria-label="記事移動"><a rel="prev" href="../46/index.html">← 戦術#46</a><a href="../index.html">一覧</a></nav></main>
+     A B C D E F G H J K L M N O P Q R S T</code></pre><figcaption>実戦図：KojiGo戦の黒247手目前。A=A10でつなぐ救出と、1=A11で先に白B11を取る救出を比較する。A10は直後に取られなくても、白A8・黒A11・白B11で大きな取り返しが残る。</figcaption></figure><details><summary>盤面図の記号</summary><ul><li><code>x</code>：盤上の黒石。<code>o</code>：盤上の白石。</li><li><code>X</code>：黒石の着手。<code>O</code>：白石の着手。</li><li><code>.</code>：空点。</li><li>空白（スペース）：空点・黒石・白石のいずれでも可。パターン照合では、その交点の状態を条件にしません。</li><li><code>A</code>・<code>B</code>・<code>C</code>：比較する着手候補（盤内の記号）。数字：応手や連絡点。</li></ul></details><h2>考え方と使い方</h2><p>救出後に相手の攻め、自分の応手、相手の取りまで比較し、先に取る救出候補とも比べる。 対KojiGoの検討例では黒A10で逃げても、白A8・黒A11・白B11で十三石を取られた。先に黒A11で白B11を取る候補と比較し、直後に取られないだけの救出を区別した。</p><h2>例外と注意点</h2><p>短い読みで取られないことは生存の証明ではない。取りを伴う救出や探索上限到達を同じ理由で除外しない。</p><aside><h2>検証・実装の状況</h2><p>19路の七〜三十二石を対象とする限定対策を研究ソースへ反映。400手の実対局停止対策も含め全29,644チェックに合格し、２系へ試験配布。切替要求の受領・ラッパーの２系起動・実行ファイルを照合した。実戦成績の改善はまだ未確認。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/5/index.html">戦術#5　アタリの複数石を救う</a></li><li><a href="../../tactics/45/index.html">戦術#45　大連はアタリになる前に守る</a></li></ul><nav class="pager" aria-label="記事移動"><a rel="prev" href="../46/index.html">← 戦術#46</a><a href="../index.html">一覧</a></nav></main>
 <footer>更新：2026-11-29 ／ きふわらべポリプロピレンの研究記録</footer></body>
 </html>

@@ -15,9 +15,9 @@
 5 | . . . . . . . . . |
 4 | . . . . . . . . . |
 3 | . . . . . . . . . |
-2 | x x x x T x x . . |
+2 | x x x x A x x . . |
 1 | . x . x . . x . . |
   +-------------------+
-    A B C D E F G H J</code></pre><figcaption>左下の黒はA1・C1の二眼を持つ。右側の石をT=E2でこの連へつなぐ候補を考える。近くに味方があるというだけでなく、安全な連への実際の連絡を確認する。</figcaption></figure><details><summary>盤面図の記号</summary><ul><li><code>x</code>：盤上の黒石。<code>o</code>：盤上の白石。</li><li><code>X</code>：黒石の着手。<code>O</code>：白石の着手。</li><li><code>.</code>：空点。</li><li>空白（スペース）：空点・黒石・白石のいずれでも可。パターン照合では、その交点の状態を条件にしません。</li><li><code>T</code>：着手候補。数字：応手や連絡点。</li></ul></details><h2>考え方と使い方</h2><p>既に生存を確認できる連から順に支えを調べ、未確認の連同士で生存を保証し合わないようにする。</p><h2>例外と注意点</h2><p>循環した根拠は生存の証明にならない。近くに味方があるだけでは援軍としない。</p><aside><h2>検証・実装の状況</h2><p>認識用の処理を検証。得点や着手優先には直接採用していない。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/1/index.html">戦術#1　同じ連に二つの眼を確保する</a></li><li><a href="../../tactics/11/index.html">戦術#11　共有する二つの一点眼を確認する</a></li></ul><nav class="pager" aria-label="記事移動"><a rel="prev" href="../7/index.html">← 戦術#7</a><a href="../index.html">一覧</a><a rel="next" href="../9/index.html">戦術#9 →</a></nav></main>
+    A B C D E F G H J</code></pre><figcaption>左下の黒はA1・C1の二眼を持つ。右側の石をA=E2でこの連へつなぐ候補を考える。近くに味方があるというだけでなく、安全な連への実際の連絡を確認する。</figcaption></figure><details><summary>盤面図の記号</summary><ul><li><code>x</code>：盤上の黒石。<code>o</code>：盤上の白石。</li><li><code>X</code>：黒石の着手。<code>O</code>：白石の着手。</li><li><code>.</code>：空点。</li><li>空白（スペース）：空点・黒石・白石のいずれでも可。パターン照合では、その交点の状態を条件にしません。</li><li><code>A</code>・<code>B</code>・<code>C</code>：比較する着手候補（盤内の記号）。数字：応手や連絡点。</li></ul></details><h2>考え方と使い方</h2><p>既に生存を確認できる連から順に支えを調べ、未確認の連同士で生存を保証し合わないようにする。</p><h2>例外と注意点</h2><p>循環した根拠は生存の証明にならない。近くに味方があるだけでは援軍としない。</p><aside><h2>検証・実装の状況</h2><p>認識用の処理を検証。得点や着手優先には直接採用していない。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/1/index.html">戦術#1　同じ連に二つの眼を確保する</a></li><li><a href="../../tactics/11/index.html">戦術#11　共有する二つの一点眼を確認する</a></li></ul><nav class="pager" aria-label="記事移動"><a rel="prev" href="../7/index.html">← 戦術#7</a><a href="../index.html">一覧</a><a rel="next" href="../9/index.html">戦術#9 →</a></nav></main>
 <footer>更新：2026-11-29 ／ きふわらべポリプロピレンの研究記録</footer></body>
 </html>

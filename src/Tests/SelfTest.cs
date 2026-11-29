@@ -1,5 +1,12 @@
 namespace KifuwarabeGoPolypropylene.ThinkEngine;
 
+/// <summary>
+///     <pre>
+///         自作テストの実行入口。--self-testで起動する。
+///         得点・合法手・局所パターン・GTP・自己対局などの回帰をまとめて確認する。
+///         テスト専用のファイル配置を変えても、本番と同じ内部処理を検証する。
+///     </pre>
+/// </summary>
 internal static class SelfTest
 {
     public static void Run()

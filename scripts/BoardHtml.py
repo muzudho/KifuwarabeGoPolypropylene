@@ -64,10 +64,10 @@ def render_board(diagram, board_size=None, replay_ply=None, show_legend=False, l
     parts.append('<span class="go-coordinate"></span>')
     parts.extend('<span class="go-coordinate">'+html.escape(label)+'</span>' for label in labels)
     parts.append('</div></div>')
-    if show_legend:
-        parts.append(render_board_usage(replay=replay_ply is not None))
     if replay_ply is not None:
         parts.append(render_replay_controls(replay_ply, replay_start, replay_end, replay_marks))
+    if show_legend:
+        parts.append(render_board_usage(replay=replay_ply is not None))
     parts.append('<div class="go-tools"><button type="button" class="go-copy">クリップボードにマークダウン形式で盤図をコピーする</button><span class="go-copy-status" role="status" aria-live="polite"></span></div>')
     if show_legend:
         parts.append(render_legend())
@@ -93,7 +93,7 @@ def render_replay_controls(ply, start=None, end=None, marks=None):
             '<button type="button" class="go-step" data-step="-1" aria-label="前の着手へ">◀</button>'
             '<button type="button" class="go-step" data-step="1" aria-label="次の着手へ">▶</button>'
             f'<span class="go-replay-status" hidden role="status" aria-live="polite">{ply}手目（解説の局面）</span>'
-            f'<div class="go-seek"><label><span class="go-visually-hidden">解説範囲：{start}～{end}手目</span><input class="go-seek-input" type="range" min="{start}" max="{end}" value="{ply}" step="1" aria-label="解説範囲の手数"></label>'
+            f'<div class="go-seek"><label><input class="go-seek-input" type="range" min="{start}" max="{end}" value="{ply}" step="1" aria-label="解説範囲の手数"></label>'
             '<div class="go-seek-marks">'+''.join(points)+'</div>'
             '<span class="go-skip-notice" role="status" hidden></span><span class="go-keyframe-status" hidden aria-live="polite"></span></div></div>')
 

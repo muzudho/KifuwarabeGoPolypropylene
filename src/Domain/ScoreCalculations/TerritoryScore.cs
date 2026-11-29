@@ -1,7 +1,13 @@
 using System.Globalization;
 namespace KifuwarabeGoPolypropylene.ThinkEngine;
 
-// 日本式の計算要素を使う暫定判定。死石・セキの完全な日本ルール判定ではない。
+/// <summary>
+///     <pre>
+///         ［きふわらべ流日本ルール］地－自分の取られた石＋白のコミ。
+///         アゲハマは取られた側から１個につき１目減点する。
+///         死石除去・セキの完全な判定ではない。
+///     </pre>
+/// </summary>
 public sealed record TerritoryScore(int BlackTerritory, int WhiteTerritory,
     int BlackPrisoners, int WhitePrisoners, double Komi)
 {

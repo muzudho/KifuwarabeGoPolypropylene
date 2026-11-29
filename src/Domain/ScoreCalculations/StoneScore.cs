@@ -1,6 +1,11 @@
 namespace KifuwarabeGoPolypropylene.ThinkEngine;
 
-// きふわらべ流純碁ルール：空点・アゲハマ・コミを加減せず、盤上の石数だけで判定。
+/// <summary>
+///     <pre>
+///         ［きふわらべ流純碁ルール］盤上の石数だけによる得点。
+///         地・アゲハマ・コミは加減しない。
+///     </pre>
+/// </summary>
 public sealed record StoneScore(int Black, int White)
 {
     public int Difference => Black - White;

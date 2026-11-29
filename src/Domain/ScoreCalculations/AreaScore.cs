@@ -2,6 +2,12 @@ using System.Globalization;
 
 namespace KifuwarabeGoPolypropylene.ThinkEngine;
 
+/// <summary>
+///     <pre>
+///         盤上の石と同色境界の空点を合わせた面積集計。
+///         日本ルールの地は、この面積から盤上石数を引いて求める。
+///     </pre>
+/// </summary>
 public sealed record AreaScore(int Black, int White, int Neutral, double Komi)
 {
     public double Difference => Black - White - Komi;

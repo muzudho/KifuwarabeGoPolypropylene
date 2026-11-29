@@ -63,3 +63,5 @@ dotnet .\KifuwarabeGoPolypropylene.ThinkEngine.dll --set-research-option MaxThin
 ## 研究記録
 
 戦訓・戦術の説明は `docs/開発/カード台帳.md`、再開位置は `docs/続きはここから.md` を参照してください。研究用の400手打切りや死石未判定の点差を、そのまま大会での棋力や正式な勝率とは扱いません。
+
+得点計算のソースは `src/Domain/ScoreCalculations` に集約しています。`StoneScore` は純碁、`TerritoryScore` は日本ルール、`AreaScore` は面積、`ScoringRules` は選択肢、`Board.ScoreCalculations` は盤面からの集計を担当します。

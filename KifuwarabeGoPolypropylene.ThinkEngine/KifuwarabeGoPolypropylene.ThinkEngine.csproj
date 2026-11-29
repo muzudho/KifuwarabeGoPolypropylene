@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <Compile Include="../src/Domain/LocalPatterns/**/*.cs" LinkBase="Domain/LocalPatterns" />
+    <Compile Include="../src/Domain/ScoreCalculations/**/*.cs" LinkBase="Domain/ScoreCalculations" />
   </ItemGroup>
 
 </Project>

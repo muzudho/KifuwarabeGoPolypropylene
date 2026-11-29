@@ -2,7 +2,7 @@
 import html
 import re
 
-def render_board(diagram):
+def render_board(diagram, board_size=None):
     lines = diagram.splitlines()
     labels = lines[-1].split()
     rows = []
@@ -20,10 +20,14 @@ def render_board(diagram):
         rows.append((match[1], cells))
     if not rows:
         raise ValueError("盤図がありません")
+    coordinates = "ABCDEFGHJKLMNOPQRST"
+    if board_size is None:
+        extent = max(max(int(n) for n, _ in rows), max(coordinates.index(c) + 1 for c in labels))
+        board_size = 19 if extent > 13 else 13 if extent > 9 else 9 if extent > 6 else extent
     parts = [f'<div class="go-scroll"><div class="go-board" role="img" aria-label="囲碁の局面図。詳細は下のテキスト盤図を参照" style="--columns:{len(labels)}">']
     for number, cells in rows:
         parts.append(f'<span class="go-coordinate">{number}</span>')
-        for symbol in cells:
+        for column, symbol in zip(labels, cells):
             if symbol in "xoXO":
                 color = "black" if symbol in "xX" else "white"
                 recent = " go-last" if symbol in "XO" else ""
@@ -34,7 +38,12 @@ def render_board(diagram):
                 stone = '<span class="go-unspecified">?</span>'
             else:
                 stone = '<span class="go-candidate">' + html.escape(symbol) + '</span>'
-            parts.append('<span class="go-point">' + stone + '</span>')
+            edges = []
+            if column == "A": edges.append("go-edge-left")
+            if coordinates.index(column) == board_size - 1: edges.append("go-edge-right")
+            if int(number) == board_size: edges.append("go-edge-top")
+            if int(number) == 1: edges.append("go-edge-bottom")
+            parts.append('<span class="go-point ' + ' '.join(edges) + '">' + stone + '</span>')
     parts.append('<span class="go-coordinate"></span>')
     parts.extend('<span class="go-coordinate">'+html.escape(label)+'</span>' for label in labels)
     parts.append('</div></div>')

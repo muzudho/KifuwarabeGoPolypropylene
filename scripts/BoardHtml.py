@@ -3,7 +3,7 @@ import html
 import json
 import re
 
-def render_board(diagram, board_size=None, replay_ply=None):
+def render_board(diagram, board_size=None, replay_ply=None, show_legend=False):
     lines = diagram.splitlines()
     labels = lines[-1].split()
     rows = []
@@ -51,6 +51,9 @@ def render_board(diagram, board_size=None, replay_ply=None):
     if replay_ply is not None:
         parts.append(render_replay_controls(replay_ply))
     parts.append('<div class="go-tools"><button type="button" class="go-copy">クリップボードにマークダウン形式で盤図をコピーする</button><span class="go-copy-status" role="status" aria-live="polite"></span></div>')
+    if show_legend:
+        parts.append(render_legend())
+        parts.append(render_board_usage(replay=replay_ply is not None))
     parts.append('<details class="go-text"><summary>テキスト盤図</summary><pre><code class="language-plaintext">'+html.escape(diagram)+'</code></pre></details>')
     return ''.join(parts)
 
@@ -61,11 +64,9 @@ def render_replay_controls(ply):
         raise ValueError("初期手数は0以上の整数で指定してください")
     return (f'<div class="go-replay" data-origin="{ply}" data-ply="{ply}">'
             '<button type="button" class="go-step" data-step="-1" aria-label="１手戻る">◀</button>'
-            f'<span class="go-replay-status" role="status" aria-live="polite">{ply}手目（解説の局面）</span>'
             '<button type="button" class="go-step" data-step="1" aria-label="１手進む">▶</button>'
-            '<button type="button" class="go-reset">解説の局面へ</button></div>'
-            '<p class="go-replay-note small">◀・▶で実戦の棋譜を１手ずつ再生します。切り抜き範囲は固定です。'
-            '候補記号は解説の局面だけに表示します。本文と図の説明は元の解説局面を指します。</p>')
+            f'<span class="go-replay-status" role="status" aria-live="polite">{ply}手目（解説の局面）</span>'
+            '<button type="button" class="go-reset">解説の局面へ</button></div>')
 
 
 def render_replay_data(data):
@@ -74,3 +75,18 @@ def render_replay_data(data):
         raise ValueError("盤面数は着手数+1である必要があります")
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     return '<script type="application/json" id="go-replay-data">' + text + '</script>'
+
+
+LEGEND = '<ul><li>黒い丸は黒石、白い丸は白石です。</li><li>中央の印は、その図で示す着手です。黒石には中を塗らない太い黄色の円、白石には赤い印を付けます（テキスト盤図の X・O）。</li><li>線の交点だけの場所は空点です（テキスト盤図の .）。</li><li><code>?</code> は空点・黒石・白石のいずれでもよい交点です（テキスト盤図の空白）。</li><li><code>A</code>・<code>B</code>・<code>C</code> は比較する着手候補。数字は応手や連絡点です。</li><li>９路盤以上の列名は <code>I</code> を飛ばします（A B C D E F G H J …）。段は下から数えます。</li><li>テキスト盤図では x・o が黒石・白石、X・O が着手を表します。</li></ul>'
+
+def render_legend():
+    """最初のコピーボタン直下に置く、全記事共通の折り畳み凡例。"""
+    return '<details class="go-legend"><summary>盤面図の記号</summary>' + LEGEND + '</details>'
+
+
+def render_board_usage(replay=False):
+    """操作説明は各記事の最初の盤図だけに、折り畳みで表示する。"""
+    items = '<li>［盤図をコピーする］で、マークダウンのコードブロック形式のテキスト盤図をコピーできます。</li><li>［テキスト盤図］を開くと、文字で表した盤面を確認できます。</li>'
+    if replay:
+        items += '<li>［◀］で１手戻り、［▶］で１手進みます。二つのボタンは左側に並び、手数表示の長さで位置が変わりません。</li><li>［解説の局面へ］で、その図の最初の局面に戻ります。</li><li>切り抜き範囲は固定です。範囲外の着手やパスでも手数は進みます。</li><li>候補記号は解説の局面だけに表示します。本文と図の説明は元の解説局面を指します。コピーする盤図は現在表示している手数のものです。</li>'
+    return '<details class="go-usage"><summary>盤図の使い方</summary><ul>' + items + '</ul></details>'

@@ -2,12 +2,11 @@
 from pathlib import Path
 import html
 import json
-from BoardHtml import render_board
+from BoardHtml import render_board, LEGEND
 
 ROOT = Path(__file__).resolve().parents[1] / "docs" / "ref"
 DATA = json.loads((ROOT / "cards.json").read_text(encoding="utf-8"))
 LABELS = {"lessons": "戦訓", "tactics": "戦術"}
-LEGEND = '<ul><li>黒い丸は黒石、白い丸は白石です。</li><li>中央の印は、その図で示す着手です。黒石には中を塗らない太い黄色の円、白石には赤い印を付けます（テキスト盤図の X・O）。</li><li>線の交点だけの場所は空点です（テキスト盤図の .）。</li><li><code>?</code> は空点・黒石・白石のいずれでもよい交点です（テキスト盤図の空白）。</li><li><code>A</code>・<code>B</code>・<code>C</code> は比較する着手候補。数字は応手や連絡点です。</li><li>９路盤以上の列名は <code>I</code> を飛ばします（A B C D E F G H J …）。段は下から数えます。</li><li>テキスト盤図では x・o が黒石・白石、X・O が着手を表します。</li></ul>'
 
 def save(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -41,7 +40,7 @@ body += '<h2>図の読み方</h2>' + LEGEND
 body += '<h2>このカード集の使い方</h2><p>形は手掛かりであり、絶対的な着手命令ではありません。取り、救出、連絡、コウなどの事情で例外が生じます。二眼を確認できないことは死石の証明ではなく、一眼や呼吸点の多さだけで生存も保証できません。</p><p>「採用」「実装」は記載日の研究ソースでの状況を指します。配布版や、対局中に選択されているエンジンへの反映とは別です。短い読み・自己対局・固定局面の検証だけで、棋力向上や正式な勝敗を証明したとは扱いません。</p>'
 save(ROOT / "index.html", page("公開カード集", body, ""))
 related = {1:[8,11,23],2:[3,13,46],3:[7,29],4:[25,31],5:[15,42,47],6:[1,23],7:[3,32],8:[1,11],9:[42,45],10:[36,46],11:[1,8],12:[13,24],13:[12,14,24],14:[13,37],15:[5,36],16:[20,27],17:[19,38,44],18:[16,19,44],19:[17,18],20:[16,34,43],21:[9,35],22:[1,31,39],23:[1,28],24:[12,13],25:[26,41],26:[25,41],27:[16,42],28:[1,23],29:[3,22],30:[22,23],31:[22,39],32:[17,44],33:[9,44],34:[20,40],35:[18,21],36:[5,10,15],37:[14,22],38:[17,44],39:[22,31],40:[34,42],41:[25,26],42:[9,45],43:[18,20,27],44:[17,18,38],45:[5,42,47],46:[2,34],47:[5,45],48:[5,42,47]}
-lesson_related={1:[4],2:[2,46],3:[15,36],4:[25,47],5:[1,22,31],6:[42,45,47],7:[2,3,29]}
+lesson_related={1:[4],2:[2,46],3:[15,36],4:[25,47],5:[1,22,31],6:[42,45,47],7:[2,3,29],8:[47,48]}
 for kind, label in LABELS.items():
     subset = [c for c in cards if c["kind"] == kind]
     desc = "実戦の失敗や既存の回避策から、次に見直す点を整理します。" if kind == "lessons" else "狙いだけでなく、相手の応手と成立しない条件も整理します。"
@@ -55,10 +54,8 @@ for kind, label in LABELS.items():
         title = f'{label}#{n}：{c["title"]}'
         body = f'<nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">{label}一覧</a></nav><p class="eyebrow">{label}#{n}</p><h1>{html.escape(c["title"])}</h1><p class="lead">{html.escape(c["lead"])}</p>'
         figures = c.get("diagrams", []) or ([{"diagram": c["diagram"], "caption": c["caption"]}] if "diagram" in c else [])
-        for figure in figures:
-            body += f'<figure>{render_board(figure["diagram"])}<figcaption>{html.escape(figure["caption"])}</figcaption></figure>'
-        if figures:
-            body += '<details><summary>盤面図の記号</summary>' + LEGEND + '</details>'
+        for figure_index, figure in enumerate(figures):
+            body += f'<figure>{render_board(figure["diagram"], show_legend=figure_index == 0)}<figcaption>{html.escape(figure["caption"])}</figcaption></figure>'
         body += f'<h2>考え方と使い方</h2><p>{html.escape(c["procedure"])}</p><h2>例外と注意点</h2><p>{html.escape(c["exception"])}</p><aside><h2>検証・実装の状況</h2><p>{html.escape(c["status"])}</p><p class="small">{DATA["updated"]}時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside>'
         nums = lesson_related[n] if kind == "lessons" else related.get(n, [])
         body += '<h2>関連する戦術</h2><ul>'

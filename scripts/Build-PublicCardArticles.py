@@ -2,11 +2,12 @@
 from pathlib import Path
 import html
 import json
+from BoardHtml import render_board
 
 ROOT = Path(__file__).resolve().parents[1] / "docs" / "ref"
 DATA = json.loads((ROOT / "cards.json").read_text(encoding="utf-8"))
 LABELS = {"lessons": "戦訓", "tactics": "戦術"}
-LEGEND = '<ul><li><code>x</code>：盤上の黒石。<code>o</code>：盤上の白石。</li><li><code>X</code>：黒石の着手。<code>O</code>：白石の着手。</li><li><code>.</code>：空点。</li><li>空白（スペース）：空点・黒石・白石のいずれでも可。パターン照合では、その交点の状態を条件にしません。</li><li><code>A</code>・<code>B</code>・<code>C</code>：比較する着手候補（盤内の記号）。数字：応手や連絡点。</li><li>９路盤以上の列名は <code>I</code> を飛ばします（A B C D E F G H J …）。段は下から数えます。</li></ul>'
+LEGEND = '<ul><li>黒い丸は黒石、白い丸は白石です。</li><li>丸の中央の赤い印は、その図で示す着手です（テキスト盤図の X・O）。</li><li>線の交点だけの場所は空点です（テキスト盤図の .）。</li><li><code>?</code> は空点・黒石・白石のいずれでもよい交点です（テキスト盤図の空白）。</li><li><code>A</code>・<code>B</code>・<code>C</code> は比較する着手候補。数字は応手や連絡点です。</li><li>９路盤以上の列名は <code>I</code> を飛ばします（A B C D E F G H J …）。段は下から数えます。</li><li>テキスト盤図では x・o が黒石・白石、X・O が着手を表します。</li></ul>'
 
 def save(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -54,7 +55,7 @@ for kind, label in LABELS.items():
         body = f'<nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">{label}一覧</a></nav><p class="eyebrow">{label}#{n}</p><h1>{html.escape(c["title"])}</h1><p class="lead">{html.escape(c["lead"])}</p>'
         figures = c.get("diagrams", []) or ([{"diagram": c["diagram"], "caption": c["caption"]}] if "diagram" in c else [])
         for figure in figures:
-            body += f'<figure><pre><code class="language-plaintext">{html.escape(figure["diagram"])}</code></pre><figcaption>{html.escape(figure["caption"])}</figcaption></figure>'
+            body += f'<figure>{render_board(figure["diagram"])}<figcaption>{html.escape(figure["caption"])}</figcaption></figure>'
         if figures:
             body += '<details><summary>盤面図の記号</summary>' + LEGEND + '</details>'
         body += f'<h2>考え方と使い方</h2><p>{html.escape(c["procedure"])}</p><h2>例外と注意点</h2><p>{html.escape(c["exception"])}</p><aside><h2>検証・実装の状況</h2><p>{html.escape(c["status"])}</p><p class="small">{DATA["updated"]}時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside>'

@@ -28,3 +28,16 @@ figcaption { margin-top: 12px; }
 footer { border-top: 1px solid #d8ddd6; }
 @media (max-width: 560px) { header, main, footer { padding: 20px; } pre { padding: 14px; font-size: 14px; } aside { padding: 8px 16px; } }
 @media print { body { background: white; } header, footer, .pager { display: none; } main { max-width: none; } aside, figure { break-inside: avoid; } }
+
+/* 囲碁盤：交点・石・着手印はHTML/CSSで描画し、外部画像や通信を使わない。 */
+.go-scroll { overflow-x: auto; padding: 8px 0; }
+.go-board { --cell: 30px; display: grid; grid-template-columns: 26px repeat(var(--columns), var(--cell)); width: max-content; padding: 14px; background: #dcb56d; border: 1px solid #99733c; border-radius: 4px; color: #302617; }
+.go-coordinate { height: var(--cell); display: grid; place-items: center; font: 13px Consolas, monospace; }
+.go-point { position: relative; width: var(--cell); height: var(--cell); display: grid; place-items: center; background-image: linear-gradient(to right, transparent calc(50% - .5px), #655031 calc(50% - .5px), #655031 calc(50% + .5px), transparent calc(50% + .5px)), linear-gradient(to bottom, transparent calc(50% - .5px), #655031 calc(50% - .5px), #655031 calc(50% + .5px), transparent calc(50% + .5px)); }
+.go-stone { width: 26px; height: 26px; border-radius: 50%; position: relative; box-shadow: 1px 2px 2px #0005; }
+.go-black { background: radial-gradient(circle at 32% 25%, #515151, #101010 65%); border: 1px solid #111; }
+.go-white { background: radial-gradient(circle at 32% 25%, #fff, #e4e3df 75%); border: 1px solid #89877f; }
+.go-last::after { content: ''; position: absolute; width: 9px; height: 9px; left: 7px; top: 7px; border: 2px solid #e63d36; border-radius: 50%; background: #fff; }
+.go-candidate { background: #fff2cb; border: 1px solid #805f32; border-radius: 3px; min-width: 20px; height: 22px; text-align: center; font: bold 16px/20px Consolas, monospace; color: #71310d; }
+.go-unspecified { color: #645c4c; background: #e6ce9c; border-radius: 50%; font: 14px Consolas, monospace; }
+.go-text { margin-top: 8px; }

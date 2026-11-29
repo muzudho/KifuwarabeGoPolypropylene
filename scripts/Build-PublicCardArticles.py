@@ -21,6 +21,7 @@ def page(title, body, prefix):
 <title>{html.escape(title)} | きふわらべの囲碁研究</title>
 <link rel="stylesheet" href="{prefix}articles.css">
 <script src="{prefix}boards.js" defer></script>
+<script src="{prefix}article-links.js" defer></script>
 </head>
 <body><header><a href="{prefix}index.html">きふわらべの囲碁研究</a></header>
 <main>{body}</main>

@@ -6,8 +6,9 @@ namespace KifuwarabeGoPolypropylene.ThinkEngine;
 ///             CountStones   : 純碁の盤上石数
 ///             Score         : 石と囲まれた空点の面積（地の集計にも使用）
 ///             ScoreTerritory: 地－自分のアゲハマ＋白のコミ
-///         partialで盤面クラスをファイル分割するだけで、計算や呼出し方は変更しない。
-///         死石除去・セキの完全な判定は行わない。
+///             
+///             - partialで盤面クラスをファイル分割するだけで、計算や呼出し方は変更しない。
+///             - 死石除去・セキの完全な判定は行わない。
 ///     </pre>
 /// </summary>
 public sealed partial class Board

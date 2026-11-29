@@ -4,8 +4,9 @@ namespace KifuwarabeGoPolypropylene.ThinkEngine;
 /// <summary>
 ///     <pre>
 ///         ［きふわらべ流日本ルール］地－自分の取られた石＋白のコミ。
-///         アゲハマは取られた側から１個につき１目減点する。
-///         死石除去・セキの完全な判定ではない。
+///         
+///             - アゲハマは取られた側から１個につき１目減点する。
+///             - 死石除去・セキの完全な判定ではない。
 ///     </pre>
 /// </summary>
 public sealed record TerritoryScore(int BlackTerritory, int WhiteTerritory,

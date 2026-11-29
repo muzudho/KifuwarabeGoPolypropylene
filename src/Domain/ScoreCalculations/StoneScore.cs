@@ -3,7 +3,8 @@ namespace KifuwarabeGoPolypropylene.ThinkEngine;
 /// <summary>
 ///     <pre>
 ///         ［きふわらべ流純碁ルール］盤上の石数だけによる得点。
-///         地・アゲハマ・コミは加減しない。
+///         
+///             - 地・アゲハマ・コミは加減しない。
 ///     </pre>
 /// </summary>
 public sealed record StoneScore(int Black, int White)

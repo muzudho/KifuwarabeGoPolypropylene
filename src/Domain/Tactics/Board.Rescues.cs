@@ -92,10 +92,27 @@ public sealed partial class Board
         {
             if (cells[anchor] != color || seen.Contains(anchor)) continue;
             var group = Group(cells, anchor).stones; seen.UnionWith(group);
-            // 19路は大連7～32石に限定。9路の既存範囲2～6石を維持する。
-            if (group.Count < (Size == 19 ? 7 : 2) || group.Count > (Size == 19 ? 32 : 6) || HasTwoEyes(color, anchor)) continue;
+            // 19路は大連7～32石、または同じ二呼吸点を共有する複数小連の合計7～32石。
+            // 別々の連の眼を足さず、二呼吸点の一致と実際の連絡を後段で確認する。
+            if (group.Count > (Size == 19 ? 32 : 6) || HasTwoEyes(color, anchor)) continue;
             var liberties = NeighborsOfGroup(anchor).Distinct().Take(3).ToArray();
             if (liberties.Length != 2) continue;
+            bool sharedSmallChains = Size == 19 && group.Count < 7;
+            if (sharedSmallChains)
+            {
+                var aggregate = new HashSet<int>(group);
+                foreach (int other in liberties.SelectMany(Neighbors).Distinct())
+                {
+                    if (cells[other] != color || aggregate.Contains(other)) continue;
+                    var otherGroup = Group(cells, other).stones;
+                    if (otherGroup.Count >= 7 || HasTwoEyes(color, other)) continue;
+                    if (NeighborsOfGroup(other).Distinct().ToHashSet().SetEquals(liberties)) aggregate.UnionWith(otherGroup);
+                }
+                if (aggregate.Count < 7 || aggregate.Count > 32) continue;
+                group = aggregate;
+                seen.UnionWith(group);
+            }
+            else if (group.Count < (Size == 19 ? 7 : 2)) continue;
             var threat = Read(this, anchor, group);
             if (!threat.forced || threat.cutoff) continue;
             foreach (int candidate in liberties)
@@ -103,6 +120,7 @@ public sealed partial class Board
                 var after = Clone(this);
                 if (!after.Play(color, candidate) || after.cells[anchor] != color
                     || after.StonesLostToImmediateReply(color, candidate) != 0) continue;
+                if (sharedSmallChains && !group.IsSubsetOf(Group(after.cells, anchor).stones)) continue;
                 var saved = Read(after, anchor, group);
                 if (!saved.forced && !saved.cutoff) result.Add(candidate);
             }

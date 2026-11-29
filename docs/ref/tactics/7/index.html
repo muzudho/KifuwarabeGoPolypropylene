@@ -7,6 +7,17 @@
 <link rel="stylesheet" href="../../articles.css">
 </head>
 <body><header><a href="../../index.html">きふわらべの囲碁研究</a></header>
-<main><nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">戦術一覧</a></nav><p class="eyebrow">戦術#7</p><h1>小さな侵入を分断する</h1><p class="lead">狭い囲いの中で侵入石を分け、眼を作る空間を減らす。</p><h2>考え方と使い方</h2><p>境界が安全かを確認し、分断とアタリを兼ねる手で空間が守れるか調べる。</p><h2>例外と注意点</h2><p>境界連が弱い場合は成立しない。大きな領域や大きな侵入にそのまま拡張しない。</p><aside><h2>検証・実装の状況</h2><p>小領域に限定した優先処理を採用。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/3/index.html">戦術#3　小さな侵入を最小限の手で対処する</a></li><li><a href="../../tactics/32/index.html">戦術#32　唯一の連絡点を先に占める</a></li></ul><nav class="pager" aria-label="記事移動"><a rel="prev" href="../6/index.html">← 戦術#6</a><a href="../index.html">一覧</a><a rel="next" href="../8/index.html">戦術#8 →</a></nav></main>
+<main><nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">戦術一覧</a></nav><p class="eyebrow">戦術#7</p><h1>小さな侵入を分断する</h1><p class="lead">狭い囲いの中で侵入石を分け、眼を作る空間を減らす。</p><figure><pre><code class="language-plaintext">  +-------------------+
+9 | . . . . . . . . . |
+8 | . . . . . . . . . |
+7 | . . . . . . . . . |
+6 | . . . . . . . . . |
+5 | x x x x x . . . . |
+4 | x . . . x . . . . |
+3 | x o T o x . . . . |
+2 | x . . . x . . . . |
+1 | x x x x x . . . . |
+  +-------------------+
+    A B C D E F G H J</code></pre><figcaption>模式図：白B3とD3の間のT=C3へ黒が打つ候補。白の連絡と眼の空間を制限できるか、次の応手まで調べる。周囲の黒が弱い場合は成立しない。</figcaption></figure><details><summary>盤面図の記号</summary><ul><li><code>x</code>：盤上の黒石。<code>o</code>：盤上の白石。</li><li><code>X</code>：黒石の着手。<code>O</code>：白石の着手。</li><li><code>.</code>：空点。</li><li>空白（スペース）：空点・黒石・白石のいずれでも可。パターン照合では、その交点の状態を条件にしません。</li><li><code>T</code>：着手候補。数字：応手や連絡点。</li></ul></details><h2>考え方と使い方</h2><p>境界が安全かを確認し、分断とアタリを兼ねる手で空間が守れるか調べる。</p><h2>例外と注意点</h2><p>境界連が弱い場合は成立しない。大きな領域や大きな侵入にそのまま拡張しない。</p><aside><h2>検証・実装の状況</h2><p>小領域に限定した優先処理を採用。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/3/index.html">戦術#3　小さな侵入を最小限の手で対処する</a></li><li><a href="../../tactics/32/index.html">戦術#32　唯一の連絡点を先に占める</a></li></ul><nav class="pager" aria-label="記事移動"><a rel="prev" href="../6/index.html">← 戦術#6</a><a href="../index.html">一覧</a><a rel="next" href="../8/index.html">戦術#8 →</a></nav></main>
 <footer>更新：2026-11-29 ／ きふわらべポリプロピレンの研究記録</footer></body>
 </html>

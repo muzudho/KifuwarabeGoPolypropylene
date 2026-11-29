@@ -7,6 +7,17 @@
 <link rel="stylesheet" href="../../articles.css">
 </head>
 <body><header><a href="../../index.html">きふわらべの囲碁研究</a></header>
-<main><nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">戦術一覧</a></nav><p class="eyebrow">戦術#2</p><h1>自分の地を埋めずに残す</h1><p class="lead">地をホットケーキのピースと考えると、自分で中を埋めるほどピースが小さくなる。</p><h2>考え方と使い方</h2><p>生存を支える境界と空点領域を確認し、不要な自陣埋めより他の有用な手を比較する。</p><h2>例外と注意点</h2><p>広く囲っただけでは侵入が死ぬとは限らない。保護領域の認識は正式な地の証明ではない。</p><aside><h2>検証・実装の状況</h2><p>保護領域を使った自陣埋め回避を実装。大領域の侵入可能性は課題。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/3/index.html">戦術#3　小さな侵入を最小限の手で対処する</a></li><li><a href="../../tactics/13/index.html">戦術#13　残る角へ展開し、予定地を埋めない</a></li><li><a href="../../tactics/46/index.html">戦術#46　悪形しか残らない終盤はパスとも比較する</a></li></ul><nav class="pager" aria-label="記事移動"><a rel="prev" href="../1/index.html">← 戦術#1</a><a href="../index.html">一覧</a><a rel="next" href="../3/index.html">戦術#3 →</a></nav></main>
+<main><nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">戦術一覧</a></nav><p class="eyebrow">戦術#2</p><h1>自分の地を埋めずに残す</h1><p class="lead">地をホットケーキのピースと考えると、自分で中を埋めるほどピースが小さくなる。</p><figure><pre><code class="language-plaintext">  +-------------------+
+9 | . . . . . . . . . |
+8 | . . . . . . . . . |
+7 | . . . . . . . . . |
+6 | . . . . . . . . . |
+5 | . . . . . . . . . |
+4 | . . . . . . . . . |
+3 | . . . . . . . . . |
+2 | x x x x . . . . . |
+1 | . x . x . . . . . |
+  +-------------------+
+    A B C D E F G H J</code></pre><figcaption>二眼の完成例。A1とC1の空点を残している。黒が眼の中へ不要な石を足すより、他所の利益やパスを比較する。</figcaption></figure><details><summary>盤面図の記号</summary><ul><li><code>x</code>：盤上の黒石。<code>o</code>：盤上の白石。</li><li><code>X</code>：黒石の着手。<code>O</code>：白石の着手。</li><li><code>.</code>：空点。</li><li>空白（スペース）：空点・黒石・白石のいずれでも可。パターン照合では、その交点の状態を条件にしません。</li><li><code>T</code>：着手候補。数字：応手や連絡点。</li></ul></details><h2>考え方と使い方</h2><p>生存を支える境界と空点領域を確認し、不要な自陣埋めより他の有用な手を比較する。</p><h2>例外と注意点</h2><p>広く囲っただけでは侵入が死ぬとは限らない。保護領域の認識は正式な地の証明ではない。</p><aside><h2>検証・実装の状況</h2><p>保護領域を使った自陣埋め回避を実装。大領域の侵入可能性は課題。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/3/index.html">戦術#3　小さな侵入を最小限の手で対処する</a></li><li><a href="../../tactics/13/index.html">戦術#13　残る角へ展開し、予定地を埋めない</a></li><li><a href="../../tactics/46/index.html">戦術#46　悪形しか残らない終盤はパスとも比較する</a></li></ul><nav class="pager" aria-label="記事移動"><a rel="prev" href="../1/index.html">← 戦術#1</a><a href="../index.html">一覧</a><a rel="next" href="../3/index.html">戦術#3 →</a></nav></main>
 <footer>更新：2026-11-29 ／ きふわらべポリプロピレンの研究記録</footer></body>
 </html>

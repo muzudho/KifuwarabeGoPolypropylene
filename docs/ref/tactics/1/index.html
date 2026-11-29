@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../../articles.css">
 </head>
 <body><header><a href="../../index.html">きふわらべの囲碁研究</a></header>
-<main><nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">戦術一覧</a></nav><p class="eyebrow">戦術#1</p><h1>同じ連に二つの眼を確保する</h1><p class="lead">同じ連が囲む独立した二つの眼を、生存の土台として確保する。</p><figure><pre>  +-------------------+
+<main><nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">戦術一覧</a></nav><p class="eyebrow">戦術#1</p><h1>同じ連に二つの眼を確保する</h1><p class="lead">同じ連が囲む独立した二つの眼を、生存の土台として確保する。</p><figure><pre><code class="language-plaintext">  +-------------------+
 9 | . . . . . . . . . |
 8 | . . . . . . . . . |
 7 | . . . . . . . . . |
@@ -18,6 +18,6 @@
 2 | x x x x . . . . . |
 1 | . x . x . . . . . |
   +-------------------+
-    A B C D E F G H J</pre><figcaption>隅で二眼を持つ同じ連の例。A1とC1を空けている。</figcaption></figure><details><summary>盤面図の記号</summary><ul><li><code>x</code>：盤上の黒石。<code>o</code>：盤上の白石。</li><li><code>X</code>：黒石の着手。<code>O</code>：白石の着手。</li><li><code>.</code>：空点。</li><li>空白（スペース）：空点・黒石・白石のいずれでも可。パターン照合では、その交点の状態を条件にしません。</li><li><code>T</code>：着手候補。数字：応手や連絡点。</li></ul></details><h2>考え方と使い方</h2><p>眼の境界をたどり、別々の連の眼を合算せず、二つの空点領域が独立しているか確認する。</p><h2>例外と注意点</h2><p>欠け眼と本当の眼を区別する。二眼を認識できないことは死石を意味しない。セキもある。</p><aside><h2>検証・実装の状況</h2><p>完成形の認識と一手完成候補の抽出を実装。９路の着手優先は戦術#23。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/8/index.html">戦術#8　安全な援軍で眼の境界を支える</a></li><li><a href="../../tactics/11/index.html">戦術#11　共有する二つの一点眼を確認する</a></li><li><a href="../../tactics/23/index.html">戦術#23　一手で二眼を完成する</a></li></ul><nav class="pager" aria-label="記事移動"><a href="../index.html">一覧</a><a rel="next" href="../2/index.html">戦術#2 →</a></nav></main>
+    A B C D E F G H J</code></pre><figcaption>隅で二眼を持つ同じ連の例。A1とC1を空けている。</figcaption></figure><details><summary>盤面図の記号</summary><ul><li><code>x</code>：盤上の黒石。<code>o</code>：盤上の白石。</li><li><code>X</code>：黒石の着手。<code>O</code>：白石の着手。</li><li><code>.</code>：空点。</li><li>空白（スペース）：空点・黒石・白石のいずれでも可。パターン照合では、その交点の状態を条件にしません。</li><li><code>T</code>：着手候補。数字：応手や連絡点。</li></ul></details><h2>考え方と使い方</h2><p>眼の境界をたどり、別々の連の眼を合算せず、二つの空点領域が独立しているか確認する。</p><h2>例外と注意点</h2><p>欠け眼と本当の眼を区別する。二眼を認識できないことは死石を意味しない。セキもある。</p><aside><h2>検証・実装の状況</h2><p>完成形の認識と一手完成候補の抽出を実装。９路の着手優先は戦術#23。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/8/index.html">戦術#8　安全な援軍で眼の境界を支える</a></li><li><a href="../../tactics/11/index.html">戦術#11　共有する二つの一点眼を確認する</a></li><li><a href="../../tactics/23/index.html">戦術#23　一手で二眼を完成する</a></li></ul><nav class="pager" aria-label="記事移動"><a href="../index.html">一覧</a><a rel="next" href="../2/index.html">戦術#2 →</a></nav></main>
 <footer>更新：2026-11-29 ／ きふわらべポリプロピレンの研究記録</footer></body>
 </html>

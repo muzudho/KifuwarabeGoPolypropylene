@@ -7,6 +7,28 @@
 <link rel="stylesheet" href="../../articles.css">
 </head>
 <body><header><a href="../../index.html">きふわらべの囲碁研究</a></header>
-<main><nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">戦術一覧</a></nav><p class="eyebrow">戦術#28</p><h1>眼の空間を二つに分ける</h1><p class="lead">一つの空点領域を分割する手が、二眼の完成になる場合がある。</p><h2>考え方と使い方</h2><p>境界が同じ連かを確認し、分割後に二つの独立した眼が残るか調べる。</p><h2>例外と注意点</h2><p>分割するために眼を全部埋めてしまわない。相手が打てる点や欠け眼に注意する。</p><aside><h2>検証・実装の状況</h2><p>実例を戦術#23の成功例として整理。別の重複アルゴリズムは追加しない。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/1/index.html">戦術#1　同じ連に二つの眼を確保する</a></li><li><a href="../../tactics/23/index.html">戦術#23　一手で二眼を完成する</a></li></ul><nav class="pager" aria-label="記事移動"><a rel="prev" href="../27/index.html">← 戦術#27</a><a href="../index.html">一覧</a><a rel="next" href="../29/index.html">戦術#29 →</a></nav></main>
+<main><nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">戦術一覧</a></nav><p class="eyebrow">戦術#28</p><h1>眼の空間を二つに分ける</h1><p class="lead">一つの空点領域を分割する手が、二眼の完成になる場合がある。</p><figure><pre><code class="language-plaintext">  +-------------------+
+9 | . . . . . . . . . |
+8 | . . . . . . . . . |
+7 | . . . . . . . . . |
+6 | . . . . . . . . . |
+5 | . . . . . . . . . |
+4 | . . . . . . . . . |
+3 | . . . . . . . . . |
+2 | x x x x . . . . . |
+1 | . T . x . . . . . |
+  +-------------------+
+    A B C D E F G H J</code></pre><figcaption>分割前：A1・T=B1・C1は一つにつながった空点領域。</figcaption></figure><figure><pre><code class="language-plaintext">  +-------------------+
+9 | . . . . . . . . . |
+8 | . . . . . . . . . |
+7 | . . . . . . . . . |
+6 | . . . . . . . . . |
+5 | . . . . . . . . . |
+4 | . . . . . . . . . |
+3 | . . . . . . . . . |
+2 | x x x x . . . . . |
+1 | . X . x . . . . . |
+  +-------------------+
+    A B C D E F G H J</code></pre><figcaption>分割後：黒X=B1によってA1とC1に分かれ、同じ連の二眼になる。</figcaption></figure><details><summary>盤面図の記号</summary><ul><li><code>x</code>：盤上の黒石。<code>o</code>：盤上の白石。</li><li><code>X</code>：黒石の着手。<code>O</code>：白石の着手。</li><li><code>.</code>：空点。</li><li>空白（スペース）：空点・黒石・白石のいずれでも可。パターン照合では、その交点の状態を条件にしません。</li><li><code>T</code>：着手候補。数字：応手や連絡点。</li></ul></details><h2>考え方と使い方</h2><p>境界が同じ連かを確認し、分割後に二つの独立した眼が残るか調べる。</p><h2>例外と注意点</h2><p>分割するために眼を全部埋めてしまわない。相手が打てる点や欠け眼に注意する。</p><aside><h2>検証・実装の状況</h2><p>実例を戦術#23の成功例として整理。別の重複アルゴリズムは追加しない。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/1/index.html">戦術#1　同じ連に二つの眼を確保する</a></li><li><a href="../../tactics/23/index.html">戦術#23　一手で二眼を完成する</a></li></ul><nav class="pager" aria-label="記事移動"><a rel="prev" href="../27/index.html">← 戦術#27</a><a href="../index.html">一覧</a><a rel="next" href="../29/index.html">戦術#29 →</a></nav></main>
 <footer>更新：2026-11-29 ／ きふわらべポリプロピレンの研究記録</footer></body>
 </html>

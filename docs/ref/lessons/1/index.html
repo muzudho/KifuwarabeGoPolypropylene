@@ -7,6 +7,28 @@
 <link rel="stylesheet" href="../../articles.css">
 </head>
 <body><header><a href="../../index.html">きふわらべの囲碁研究</a></header>
-<main><nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">戦訓一覧</a></nav><p class="eyebrow">戦訓#1</p><h1>過去の盤面へ戻らない</h1><p class="lead">同じ盤面へ戻る手を繰り返すと、局面を進められない。着手候補を過去の盤面と比較する。</p><h2>考え方と使い方</h2><p>石を仮に置き、取り上げも反映した盤面を履歴と照合する。反復する候補があれば、別の候補を検討する。</p><h2>例外と注意点</h2><p>反復回避と、大会規則に従うコウ・スーパーコウの完全な実装は区別する。</p><aside><h2>検証・実装の状況</h2><p>既存の反復回避を整理した戦訓。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/4/index.html">戦術#4　未解決の戦いを確認してからパスする</a></li></ul><nav class="pager" aria-label="記事移動"><a href="../index.html">一覧</a><a rel="next" href="../2/index.html">戦訓#2 →</a></nav></main>
+<main><nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">戦訓一覧</a></nav><p class="eyebrow">戦訓#1</p><h1>過去の盤面へ戻らない</h1><p class="lead">同じ盤面へ戻る手を繰り返すと、局面を進められない。着手候補を過去の盤面と比較する。</p><figure><pre><code class="language-plaintext">  +-------------------+
+9 | . . . . . . . . . |
+8 | . . . . . . . . . |
+7 | . . . . . . . . . |
+6 | . . . . . . . . . |
+5 | . . . . . . . . . |
+4 | . . . . . . . . . |
+3 | x . . . . . . . . |
+2 | o x . . . . . . . |
+1 | T o . . . . . . . |
+  +-------------------+
+    A B C D E F G H J</code></pre><figcaption>具体例：黒がT=A1で白一石を取る。次の図へ。</figcaption></figure><figure><pre><code class="language-plaintext">  +-------------------+
+9 | . . . . . . . . . |
+8 | . . . . . . . . . |
+7 | . . . . . . . . . |
+6 | . . . . . . . . . |
+5 | . . . . . . . . . |
+4 | . . . . . . . . . |
+3 | x . . . . . . . . |
+2 | 1 x . . . . . . . |
+1 | X o . . . . . . . |
+  +-------------------+
+    A B C D E F G H J</code></pre><figcaption>黒Xの直後に白1=A2で取り返すと、直前と同じ配置へ戻る。単純コウのため、この即時の取り返しは打てない。盤面の反復を確認する例。</figcaption></figure><details><summary>盤面図の記号</summary><ul><li><code>x</code>：盤上の黒石。<code>o</code>：盤上の白石。</li><li><code>X</code>：黒石の着手。<code>O</code>：白石の着手。</li><li><code>.</code>：空点。</li><li>空白（スペース）：空点・黒石・白石のいずれでも可。パターン照合では、その交点の状態を条件にしません。</li><li><code>T</code>：着手候補。数字：応手や連絡点。</li></ul></details><h2>考え方と使い方</h2><p>石を仮に置き、取り上げも反映した盤面を履歴と照合する。反復する候補があれば、別の候補を検討する。</p><h2>例外と注意点</h2><p>反復回避と、大会規則に従うコウ・スーパーコウの完全な実装は区別する。</p><aside><h2>検証・実装の状況</h2><p>既存の反復回避を整理した戦訓。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/4/index.html">戦術#4　未解決の戦いを確認してからパスする</a></li></ul><nav class="pager" aria-label="記事移動"><a href="../index.html">一覧</a><a rel="next" href="../2/index.html">戦訓#2 →</a></nav></main>
 <footer>更新：2026-11-29 ／ きふわらべポリプロピレンの研究記録</footer></body>
 </html>

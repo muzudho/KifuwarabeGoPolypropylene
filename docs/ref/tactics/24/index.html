@@ -7,6 +7,17 @@
 <link rel="stylesheet" href="../../articles.css">
 </head>
 <body><header><a href="../../index.html">きふわらべの囲碁研究</a></header>
-<main><nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">戦術一覧</a></nav><p class="eyebrow">戦術#24</p><h1>接触があっても残る角を忘れない</h1><p class="lead">局所で相手に触れられるたびに小さく固まると、残る角を相手に取られやすい。</p><h2>考え方と使い方</h2><p>序盤の接触手に急いで応じる必要があるか調べ、空いた角への展開も比較する。</p><h2>例外と注意点</h2><p>アタリなど本当の急場を放置しない。相手の接触を常に無視する規則ではない。</p><aside><h2>検証・実装の状況</h2><p>９路の序盤比較から採用した方針。角の布石処理と連動。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/12/index.html">戦術#12　初手に小目を打つ</a></li><li><a href="../../tactics/13/index.html">戦術#13　残る角へ展開し、予定地を埋めない</a></li></ul><nav class="pager" aria-label="記事移動"><a rel="prev" href="../23/index.html">← 戦術#23</a><a href="../index.html">一覧</a><a rel="next" href="../25/index.html">戦術#25 →</a></nav></main>
+<main><nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">戦術一覧</a></nav><p class="eyebrow">戦術#24</p><h1>接触があっても残る角を忘れない</h1><p class="lead">局所で相手に触れられるたびに小さく固まると、残る角を相手に取られやすい。</p><figure><pre><code class="language-plaintext">  +-------------------+
+9 | . . . . . . . . . |
+8 | . . . . . . . . . |
+7 | . . . . . . . . . |
+6 | . . . . . . T . . |
+5 | . . . . . . . . . |
+4 | . . x o . . . . . |
+3 | . . . . . . . . . |
+2 | . . . . . . . . . |
+1 | . . . . . . . . . |
+  +-------------------+
+    A B C D E F G H J</code></pre><figcaption>序盤の模式図。白D4が黒C4に接触しても、すぐの取りや救出が必要でなければ、右上の小目T=G6も候補に残す。常に接触を無視するという意味ではない。</figcaption></figure><details><summary>盤面図の記号</summary><ul><li><code>x</code>：盤上の黒石。<code>o</code>：盤上の白石。</li><li><code>X</code>：黒石の着手。<code>O</code>：白石の着手。</li><li><code>.</code>：空点。</li><li>空白（スペース）：空点・黒石・白石のいずれでも可。パターン照合では、その交点の状態を条件にしません。</li><li><code>T</code>：着手候補。数字：応手や連絡点。</li></ul></details><h2>考え方と使い方</h2><p>序盤の接触手に急いで応じる必要があるか調べ、空いた角への展開も比較する。</p><h2>例外と注意点</h2><p>アタリなど本当の急場を放置しない。相手の接触を常に無視する規則ではない。</p><aside><h2>検証・実装の状況</h2><p>９路の序盤比較から採用した方針。角の布石処理と連動。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/12/index.html">戦術#12　初手に小目を打つ</a></li><li><a href="../../tactics/13/index.html">戦術#13　残る角へ展開し、予定地を埋めない</a></li></ul><nav class="pager" aria-label="記事移動"><a rel="prev" href="../23/index.html">← 戦術#23</a><a href="../index.html">一覧</a><a rel="next" href="../25/index.html">戦術#25 →</a></nav></main>
 <footer>更新：2026-11-29 ／ きふわらべポリプロピレンの研究記録</footer></body>
 </html>

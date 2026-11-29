@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../../articles.css">
 </head>
 <body><header><a href="../../index.html">きふわらべの囲碁研究</a></header>
-<main><nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">戦術一覧</a></nav><p class="eyebrow">戦術#18</p><h1>コスミで空間へ展開する</h1><p class="lead">斜め隣への一手は、縦と横の両方に働く。二つの連絡点が空いていることが大切。</p><figure><pre>  +-------------------+
+<main><nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">戦術一覧</a></nav><p class="eyebrow">戦術#18</p><h1>コスミで空間へ展開する</h1><p class="lead">斜め隣への一手は、縦と横の両方に働く。二つの連絡点が空いていることが大切。</p><figure><pre><code class="language-plaintext">  +-------------------+
 9 | . . . . . . . . . |
 8 | . . . . . . . . . |
 7 | . . . . . . . . . |
@@ -18,6 +18,6 @@
 2 | . . . . . . . . . |
 1 | . . . . . . . . . |
   +-------------------+
-    A B C D E F G H J</pre><figcaption>黒C4とD3のコスミ。連絡点はC3とD4。</figcaption></figure><details><summary>盤面図の記号</summary><ul><li><code>x</code>：盤上の黒石。<code>o</code>：盤上の白石。</li><li><code>X</code>：黒石の着手。<code>O</code>：白石の着手。</li><li><code>.</code>：空点。</li><li>空白（スペース）：空点・黒石・白石のいずれでも可。パターン照合では、その交点の状態を条件にしません。</li><li><code>T</code>：着手候補。数字：応手や連絡点。</li></ul></details><h2>考え方と使い方</h2><p>一方の連絡点へ相手が来たら、他方へつなぐ応手を考える。空いた方向への展開と比較する。</p><h2>例外と注意点</h2><p>斜めの石は物理的には別の連。橋が塞がれていると安全な連絡とは言えない。距離だけで強さを数値化しない。</p><aside><h2>検証・実装の状況</h2><p>９路の限定した序盤候補と形の例外に利用。19路の一律優先は未採用。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/16/index.html">戦術#16　不要な空き三角を後回しにする</a></li><li><a href="../../tactics/19/index.html">戦術#19　ケイマで広い方へ展開する</a></li><li><a href="../../tactics/44/index.html">戦術#44　斜めの援軍を頼る前に橋を確認する</a></li></ul><nav class="pager" aria-label="記事移動"><a rel="prev" href="../17/index.html">← 戦術#17</a><a href="../index.html">一覧</a><a rel="next" href="../19/index.html">戦術#19 →</a></nav></main>
+    A B C D E F G H J</code></pre><figcaption>黒C4とD3のコスミ。連絡点はC3とD4。</figcaption></figure><details><summary>盤面図の記号</summary><ul><li><code>x</code>：盤上の黒石。<code>o</code>：盤上の白石。</li><li><code>X</code>：黒石の着手。<code>O</code>：白石の着手。</li><li><code>.</code>：空点。</li><li>空白（スペース）：空点・黒石・白石のいずれでも可。パターン照合では、その交点の状態を条件にしません。</li><li><code>T</code>：着手候補。数字：応手や連絡点。</li></ul></details><h2>考え方と使い方</h2><p>一方の連絡点へ相手が来たら、他方へつなぐ応手を考える。空いた方向への展開と比較する。</p><h2>例外と注意点</h2><p>斜めの石は物理的には別の連。橋が塞がれていると安全な連絡とは言えない。距離だけで強さを数値化しない。</p><aside><h2>検証・実装の状況</h2><p>９路の限定した序盤候補と形の例外に利用。19路の一律優先は未採用。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/16/index.html">戦術#16　不要な空き三角を後回しにする</a></li><li><a href="../../tactics/19/index.html">戦術#19　ケイマで広い方へ展開する</a></li><li><a href="../../tactics/44/index.html">戦術#44　斜めの援軍を頼る前に橋を確認する</a></li></ul><nav class="pager" aria-label="記事移動"><a rel="prev" href="../17/index.html">← 戦術#17</a><a href="../index.html">一覧</a><a rel="next" href="../19/index.html">戦術#19 →</a></nav></main>
 <footer>更新：2026-11-29 ／ きふわらべポリプロピレンの研究記録</footer></body>
 </html>

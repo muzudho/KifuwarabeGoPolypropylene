@@ -7,6 +7,17 @@
 <link rel="stylesheet" href="../../articles.css">
 </head>
 <body><header><a href="../../index.html">きふわらべの囲碁研究</a></header>
-<main><nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">戦術一覧</a></nav><p class="eyebrow">戦術#13</p><h1>残る角へ展開し、予定地を埋めない</h1><p class="lead">一つの角へ続けて手をかける間に、相手は別の角へ展開できる。</p><h2>考え方と使い方</h2><p>序盤は空いている角の小目を比較し、既に置いた小目の内側の予定地を不用意に埋めない。</p><h2>例外と注意点</h2><p>予定地は確定した地ではない。攻めや救出の急場があれば先に対処する。</p><aside><h2>検証・実装の状況</h2><p>序盤の角候補と予定地の自陣埋め回避を実装。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/12/index.html">戦術#12　初手に小目を打つ</a></li><li><a href="../../tactics/14/index.html">戦術#14　通常の序盤候補は三・四線を比べる</a></li><li><a href="../../tactics/24/index.html">戦術#24　接触があっても残る角を忘れない</a></li></ul><nav class="pager" aria-label="記事移動"><a rel="prev" href="../12/index.html">← 戦術#12</a><a href="../index.html">一覧</a><a rel="next" href="../14/index.html">戦術#14 →</a></nav></main>
+<main><nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">戦術一覧</a></nav><p class="eyebrow">戦術#13</p><h1>残る角へ展開し、予定地を埋めない</h1><p class="lead">一つの角へ続けて手をかける間に、相手は別の角へ展開できる。</p><figure><pre><code class="language-plaintext">  +-------------------+
+9 | . . . . . . . . . |
+8 | . . . . . . . . . |
+7 | . . . . . . . . . |
+6 | . . T . . . . . . |
+5 | . . . . . . . . . |
+4 | . . x . . . o . . |
+3 | . . . . . . . . . |
+2 | . . . . . . . . . |
+1 | . . . . . . . . . |
+  +-------------------+
+    A B C D E F G H J</code></pre><figcaption>序盤の模式図。黒C4の角の内側を続けて埋めず、空いている左上の小目T=C6も比較する。白G4の角との関係や急場を確認する。</figcaption></figure><details><summary>盤面図の記号</summary><ul><li><code>x</code>：盤上の黒石。<code>o</code>：盤上の白石。</li><li><code>X</code>：黒石の着手。<code>O</code>：白石の着手。</li><li><code>.</code>：空点。</li><li>空白（スペース）：空点・黒石・白石のいずれでも可。パターン照合では、その交点の状態を条件にしません。</li><li><code>T</code>：着手候補。数字：応手や連絡点。</li></ul></details><h2>考え方と使い方</h2><p>序盤は空いている角の小目を比較し、既に置いた小目の内側の予定地を不用意に埋めない。</p><h2>例外と注意点</h2><p>予定地は確定した地ではない。攻めや救出の急場があれば先に対処する。</p><aside><h2>検証・実装の状況</h2><p>序盤の角候補と予定地の自陣埋め回避を実装。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/12/index.html">戦術#12　初手に小目を打つ</a></li><li><a href="../../tactics/14/index.html">戦術#14　通常の序盤候補は三・四線を比べる</a></li><li><a href="../../tactics/24/index.html">戦術#24　接触があっても残る角を忘れない</a></li></ul><nav class="pager" aria-label="記事移動"><a rel="prev" href="../12/index.html">← 戦術#12</a><a href="../index.html">一覧</a><a rel="next" href="../14/index.html">戦術#14 →</a></nav></main>
 <footer>更新：2026-11-29 ／ きふわらべポリプロピレンの研究記録</footer></body>
 </html>

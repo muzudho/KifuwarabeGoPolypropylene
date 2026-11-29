@@ -52,8 +52,11 @@ for kind, label in LABELS.items():
         n = c["number"]
         title = f'{label}#{n}：{c["title"]}'
         body = f'<nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">{label}一覧</a></nav><p class="eyebrow">{label}#{n}</p><h1>{html.escape(c["title"])}</h1><p class="lead">{html.escape(c["lead"])}</p>'
-        if "diagram" in c:
-            body += f'<figure><pre>{html.escape(c["diagram"])}</pre><figcaption>{html.escape(c["caption"])}</figcaption></figure><details><summary>盤面図の記号</summary>{LEGEND}</details>'
+        figures = c.get("diagrams", []) or ([{"diagram": c["diagram"], "caption": c["caption"]}] if "diagram" in c else [])
+        for figure in figures:
+            body += f'<figure><pre><code class="language-plaintext">{html.escape(figure["diagram"])}</code></pre><figcaption>{html.escape(figure["caption"])}</figcaption></figure>'
+        if figures:
+            body += '<details><summary>盤面図の記号</summary>' + LEGEND + '</details>'
         body += f'<h2>考え方と使い方</h2><p>{html.escape(c["procedure"])}</p><h2>例外と注意点</h2><p>{html.escape(c["exception"])}</p><aside><h2>検証・実装の状況</h2><p>{html.escape(c["status"])}</p><p class="small">{DATA["updated"]}時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside>'
         nums = lesson_related[n] if kind == "lessons" else related.get(n, [])
         body += '<h2>関連する戦術</h2><ul>'

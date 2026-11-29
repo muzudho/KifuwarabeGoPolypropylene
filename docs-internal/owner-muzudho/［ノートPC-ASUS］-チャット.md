@@ -3416,6 +3416,9 @@ https://muzudho.github.io/KifuwarabeGoPolypropylene/ref/tactics/1/
 `.` は空点、 ` ` 空白はいずれでも可な（＾▽＾）  
 
 
+（＾～＾）
+戦術カードや戦訓カードの各ページでも、マークダウンの盤図を使った図解を加えられないかだぜ（＾～＾）？  
+
 
 
 🌟テンプレート：  

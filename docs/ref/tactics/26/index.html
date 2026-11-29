@@ -7,6 +7,17 @@
 <link rel="stylesheet" href="../../articles.css">
 </head>
 <body><header><a href="../../index.html">きふわらべの囲碁研究</a></header>
-<main><nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">戦術一覧</a></nav><p class="eyebrow">戦術#26</p><h1>二つの連への両アタリを調べる</h1><p class="lead">一手で二つの敵連をアタリにすると、相手が両方を救えるかが問題になる。</p><h2>考え方と使い方</h2><p>着手後にアタリになった別々の連を確認し、連絡や反撃で両方を助ける応手がないか調べる。</p><h2>例外と注意点</h2><p>見かけの両アタリでも、反撃や捨て石で成立しない場合がある。</p><aside><h2>検証・実装の状況</h2><p>候補の観測・比較段階。独立した新優先規則は未採用。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/25/index.html">戦術#25　取りとアタリを兼ねる</a></li><li><a href="../../tactics/41/index.html">戦術#41　二つの呼吸点のどちらを詰めるか選ぶ</a></li></ul><nav class="pager" aria-label="記事移動"><a rel="prev" href="../25/index.html">← 戦術#25</a><a href="../index.html">一覧</a><a rel="next" href="../27/index.html">戦術#27 →</a></nav></main>
+<main><nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">戦術一覧</a></nav><p class="eyebrow">戦術#26</p><h1>二つの連への両アタリを調べる</h1><p class="lead">一手で二つの敵連をアタリにすると、相手が両方を救えるかが問題になる。</p><figure><pre><code class="language-plaintext">  +-------------------+
+9 | . . . . . . . . . |
+8 | . . . . . . . . . |
+7 | . . . . . . . . . |
+6 | . . . . . . . . . |
+5 | . . 1 . . . . . . |
+4 | . x o T . . . . . |
+3 | . . x o 2 . . . . |
+2 | . . . x . . . . . |
+1 | . . . . . . . . . |
+  +-------------------+
+    A B C D E F G H J</code></pre><figcaption>両アタリの具体形。黒T=D4なら白C4の呼吸点は1=C5だけ、白D3は2=E3だけになる。相手が連絡や反撃で両方を助けられないか読む。</figcaption></figure><details><summary>盤面図の記号</summary><ul><li><code>x</code>：盤上の黒石。<code>o</code>：盤上の白石。</li><li><code>X</code>：黒石の着手。<code>O</code>：白石の着手。</li><li><code>.</code>：空点。</li><li>空白（スペース）：空点・黒石・白石のいずれでも可。パターン照合では、その交点の状態を条件にしません。</li><li><code>T</code>：着手候補。数字：応手や連絡点。</li></ul></details><h2>考え方と使い方</h2><p>着手後にアタリになった別々の連を確認し、連絡や反撃で両方を助ける応手がないか調べる。</p><h2>例外と注意点</h2><p>見かけの両アタリでも、反撃や捨て石で成立しない場合がある。</p><aside><h2>検証・実装の状況</h2><p>候補の観測・比較段階。独立した新優先規則は未採用。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/25/index.html">戦術#25　取りとアタリを兼ねる</a></li><li><a href="../../tactics/41/index.html">戦術#41　二つの呼吸点のどちらを詰めるか選ぶ</a></li></ul><nav class="pager" aria-label="記事移動"><a rel="prev" href="../25/index.html">← 戦術#25</a><a href="../index.html">一覧</a><a rel="next" href="../27/index.html">戦術#27 →</a></nav></main>
 <footer>更新：2026-11-29 ／ きふわらべポリプロピレンの研究記録</footer></body>
 </html>

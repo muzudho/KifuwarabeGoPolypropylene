@@ -7,6 +7,17 @@
 <link rel="stylesheet" href="../../articles.css">
 </head>
 <body><header><a href="../../index.html">きふわらべの囲碁研究</a></header>
-<main><nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">戦術一覧</a></nav><p class="eyebrow">戦術#27</p><h1>呼吸点を増やす連絡を比較する</h1><p class="lead">連絡で逃走空間が増えるなら、空き三角でも必要な手になり得る。</p><h2>考え方と使い方</h2><p>二呼吸点の連が他の連へつながり、十分な呼吸点を得るか、直後の損失がないか確認する。</p><h2>例外と注意点</h2><p>石数が増えるだけの連絡とは区別する。呼吸点が増えても生存の完全な証明ではない。</p><aside><h2>検証・実装の状況</h2><p>９路の限定条件で形回避の例外として採用。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/16/index.html">戦術#16　不要な空き三角を後回しにする</a></li><li><a href="../../tactics/42/index.html">戦術#42　二呼吸点の小連を短い攻めから救う</a></li></ul><nav class="pager" aria-label="記事移動"><a rel="prev" href="../26/index.html">← 戦術#26</a><a href="../index.html">一覧</a><a rel="next" href="../28/index.html">戦術#28 →</a></nav></main>
+<main><nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">戦術一覧</a></nav><p class="eyebrow">戦術#27</p><h1>呼吸点を増やす連絡を比較する</h1><p class="lead">連絡で逃走空間が増えるなら、空き三角でも必要な手になり得る。</p><figure><pre><code class="language-plaintext">  +-------------------+
+9 | . . . . . . . . . |
+8 | . . . . . . . . . |
+7 | . . . . . . . . . |
+6 | . . . . . . . . . |
+5 | . . o o . . . . . |
+4 | x T x x . . . . . |
+3 | . . o o . . . . . |
+2 | . . . . . . . . . |
+1 | . . . . . . . . . |
+  +-------------------+
+    A B C D E F G H J</code></pre><figcaption>黒C4・D4はB4とE4の二呼吸点。T=B4で黒A4につなぐと、A3・A5・B3・B5・E4の五呼吸点になる。石数だけ増える連絡と区別する。</figcaption></figure><details><summary>盤面図の記号</summary><ul><li><code>x</code>：盤上の黒石。<code>o</code>：盤上の白石。</li><li><code>X</code>：黒石の着手。<code>O</code>：白石の着手。</li><li><code>.</code>：空点。</li><li>空白（スペース）：空点・黒石・白石のいずれでも可。パターン照合では、その交点の状態を条件にしません。</li><li><code>T</code>：着手候補。数字：応手や連絡点。</li></ul></details><h2>考え方と使い方</h2><p>二呼吸点の連が他の連へつながり、十分な呼吸点を得るか、直後の損失がないか確認する。</p><h2>例外と注意点</h2><p>石数が増えるだけの連絡とは区別する。呼吸点が増えても生存の完全な証明ではない。 19路の試作では、小さい連の呼吸点を増やす手が局所例で有望でも、別実戦の短い比較では敵の暫定地を増やす結果になった。呼吸点の増加だけで盤全体の利益を保証しない。</p><aside><h2>検証・実装の状況</h2><p>９路の限定条件で形回避の例外として採用。19路で空き三角同士を呼吸点増加だけで優先する案は、別実戦の比較を受けて現段階では見送り。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/16/index.html">戦術#16　不要な空き三角を後回しにする</a></li><li><a href="../../tactics/42/index.html">戦術#42　二呼吸点の小連を短い攻めから救う</a></li></ul><nav class="pager" aria-label="記事移動"><a rel="prev" href="../26/index.html">← 戦術#26</a><a href="../index.html">一覧</a><a rel="next" href="../28/index.html">戦術#28 →</a></nav></main>
 <footer>更新：2026-11-29 ／ きふわらべポリプロピレンの研究記録</footer></body>
 </html>

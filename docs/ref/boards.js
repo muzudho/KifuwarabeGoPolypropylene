@@ -69,7 +69,7 @@
     const keyStatus = controls.querySelector(".go-keyframe-status");
     const previous = controls.querySelector('[data-step="-1"]');
     const next = controls.querySelector('[data-step="1"]');
-    const reset = controls.querySelector(".go-reset");
+    const skipNotice = controls.querySelector(".go-skip-notice");
     const status = controls.querySelector(".go-replay-status");
     if (points.length !== cells.length) return;
     function show(ply, skipped = false) {
@@ -102,7 +102,8 @@
       board.setAttribute("aria-label", status.textContent + "。マークダウン形式でコピーできます");
       previous.disabled = ply === start;
       next.disabled = ply === end;
-      reset.disabled = ply === origin;
+      skipNotice.hidden = !skipped;
+      skipNotice.textContent = skipped ? "図の範囲外の手はスキップしました" : "";
       seek.value = String(ply);
       seek.setAttribute("aria-valuetext", status.textContent);
       const key = marks.find(mark => Number(mark.dataset.ply) === ply);
@@ -127,7 +128,6 @@
     }
     previous.addEventListener("click", () => step(-1));
     next.addEventListener("click", () => step(1));
-    reset.addEventListener("click", () => show(origin));
     seek.addEventListener("input", () => show(Number(seek.value)));
     marks.forEach(mark => mark.addEventListener("click", () => show(Number(mark.dataset.ply))));
     show(origin);

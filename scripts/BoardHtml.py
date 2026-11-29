@@ -92,11 +92,10 @@ def render_replay_controls(ply, start=None, end=None, marks=None):
     return (f'<div class="go-replay" data-origin="{ply}" data-ply="{ply}" data-start="{start}" data-end="{end}">'
             '<button type="button" class="go-step" data-step="-1" aria-label="前の着手へ">◀</button>'
             '<button type="button" class="go-step" data-step="1" aria-label="次の着手へ">▶</button>'
-            f'<span class="go-replay-status" role="status" aria-live="polite">{ply}手目（解説の局面）</span>'
-            '<button type="button" class="go-reset">解説の局面へ</button>'
-            f'<div class="go-seek"><label>解説範囲：{start}～{end}手目<input class="go-seek-input" type="range" min="{start}" max="{end}" value="{ply}" step="1" aria-label="解説範囲の手数"></label>'
+            f'<span class="go-replay-status" hidden role="status" aria-live="polite">{ply}手目（解説の局面）</span>'
+            f'<div class="go-seek"><label><span class="go-visually-hidden">解説範囲：{start}～{end}手目</span><input class="go-seek-input" type="range" min="{start}" max="{end}" value="{ply}" step="1" aria-label="解説範囲の手数"></label>'
             '<div class="go-seek-marks">'+''.join(points)+'</div>'
-            '<span class="go-keyframe-status" aria-live="polite"></span></div></div>')
+            '<span class="go-skip-notice" role="status" hidden></span><span class="go-keyframe-status" hidden aria-live="polite"></span></div></div>')
 
 
 def render_replay_data(data):
@@ -118,5 +117,5 @@ def render_board_usage(replay=False):
     """操作説明は各記事の最初の盤図だけに、折り畳みで表示する。"""
     items = '<li>［盤図をコピーする］で、マークダウンのコードブロック形式のテキスト盤図をコピーできます。</li>'
     if replay:
-        items += '<li>［◀］［▶］とシークバーは、この図で解説する手数の範囲だけを再生します。シークバーは手数を直接指定でき、◆は注目手です。◆を押すとその局面と説明を表示します。二つのボタンは左側に並び、手数表示の長さで位置が変わりません。</li><li>［解説の局面へ］で、その図の最初の局面に戻ります。</li><li>切り抜き範囲は固定です。前後操作では範囲外の着手を飛ばし、その操作で飛ばしたときだけ「図の範囲外の手はスキップしました」と表示します。パスは表示します。</li><li>候補記号は解説の局面だけに表示します。本文と図の説明は元の解説局面を指します。コピーする盤図は現在表示している手数のものです。</li>'
+        items += '<li>［◀］［▶］とシークバーは、この図で解説する手数の範囲だけを再生します。シークバーは手数を直接指定でき、◆は注目手です。◆にマウスを合わせると説明のヒントが出ます。◆を押すとその局面へ移動します。キーボードでも◆を選択できます。</li><li>切り抜き範囲は固定です。前後操作では範囲外の着手を飛ばし、その操作で飛ばしたときだけ「図の範囲外の手はスキップしました」と表示します。パスは表示します。</li><li>候補記号は解説の局面だけに表示します。本文と図の説明は元の解説局面を指します。コピーする盤図は現在表示している手数のものです。</li>'
     return '<details class="go-usage"><summary>盤図の使い方</summary><ul>' + items + '</ul></details>'

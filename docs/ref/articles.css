@@ -88,3 +88,13 @@ footer { border-top: 1px solid #d8ddd6; }
 .go-keyframe[aria-current="step"] { outline:3px solid #176b59; }
 .go-keyframe:focus-visible { outline:3px solid #176b59; }
 .go-keyframe-status { display:block; min-height:1.6em; font-weight:bold; overflow-wrap:anywhere; }
+
+/* 上段：前後ボタンとシーク、下段：シーク上の注目手。 */
+.go-replay { align-items:center; row-gap:2px; }
+.go-seek { display:contents; }
+.go-seek label { grid-column:3; grid-row:1; min-width:0; }
+.go-seek-input { margin:0; box-sizing:border-box; }
+.go-seek-marks { grid-column:3; grid-row:2; margin:0 10px; }
+.go-replay [hidden] { display:none; }
+.go-skip-notice { grid-column:1 / -1; grid-row:3; font-size:.9rem; }
+.go-visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }

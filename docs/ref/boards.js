@@ -62,13 +62,18 @@
     const rows = lines.map(line => line.match(/^\s*(\d+)\s*\|/)).filter(Boolean).map(m => Number(m[1]));
     const points = rows.flatMap(row => labels.map(label => columns.indexOf(label) + data.size * (row - 1)));
     const origin = Number(controls.dataset.origin);
+    const start = Number(controls.dataset.start);
+    const end = Number(controls.dataset.end);
+    const seek = controls.querySelector(".go-seek-input");
+    const marks = Array.from(controls.querySelectorAll(".go-keyframe"));
+    const keyStatus = controls.querySelector(".go-keyframe-status");
     const previous = controls.querySelector('[data-step="-1"]');
     const next = controls.querySelector('[data-step="1"]');
     const reset = controls.querySelector(".go-reset");
     const status = controls.querySelector(".go-replay-status");
     if (points.length !== cells.length) return;
     function show(ply, skipped = false) {
-      ply = Math.max(0, Math.min(data.frames.length - 1, ply));
+      ply = Math.max(start, Math.min(end, ply));
       const state = data.frames[ply];
       const move = ply ? data.moves[ply - 1] : null;
       controls.dataset.ply = String(ply);
@@ -95,9 +100,14 @@
       status.textContent = ply + "手目" + (move ? "：" + move.color + " " + move.vertex : "：初期局面") + (outside ? "（図の範囲外）" : "") + (ply === origin ? "（解説の局面）" : "") + (data.incomplete && ply === data.frames.length - 1 ? "（復元記録の末尾・未終局）" : "");
       if (skipped) status.textContent += " ／ 図の範囲外の手はスキップしました";
       board.setAttribute("aria-label", status.textContent + "。マークダウン形式でコピーできます");
-      previous.disabled = ply === 0;
-      next.disabled = ply === data.frames.length - 1;
+      previous.disabled = ply === start;
+      next.disabled = ply === end;
       reset.disabled = ply === origin;
+      seek.value = String(ply);
+      seek.setAttribute("aria-valuetext", status.textContent);
+      const key = marks.find(mark => Number(mark.dataset.ply) === ply);
+      keyStatus.textContent = key ? key.title : "";
+      marks.forEach(mark => mark.setAttribute("aria-current", Number(mark.dataset.ply) === ply ? "step" : "false"));
       const copyStatus = figure.querySelector(".go-copy-status");
       if (copyStatus) copyStatus.textContent = "";
     }
@@ -105,13 +115,12 @@
     function step(direction) {
       let ply = Number(controls.dataset.ply) + direction;
       let skipped = false;
-      const end = data.frames.length - 1;
-      while (ply > 0 && ply <= end) {
+      while (ply >= start && ply <= end && ply > 0) {
         const move = data.moves[ply - 1];
         // パスは終局確認に必要なので表示する。
         if (move.point === null || points.includes(move.point)) break;
         skipped = true;
-        if (ply === end && direction > 0) break;
+        if ((ply === end && direction > 0) || (ply === start && direction < 0)) break;
         ply += direction;
       }
       show(ply, skipped);
@@ -119,6 +128,8 @@
     previous.addEventListener("click", () => step(-1));
     next.addEventListener("click", () => step(1));
     reset.addEventListener("click", () => show(origin));
+    seek.addEventListener("input", () => show(Number(seek.value)));
+    marks.forEach(mark => mark.addEventListener("click", () => show(Number(mark.dataset.ply))));
     show(origin);
   });
 })();

@@ -3,7 +3,7 @@ import html
 import json
 import re
 
-def render_board(diagram, board_size=None, replay_ply=None, show_legend=False, last_move_point=None):
+def render_board(diagram, board_size=None, replay_ply=None, show_legend=False, last_move_point=None, replay_start=None, replay_end=None, replay_marks=None):
     lines = diagram.splitlines()
     labels = lines[-1].split()
     rows = []
@@ -36,7 +36,7 @@ def render_board(diagram, board_size=None, replay_ply=None, show_legend=False, l
                         if content[offset] in "xo": content[offset] = content[offset].upper()
                 line = match[1] + ''.join(content) + match[3]
             marked.append(line)
-        return render_board('\n'.join(marked), board_size, replay_ply, show_legend)
+        return render_board('\n'.join(marked), board_size, replay_ply, show_legend, replay_start=replay_start, replay_end=replay_end, replay_marks=replay_marks)
 
     if board_size is None:
         extent = max(max(int(n) for n, _ in rows), max(coordinates.index(c) + 1 for c in labels))
@@ -67,7 +67,7 @@ def render_board(diagram, board_size=None, replay_ply=None, show_legend=False, l
     if show_legend:
         parts.append(render_board_usage(replay=replay_ply is not None))
     if replay_ply is not None:
-        parts.append(render_replay_controls(replay_ply))
+        parts.append(render_replay_controls(replay_ply, replay_start, replay_end, replay_marks))
     parts.append('<div class="go-tools"><button type="button" class="go-copy">クリップボードにマークダウン形式で盤図をコピーする</button><span class="go-copy-status" role="status" aria-live="polite"></span></div>')
     if show_legend:
         parts.append(render_legend())
@@ -75,15 +75,28 @@ def render_board(diagram, board_size=None, replay_ply=None, show_legend=False, l
     return ''.join(parts)
 
 
-def render_replay_controls(ply):
-    """実戦図の初期手数から、全記事共通の操作部品を生成する。"""
-    if not isinstance(ply, int) or ply < 0:
-        raise ValueError("初期手数は0以上の整数で指定してください")
-    return (f'<div class="go-replay" data-origin="{ply}" data-ply="{ply}">'
-            '<button type="button" class="go-step" data-step="-1" aria-label="１手戻る">◀</button>'
-            '<button type="button" class="go-step" data-step="1" aria-label="１手進む">▶</button>'
+def render_replay_controls(ply, start=None, end=None, marks=None):
+    """解説の範囲と注目手を指定し、操作部品を同じ書式で生成する。"""
+    start = ply if start is None else start
+    end = ply if end is None else end
+    marks = marks or {}
+    if not (0 <= start <= ply <= end):
+        raise ValueError("開始手 <= 解説手 <= 終了手で指定してください")
+    if any(not start <= int(n) <= end for n in marks):
+        raise ValueError("注目手は再生範囲内で指定してください")
+    points = []
+    for n, label in sorted(marks.items(), key=lambda item: int(item[0])):
+        position = 100 * (int(n) - start) / max(1, end - start)
+        caption = f"{n}手目：{label}"
+        points.append(f'<button type="button" class="go-keyframe" data-ply="{n}" style="--position:{position:.3f}%" title="{html.escape(caption, quote=True)}" aria-label="{html.escape(caption, quote=True)}">◆</button>')
+    return (f'<div class="go-replay" data-origin="{ply}" data-ply="{ply}" data-start="{start}" data-end="{end}">'
+            '<button type="button" class="go-step" data-step="-1" aria-label="前の着手へ">◀</button>'
+            '<button type="button" class="go-step" data-step="1" aria-label="次の着手へ">▶</button>'
             f'<span class="go-replay-status" role="status" aria-live="polite">{ply}手目（解説の局面）</span>'
-            '<button type="button" class="go-reset">解説の局面へ</button></div>')
+            '<button type="button" class="go-reset">解説の局面へ</button>'
+            f'<div class="go-seek"><label>解説範囲：{start}～{end}手目<input class="go-seek-input" type="range" min="{start}" max="{end}" value="{ply}" step="1" aria-label="解説範囲の手数"></label>'
+            '<div class="go-seek-marks">'+''.join(points)+'</div>'
+            '<span class="go-keyframe-status" aria-live="polite"></span></div></div>')
 
 
 def render_replay_data(data):
@@ -105,5 +118,5 @@ def render_board_usage(replay=False):
     """操作説明は各記事の最初の盤図だけに、折り畳みで表示する。"""
     items = '<li>［盤図をコピーする］で、マークダウンのコードブロック形式のテキスト盤図をコピーできます。</li>'
     if replay:
-        items += '<li>［◀］で１手戻り、［▶］で１手進みます。二つのボタンは左側に並び、手数表示の長さで位置が変わりません。</li><li>［解説の局面へ］で、その図の最初の局面に戻ります。</li><li>切り抜き範囲は固定です。前後操作では範囲外の着手を飛ばし、その操作で飛ばしたときだけ「図の範囲外の手はスキップしました」と表示します。パスは表示します。</li><li>候補記号は解説の局面だけに表示します。本文と図の説明は元の解説局面を指します。コピーする盤図は現在表示している手数のものです。</li>'
+        items += '<li>［◀］［▶］とシークバーは、この図で解説する手数の範囲だけを再生します。シークバーは手数を直接指定でき、◆は注目手です。◆を押すとその局面と説明を表示します。二つのボタンは左側に並び、手数表示の長さで位置が変わりません。</li><li>［解説の局面へ］で、その図の最初の局面に戻ります。</li><li>切り抜き範囲は固定です。前後操作では範囲外の着手を飛ばし、その操作で飛ばしたときだけ「図の範囲外の手はスキップしました」と表示します。パスは表示します。</li><li>候補記号は解説の局面だけに表示します。本文と図の説明は元の解説局面を指します。コピーする盤図は現在表示している手数のものです。</li>'
     return '<details class="go-usage"><summary>盤図の使い方</summary><ul>' + items + '</ul></details>'

@@ -78,3 +78,13 @@ footer { border-top: 1px solid #d8ddd6; }
 .go-step[data-step="1"] { grid-column: 2; grid-row: 1; }
 .go-reset { grid-column: 3; grid-row: 1; justify-self: start; max-width: 100%; }
 .go-replay-status { grid-column: 1 / -1; grid-row: 2; overflow-wrap: anywhere; }
+
+/* 再生範囲は図ごとに指定。注目手の印はシークバーと同じ縮尺で配置する。 */
+.go-seek { grid-column:1 / -1; grid-row:3; min-width:0; }
+.go-seek label { display:block; font-size:.9rem; }
+.go-seek-input { display:block; width:100%; margin:8px 0; accent-color:#176b59; }
+.go-seek-marks { position:relative; height:30px; margin:0 10px; }
+.go-keyframe { position:absolute; left:var(--position); transform:translateX(-50%); border:1px solid #805400; border-radius:4px; background:#ffdc72; color:#573600; min-width:28px; min-height:28px; cursor:pointer; }
+.go-keyframe[aria-current="step"] { outline:3px solid #176b59; }
+.go-keyframe:focus-visible { outline:3px solid #176b59; }
+.go-keyframe-status { display:block; min-height:1.6em; font-weight:bold; overflow-wrap:anywhere; }

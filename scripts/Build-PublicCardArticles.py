@@ -34,8 +34,7 @@ cards = DATA["cards"]
 intro = "戦訓は失敗を繰り返さないための記録、戦術は有望な形や応手を再現するための記録です。実戦で負けた相手の応手も、改善の手掛かりとして調べています。"
 body = f'<p class="eyebrow">公開カード集</p><h1>きふわらべの囲碁研究</h1><p class="lead">{intro}</p>'
 body += '<p>対象は主に９路盤と19路盤。各記事は、狙い・使い方・例外・検証の範囲をまとめています。番号は各系統で独立しており、後から記事を育てても番号を変えません。</p>'
-body += '<nav class="collections">' + ''.join(f'<a href="{kind}/index.html">{label}カード{sum(c["kind"] == kind for c in cards)}件</a>' for kind, label in LABELS.items()) + '</nav>'
-body += '<p><a href="game-analysis/index.html">実戦棋譜分析：一局をたどる読み物</a></p>'
+body += '<nav class="collections" aria-label="記事の種類">' + ''.join(f'<a href="{kind}/index.html">{label}カード</a>' for kind, label in LABELS.items()) + '<a href="game-analysis/index.html">実践の棋譜分析</a></nav>'
 body += '<h2>図の読み方</h2>' + LEGEND + '<p>列は I を飛ばし、左から A B C D E F G H J、段は下から数えます。</p>'
 body += '<h2>このカード集の使い方</h2><p>形は手掛かりであり、絶対的な着手命令ではありません。取り、救出、連絡、コウなどの事情で例外が生じます。二眼を確認できないことは死石の証明ではなく、一眼や呼吸点の多さだけで生存も保証できません。</p><p>「採用」「実装」は記載日の研究ソースでの状況を指します。配布版や、対局中に選択されているエンジンへの反映とは別です。短い読み・自己対局・固定局面の検証だけで、棋力向上や正式な勝敗を証明したとは扱いません。</p>'
 save(ROOT / "index.html", page("公開カード集", body, ""))

@@ -41,3 +41,13 @@ footer { border-top: 1px solid #d8ddd6; }
 .go-candidate { background: #fff2cb; border: 1px solid #805f32; border-radius: 3px; min-width: 20px; height: 22px; text-align: center; font: bold 16px/20px Consolas, monospace; color: #71310d; }
 .go-unspecified { color: #645c4c; background: #e6ce9c; border-radius: 50%; font: 14px Consolas, monospace; }
 .go-text { margin-top: 8px; }
+
+/* 黒石の着手印は白石と混同しないよう、白塗りを使わない。 */
+.go-black.go-last::after { border-color: #ffb327; background: #ffb327; }
+.go-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin: 10px 0; }
+.go-copy { font: inherit; font-size: .9rem; color: #164f46; background: #eef5ef; border: 1px solid #91b4a5; border-radius: 5px; padding: 8px 12px; cursor: pointer; }
+.go-copy:hover { background: #ddebe0; }
+.go-copy:focus-visible { outline: 3px solid #b87712; outline-offset: 3px; }
+.go-copy:disabled { opacity: .65; cursor: wait; }
+.go-copy-status { font-size: .9rem; }
+@media print { .go-tools { display: none; } }

@@ -38,5 +38,6 @@ def render_board(diagram):
     parts.append('<span class="go-coordinate"></span>')
     parts.extend('<span class="go-coordinate">'+html.escape(label)+'</span>' for label in labels)
     parts.append('</div></div>')
+    parts.append('<div class="go-tools"><button type="button" class="go-copy">クリップボードにマークダウン形式で盤図をコピーする</button><span class="go-copy-status" role="status" aria-live="polite"></span></div>')
     parts.append('<details class="go-text"><summary>テキスト盤図</summary><pre><code class="language-plaintext">'+html.escape(diagram)+'</code></pre></details>')
     return ''.join(parts)

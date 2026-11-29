@@ -1,8 +1,9 @@
 """ASCII盤図を、外部依存なしのHTML囲碁盤へ変換する。"""
 import html
+import json
 import re
 
-def render_board(diagram, board_size=None):
+def render_board(diagram, board_size=None, replay_ply=None):
     lines = diagram.splitlines()
     labels = lines[-1].split()
     rows = []
@@ -47,6 +48,29 @@ def render_board(diagram, board_size=None):
     parts.append('<span class="go-coordinate"></span>')
     parts.extend('<span class="go-coordinate">'+html.escape(label)+'</span>' for label in labels)
     parts.append('</div></div>')
+    if replay_ply is not None:
+        parts.append(render_replay_controls(replay_ply))
     parts.append('<div class="go-tools"><button type="button" class="go-copy">クリップボードにマークダウン形式で盤図をコピーする</button><span class="go-copy-status" role="status" aria-live="polite"></span></div>')
     parts.append('<details class="go-text"><summary>テキスト盤図</summary><pre><code class="language-plaintext">'+html.escape(diagram)+'</code></pre></details>')
     return ''.join(parts)
+
+
+def render_replay_controls(ply):
+    """実戦図の初期手数から、全記事共通の操作部品を生成する。"""
+    if not isinstance(ply, int) or ply < 0:
+        raise ValueError("初期手数は0以上の整数で指定してください")
+    return (f'<div class="go-replay" data-origin="{ply}" data-ply="{ply}">'
+            '<button type="button" class="go-step" data-step="-1" aria-label="１手戻る">◀</button>'
+            f'<span class="go-replay-status" role="status" aria-live="polite">{ply}手目（解説の局面）</span>'
+            '<button type="button" class="go-step" data-step="1" aria-label="１手進む">▶</button>'
+            '<button type="button" class="go-reset">解説の局面へ</button></div>'
+            '<p class="go-replay-note small">◀・▶で実戦の棋譜を１手ずつ再生します。切り抜き範囲は固定です。'
+            '候補記号は解説の局面だけに表示します。本文と図の説明は元の解説局面を指します。</p>')
+
+
+def render_replay_data(data):
+    """外部通信せず再生できるよう、検証済み盤面データを記事に埋め込む。"""
+    if len(data["frames"]) != len(data["moves"]) + 1:
+        raise ValueError("盤面数は着手数+1である必要があります")
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    return '<script type="application/json" id="go-replay-data">' + text + '</script>'

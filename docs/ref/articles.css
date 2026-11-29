@@ -62,3 +62,11 @@ footer { border-top: 1px solid #d8ddd6; }
 .go-edge-top::after { top: 50%; height: 50%; }
 .go-edge-bottom::after { height: 50%; }
 .go-stone, .go-candidate, .go-unspecified { z-index: 1; }
+
+.go-replay { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 4px; }
+.go-step, .go-reset { font: inherit; border: 1px solid #91b4a5; border-radius: 5px; padding: 6px 12px; color: #164f46; background: #eef5ef; cursor: pointer; }
+.go-step { min-width: 44px; min-height: 44px; }
+.go-step:disabled, .go-reset:disabled { opacity: .45; cursor: default; }
+.go-step:focus-visible, .go-reset:focus-visible { outline: 3px solid #b87712; outline-offset: 3px; }
+.go-replay-status { font-size: .9rem; }
+@media print { .go-replay, .go-replay-note { display: none; } }

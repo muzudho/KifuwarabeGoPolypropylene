@@ -43,3 +43,67 @@
     } finally { button.disabled = false; }
   });
 })();
+
+// 公開時に埋め込んだ検証済み盤面を再生する。ブラウザー内では囲碁のルールを再計算しない。
+(() => {
+  "use strict";
+  const source = document.getElementById("go-replay-data");
+  if (!source) return;
+  const data = JSON.parse(source.textContent);
+  const columns = "ABCDEFGHJKLMNOPQRST";
+  document.querySelectorAll(".go-replay").forEach(controls => {
+    const figure = controls.closest("figure");
+    const code = figure.querySelector(".go-text code");
+    const board = figure.querySelector(".go-board");
+    const cells = Array.from(board.querySelectorAll(".go-point"));
+    const originalText = code.textContent;
+    const originalCells = cells.map(cell => cell.innerHTML);
+    const lines = originalText.split(/\r?\n/);
+    const labels = lines[lines.length - 1].trim().split(/\s+/);
+    const rows = lines.map(line => line.match(/^\s*(\d+)\s*\|/)).filter(Boolean).map(m => Number(m[1]));
+    const points = rows.flatMap(row => labels.map(label => columns.indexOf(label) + data.size * (row - 1)));
+    const origin = Number(controls.dataset.origin);
+    const previous = controls.querySelector('[data-step="-1"]');
+    const next = controls.querySelector('[data-step="1"]');
+    const reset = controls.querySelector(".go-reset");
+    const status = controls.querySelector(".go-replay-status");
+    if (points.length !== cells.length) return;
+    function show(ply) {
+      ply = Math.max(0, Math.min(data.frames.length - 1, ply));
+      const state = data.frames[ply];
+      const move = ply ? data.moves[ply - 1] : null;
+      controls.dataset.ply = String(ply);
+      if (ply === origin) {
+        cells.forEach((cell, i) => { cell.innerHTML = originalCells[i]; });
+        code.textContent = originalText;
+      } else {
+        const symbols = points.map(point => {
+          const stone = state[point];
+          return move && move.point === point && stone !== "." ? stone.toUpperCase() : stone;
+        });
+        cells.forEach((cell, i) => {
+          const symbol = symbols[i];
+          cell.replaceChildren();
+          if (symbol === ".") return;
+          const stone = document.createElement("span");
+          stone.className = "go-stone go-" + (symbol.toLowerCase() === "x" ? "black" : "white") + (symbol === symbol.toUpperCase() ? " go-last" : "");
+          cell.appendChild(stone);
+        });
+        const border = "   +" + "-".repeat(2 * labels.length + 1) + "+";
+        code.textContent = border + "\n" + rows.map((row, i) => String(row).padStart(2, " ") + " | " + symbols.slice(i * labels.length, (i + 1) * labels.length).join(" ") + " |").join("\n") + "\n" + border + "\n     " + labels.join(" ");
+      }
+      const outside = move && move.point !== null && !points.includes(move.point);
+      status.textContent = ply + "手目" + (move ? "：" + move.color + " " + move.vertex : "：初期局面") + (outside ? "（図の範囲外）" : "") + (ply === origin ? "（解説の局面）" : "") + (data.incomplete && ply === data.frames.length - 1 ? "（復元記録の末尾・未終局）" : "");
+      board.setAttribute("aria-label", status.textContent + "。詳細はテキスト盤図を参照");
+      previous.disabled = ply === 0;
+      next.disabled = ply === data.frames.length - 1;
+      reset.disabled = ply === origin;
+      const copyStatus = figure.querySelector(".go-copy-status");
+      if (copyStatus) copyStatus.textContent = "";
+    }
+    previous.addEventListener("click", () => show(Number(controls.dataset.ply) - 1));
+    next.addEventListener("click", () => show(Number(controls.dataset.ply) + 1));
+    reset.addEventListener("click", () => show(origin));
+    show(origin);
+  });
+})();

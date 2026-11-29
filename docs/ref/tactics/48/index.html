@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>戦術#48：同じ二呼吸点を共有する小連をまとめて救う | きふわらべの囲碁研究</title>
+<link rel="stylesheet" href="../../articles.css">
+</head>
+<body><header><a href="../../index.html">きふわらべの囲碁研究</a></header>
+<main><nav aria-label="パンくず"><a href="../../index.html">カード集</a> / <a href="../index.html">戦術一覧</a></nav><p class="eyebrow">戦術#48</p><h1>同じ二呼吸点を共有する小連をまとめて救う</h1><p class="lead">一つずつは小さくても、同じ急所を共有する連を見落とさず、連絡で救えるかを読む。</p><figure><pre><code class="language-plaintext">   +-----------------+
+19 | . . . . x x . x |
+18 | o o o o x . x . |
+17 | o x x x x x o x |
+16 | . o x o o o o o |
+15 | . o o x A B x x |
+14 | x x x o o o o x |
+13 | x . x x o x o x |
+12 | x . x o x x x . |
+11 | x x o o o x . x |
+   +-----------------+
+     B C D E F G H J</code></pre><figcaption>Maru戦、白340手の直前の実戦部分図。x=黒、o=白。二つの白6石連はA=F15とB=G15の二呼吸点を共有する。Aへ打つと黒E15を1石取り、白を連絡できる。実戦のF7と比較した救出候補であり、この図だけで長期の生存を保証するものではない。</figcaption></figure><details><summary>盤面図の記号</summary><ul><li><code>x</code>：盤上の黒石。<code>o</code>：盤上の白石。</li><li><code>X</code>：黒石の着手。<code>O</code>：白石の着手。</li><li><code>.</code>：空点。</li><li>空白（スペース）：空点・黒石・白石のいずれでも可。パターン照合では、その交点の状態を条件にしません。</li><li><code>A</code>・<code>B</code>・<code>C</code>：比較する着手候補（盤内の記号）。数字：応手や連絡点。</li></ul></details><h2>考え方と使い方</h2><p>19路で各7石未満の複数の連が全く同じ二呼吸点を持ち、合計7～32石になる場合を対象にする。既存の三手・512節点以内の読みで捕獲の脅威を確認し、共通呼吸点への合法着手後、対象の全石が一つの連へつながるかを調べる。直後の損失がなく、同じ限定読みで脅威を解消できた候補を救出優先にする。</p><h2>例外と注意点</h2><p>読み切れない場合は新しい優先を付けない。限定三手での捕獲回避は、生存や二眼の証明ではない。呼吸点が異なる連を合算せず、別の連の目も足さない。９路の既存条件は維持する。</p><aside><h2>検証・実装の状況</h2><p>全29788チェック、保存実戦967根で変更2・期限超過0を確認。Maruの短い継続比較では色反転双方で元12石を保持した。別の変更根mayoigo358は60手比較で暫定同値。正式な棋力優越は未確定。３系へ試験配置し次局要求済みだが、ラッパーの受領・実戦起動は未確認。</p><p class="small">2026-11-29時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside><h2>関連する戦術</h2><ul><li><a href="../../tactics/5/index.html">戦術#5　アタリの複数石を救う</a></li><li><a href="../../tactics/42/index.html">戦術#42　二呼吸点の小連を短い攻めから救う</a></li><li><a href="../../tactics/47/index.html">戦術#47　救出の直後だけでなく数手先の取りを比べる</a></li></ul><nav class="pager" aria-label="記事移動"><a rel="prev" href="../47/index.html">← 戦術#47</a><a href="../index.html">一覧</a></nav></main>
+<footer>更新：2026-11-29 ／ きふわらべポリプロピレンの研究記録</footer></body>
+</html>

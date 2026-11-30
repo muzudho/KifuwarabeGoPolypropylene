@@ -32,6 +32,20 @@ internal static class LocalPatternSelfTest
                 check(DumplingStonesPattern.Matches(cells, size, color, target) == (wildcard == color), "local dumpling distinguished from triangle");
                 check(string.Join(',', cells) == before, "local pattern reads do not mutate board");
             }
+            // 外側二点は空点または相手石。最後に置く三位置を、黒白・八対称で検査する。
+            foreach (int role in new[] { 0, 1, 2 })
+            foreach (int outerTop in new[] { 0, 1, 2 })
+            foreach (int outerRight in new[] { 0, 1, 2 })
+            {
+                var cells = new int[size * size];
+                cells[Map(0, 0)] = cells[Map(0, 1)] = cells[Map(1, 0)] = color;
+                int last = role == 0 ? Map(0, 0) : role == 1 ? Map(0, 1) : Map(1, 0);
+                cells[last] = 0;
+                cells[Map(0, 2)] = outerTop;
+                cells[Map(2, 0)] = outerRight;
+                check(EmptyTrianglePattern.Matches(cells, size, color, last)
+                    == (outerTop != color && outerRight != color), "triangle outer points exclude own stones");
+            }
             // 一間の両端と相手の支え、まだ空いている割込み点を一緒に調べる。
             foreach (int gap in new[] { 0, 1, 2 })
             {
@@ -151,7 +165,10 @@ internal static class LocalPatternSelfTest
             check(board.FormsSinglePointEye(color, target), "three-lib eye still recognizes formation");
             check(!board.ShouldPrioritizeSinglePointEye(color, target), "three-lib captured eye loses priority");
             check(board.PositionKey == before, "three-lib eye reading preserves root");
-            check(board.Generate(color) != target, "three-lib eye chooses another candidate");
+            // 救出優先の解除と候補の全面禁止は別。新定義で空き三角から外れる手は通常順位で選べる。
+            bool triangleDeferred = board.ShouldDeferEmptyTriangle(color, target);
+            check(board.Generate(color) != target || !triangleDeferred,
+                "three-lib eye has no rescue priority; non-triangle remains an ordinary candidate");
         }
         (int color, int? point)[] futileHistory = [(1, 29), (2, 22), (1, 33), (2, 58), (1, 47), (2, 39), (1, 51), (2, 41), (1, 21), (2, 12), (1, 20), (2, 42), (1, 23), (2, 31), (1, 38), (2, 43), (1, 48), (2, 49), (1, 50), (2, 65), (1, 10), (2, 55), (1, 67), (2, 66), (1, 0), (2, 36), (1, 1), (2, 18), (1, 4), (2, 13), (1, 3), (2, 5), (1, 2), (2, 14), (1, 24), (2, 19), (1, 15), (2, 17), (1, 6), (2, 35), (1, 63), (2, 54), (1, 64), (2, 73), (1, 76), (2, 68), (1, 52), (2, 59), (1, 70), (2, 69), (1, 53), (2, 44), (1, 71), (2, 79), (1, 61), (2, 78), (1, 75), (2, 72)];
         (int color, int? point)[] eyePreparationHistory = [(1, 29), (2, 57), (1, 33), (2, 50), (1, 21), (2, 32), (1, 39), (2, 24), (1, 47), (2, 42), (1, 34), (2, 23), (1, 22), (2, 56), (1, 58), (2, 49), (1, 59), (2, 60), (1, 14), (2, 15), (1, 13), (2, 68), (1, 67), (2, 66), (1, 76), (2, 48), (1, 38), (2, 69), (1, 25), (2, 16), (1, 43), (2, 46), (1, 52), (2, 51), (1, 61), (2, 17), (1, 64), (2, 55), (1, 65), (2, 70), (1, 63), (2, 75), (1, 73), (2, 37), (1, 54), (2, 28), (1, 10), (2, 45), (1, 11), (2, 40), (1, 20), (2, 26), (1, 31), (2, 35), (1, 0), (2, 27), (1, 1), (2, 74), (1, 4), (2, 72), (1, 80), (2, 44), (1, 71), (2, 79), (1, 5), (2, 62), (1, 6), (2, 7), (1, 9), (2, 19), (1, 18), (2, 77), (1, 58), (2, 64), (1, 67), (2, 59), (1, null), (2, 76), (1, null), (2, 63), (1, null), (2, 58), (1, null), (2, 3)];
@@ -224,8 +241,11 @@ internal static class LocalPatternSelfTest
         check(realPosition[43] == 1 && !EmptyTrianglePattern.Matches(realPosition, 9, 2, 44),
             "real1706083 J5 with black H5 is not empty triangle");
         realPosition[43] = 0;
+        check(!EmptyTrianglePattern.Matches(realPosition, 9, 2, 44),
+            "real1706083 J5 is excluded by own outer J6 and G4 despite empty H5");
+        realPosition[53] = realPosition[33] = 0;
         check(EmptyTrianglePattern.Matches(realPosition, 9, 2, 44),
-            "real1706083 J5 becomes empty triangle when H5 is empty");
+            "real1706083 J5 matches after both outer own stones are removed");
         var empty = new int[81];
         check(!EmptyTrianglePattern.Matches(empty, 9, 1, 40), "local empty board has no triangle");
         check(!DumplingStonesPattern.Matches(empty, 9, 1, 40), "local empty board has no dumpling");

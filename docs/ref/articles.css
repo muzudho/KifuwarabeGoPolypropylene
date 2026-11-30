@@ -114,3 +114,8 @@ footer { border-top: 1px solid #d8ddd6; }
 .go-crop-top { top:8px; } .go-crop-bottom { bottom:38px; }
 .go-crop-note { font-size:.9rem; color:#68462d; margin:8px 0; }
 @media print { .go-comparison-controls { display:none; } .go-comparison > figure[hidden] { display:block; } }
+
+/* 組合せの照合記号。着手候補の文字と区別し、元の記号を保持する。 */
+.go-pattern-symbol { position:relative; z-index:1; display:inline-grid; place-items:center; width:24px; height:24px; border:1px dashed #594524; border-radius:4px; background:#fff1ce; color:#35250e; font:bold 19px monospace; }
+
+.definition-notice { border-left:4px solid #b07817; padding:2px 14px; margin:16px 0; background:#fff4dc; font-size:.9rem; }

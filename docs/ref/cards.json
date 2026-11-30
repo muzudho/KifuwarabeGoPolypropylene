@@ -353,12 +353,17 @@
       "kind": "tactics",
       "number": 16,
       "title": "不要な空き三角を後回しにする",
-      "lead": "２×２の中に自石三つと空点一つがある形では、連絡に一手をかける必要があるか考える。",
-      "procedure": "候補点を含む局所だけで形を調べる。空き三角を作るなら、他の有用な手と比較する。",
-      "exception": "残る一点が空点のときだけ空き三角と呼ぶ。敵石があれば空き三角ではなく、自石なら２×２の団子になる。取り・必要な救出・呼吸点を改善する連絡は例外になり得る。",
-      "status": "局所チェックと通常候補の順位調整を実装。全面禁止ではない。",
-      "diagram": "  +-------------------+\n9 | . . . . . . . . . |\n8 | . . . . . . . . . |\n7 | . . . . . . . . . |\n6 | . . . . . . . . . |\n5 | . . . . . . . . . |\n4 | . . x . . . . . . |\n3 | . . x x . . . . . |\n2 | . . . . . . . . . |\n1 | . . . . . . . . . |\n  +-------------------+\n    A B C D E F G H J",
-      "caption": "黒C4・C3・D3と空点D4が作る空き三角。D4が白石なら空き三角ではない。"
+      "lead": "自石三つと空点一つの２×２に加え、両端の外側に自石がない形を空き三角として調べる。",
+      "procedure": "直角の自石を(0,0)とした相対配置で、自石(0,0)/(0,1)/(1,0)、空点(1,1)、外側(0,2)/(2,0)が空点または相手石のとき一致する。候補点の周囲だけを八対称・黒白反転で調べ、他の有用な手と比較する。",
+      "exception": "外側二点に自石があれば、この空き三角の定義から外れる。白側では外側は空点または黒石。盤外は空点として扱わない。２×２の残る点に相手石があれば一致せず、自石なら団子石。取り・必要な救出などの着手評価は別に行う。",
+      "status": "外側二点を含む局所チェックを思考エンジンへ実装。着手前の照合と通常候補の順位調整を使い、全面禁止にはしない。",
+      "diagram": "  +-------------------+\n9 | . . . . . . . . . |\n8 | . . . . . . . . . |\n7 | . . . . . . . . . |\n6 | . . . . . . . . . |\n5 | . . ) . . . . . . |\n4 | . . x . . . . . . |\n3 | . . x x ) . . . . |\n2 | . . . . . . . . . |\n1 | . . . . . . . . . |\n  +-------------------+\n    A B C D E F G H J",
+      "caption": "黒C4・C3・D3、空点D4。外側C5・E3の ) は空点または白石にマッチングする。そこに黒石があれば新定義の空き三角ではない。",
+      "definitionVersion": {
+        "name": "空き三角",
+        "date": "2026-11-30",
+        "path": "definitions/empty-triangle/2026-11-30/index.html"
+      }
     },
     {
       "kind": "tactics",
@@ -515,7 +520,12 @@
           "diagram": "  +-------------------+\n9 | . . . . . . . . . |\n8 | . . . . . . . . . |\n7 | . . . . . . . . . |\n6 | . . . . . . . . . |\n5 | . . o o . . . . . |\n4 | x A x x . . . . . |\n3 | . . o o . . . . . |\n2 | . . . . . . . . . |\n1 | . . . . . . . . . |\n  +-------------------+\n    A B C D E F G H J",
           "caption": "黒C4・D4はB4とE4の二呼吸点。A=B4で黒A4につなぐと、A3・A5・B3・B5・E4の五呼吸点になる。石数だけ増える連絡と区別する。"
         }
-      ]
+      ],
+      "definitionVersion": {
+        "name": "空き三角",
+        "date": "2026-11-29",
+        "path": "definitions/empty-triangle/2026-11-29/index.html"
+      }
     },
     {
       "kind": "tactics",
@@ -808,7 +818,12 @@
           "diagram": "   +---------------------------------------+\n19 | x . o . o . o x x x x . . . . o . x . |\n18 | . x x o o x o o o x x x x x o x x o o |\n17 | o x o o x o o o o o o x o o o o o x o |\n16 | o x x . x x x x o o x x x o x x o x . |\n15 | o . x x . . o o o o o o x o . x o x . |\n14 | o . x o o o x o o x x o x o . x o o x |\n13 | o o o o o x x . x x o o o o . x . x . |\n12 | . x x o x x x . x o o x o x x x x . x |\n11 | o o x o o x o o x x o x o o o o x 1 x |\n10 | x o o o x x x o o o o x x o . o x o o |\n 9 | x o x o x o o o x o o o x o o . o o o |\n 8 | x o x o o x x x x x x x x x o x o o x |\n 7 | x o x o . o o o o x o o . . o x o o x |\n 6 | . o x o o o o o o o o o x x o o x x x |\n 5 | x o x o x x x x x x x x o x o x o o x |\n 4 | x o x o x o o o o o o o o o o x x o . |\n 3 | o o x x x x x x x x x x x x o o x o o |\n 2 | o x x x . x o o o o o x o x o x x A . |\n 1 | o o x x x x x x x x o o o o o . . x x |\n   +---------------------------------------+\n     A B C D E F G H J K L M N O P Q R S T",
           "caption": "実戦図：RinGo戦の黒345手目前。A=S2と1=S11はいずれも空き三角を作る候補。局面単体の既存検査を通る候補が全て空き三角だったため、他所への働きとパスも比較した。正式な最善手の断定ではない。"
         }
-      ]
+      ],
+      "definitionVersion": {
+        "name": "空き三角",
+        "date": "2026-11-29",
+        "path": "definitions/empty-triangle/2026-11-29/index.html"
+      }
     },
     {
       "kind": "tactics",

@@ -91,7 +91,8 @@ def render_card_figures(card, root):
     output=[]
     for index,figure in enumerate(figures):
         data=None;origin=0;start=0;end=0;marks={};note=''
-        if index==0 and key in REAL:
+        ambiguous = any(c in figure['diagram'] for c in '<)@')
+        if index==0 and key in REAL and not ambiguous:
             slug,origin=REAL[key]
             text=(root/'game-analysis/2026/11'/slug/'index.html').read_text(encoding='utf-8')
             data=json.loads(re.search(r'<script type="application/json" id="go-replay-data">(.*?)</script>',text,re.S)[1])
@@ -105,7 +106,7 @@ def render_card_figures(card, root):
             start=max(0,origin-3);end=min(len(data['moves']),origin+4)
             marks={origin:'本文で解説する局面'}
             note='実戦の着手を再生します。候補記号は解説局面だけに表示します。実戦の続きは最善手を意味しません。'
-        elif index==0 and (key in EXAMPLES or key in PLACEMENTS):
+        elif index==0 and (key in EXAMPLES or key in PLACEMENTS) and not ambiguous:
             size,board,_,_=parse(figure['diagram'])
             sequence=EXAMPLES.get(key)
             if key in PLACEMENTS:

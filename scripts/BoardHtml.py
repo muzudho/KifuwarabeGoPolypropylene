@@ -49,6 +49,9 @@ def render_board(diagram, board_size=None, replay_ply=None, show_legend=False, l
                 color = "black" if symbol in "xX" else "white"
                 recent = " go-last" if symbol in "XO" else ""
                 stone = f'<span class="go-stone go-{color}{recent}"></span>'
+            elif symbol in PATTERN_SYMBOLS:
+                description = PATTERN_SYMBOLS[symbol][1]
+                stone = '<span class="go-pattern-symbol" title="'+html.escape(description, quote=True)+'" aria-label="'+html.escape(description, quote=True)+'">'+html.escape(symbol)+'</span>'
             elif symbol == ".":
                 stone = ""
             elif symbol == " ":
@@ -106,7 +109,7 @@ def render_replay_data(data):
     return '<script type="application/json" id="go-replay-data">' + text + '</script>'
 
 
-LEGEND = '<ul><li>黒い丸は黒石、白い丸は白石です。</li><li>中央の印は、その図で示す着手です。黒石には中を塗らない太い黄色の円、白石には赤い印を付けます（テキスト盤図の X・O）。</li><li>線の交点だけの場所は空点です（テキスト盤図の .）。</li><li><code>?</code> は空点・黒石・白石のいずれでもよい交点です（テキスト盤図の空白）。</li><li><code>A</code>・<code>B</code>・<code>C</code> は比較する着手候補。数字は応手や連絡点です。</li><li>９路盤以上の列名は <code>I</code> を飛ばします（A B C D E F G H J …）。段は下から数えます。</li><li>テキスト盤図では x・o が黒石・白石、X・O が着手を表します。</li></ul>'
+LEGEND = '<ul><li><code>&lt;</code> - 空点または黒石にマッチング。</li><li><code>)</code> - 空点または白石にマッチング。</li><li><code>@</code> - 黒石または白石にマッチング。</li><li>黒い丸は黒石、白い丸は白石です。</li><li>中央の印は、その図で示す着手です。黒石には中を塗らない太い黄色の円、白石には赤い印を付けます（テキスト盤図の X・O）。</li><li>線の交点だけの場所は空点です（テキスト盤図の .）。</li><li><code>?</code> は空点・黒石・白石のいずれでもよい交点です（テキスト盤図の空白）。</li><li><code>A</code>・<code>B</code>・<code>C</code> は比較する着手候補。数字は応手や連絡点です。</li><li>９路盤以上の列名は <code>I</code> を飛ばします（A B C D E F G H J …）。段は下から数えます。</li><li>テキスト盤図では x・o が黒石・白石、X・O が着手を表します。</li></ul>'
 
 def render_legend():
     """最初のコピーボタン直下に置く、全記事共通の折り畳み凡例。"""
@@ -119,3 +122,21 @@ def render_board_usage(replay=False):
     if replay:
         items += '<li>［◀］［▶］とシークバーは、この図で解説する手数の範囲だけを再生します。シークバーは手数を直接指定でき、◆は注目手です。◆にマウスを合わせると説明のヒントが出ます。◆を押すとその局面へ移動します。キーボードでも◆を選択できます。</li><li>切り抜き範囲は固定です。前後操作では範囲外の着手を飛ばし、その操作で飛ばしたときだけ「図の範囲外の手はスキップしました」と表示します。パスは表示します。</li><li>候補記号は解説の局面だけに表示します。本文と図の説明は元の解説局面を指します。コピーする盤図は現在表示している手数のものです。</li>'
     return '<details class="go-usage"><summary>盤図の使い方</summary><ul>' + items + '</ul></details>'
+
+
+# マークダウン盤図の照合用記号。空白は三状態すべてに一致する。
+PATTERN_SYMBOLS = {
+    '<': ('.x', '空点または黒石にマッチング。'),
+    ')': ('.o', '空点または白石にマッチング。'),
+    '@': ('xo', '黒石または白石にマッチング。'),
+}
+
+def matches_pattern_symbol(symbol, intersection):
+    """盤図記号と実際の交点（.・x・o）の一致を調べる。候補文字は照合対象外。"""
+    if intersection not in ('.', 'x', 'o'):
+        raise ValueError('交点は .・x・o で指定してください')
+    if symbol in PATTERN_SYMBOLS:
+        return intersection in PATTERN_SYMBOLS[symbol][0]
+    if symbol == ' ':
+        return True
+    return symbol in '.xoXO' and symbol.lower() == intersection

@@ -41,7 +41,7 @@ def render_board(diagram, board_size=None, replay_ply=None, show_legend=False, l
     if board_size is None:
         extent = max(max(int(n) for n, _ in rows), max(coordinates.index(c) + 1 for c in labels))
         board_size = 19 if extent > 13 else 13 if extent > 9 else 9 if extent > 6 else extent
-    parts = [f'<div class="go-scroll"><div class="go-board" role="img" aria-label="囲碁の局面図。マークダウン形式でコピーできます" style="--columns:{len(labels)}">']
+    parts = [f'<div class="go-scroll"><div class="go-board" data-board-size="{board_size}" role="img" aria-label="囲碁の局面図。マークダウン形式でコピーできます" style="--columns:{len(labels)}">']
     for number, cells in rows:
         parts.append(f'<span class="go-coordinate">{number}</span>')
         for column, symbol in zip(labels, cells):

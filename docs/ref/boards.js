@@ -43,14 +43,45 @@
   });
 })();
 
+// 部分図の切断面を、実際の盤端とは異なる二重の波線で示す。
+document.querySelectorAll('.go-board').forEach(board => {
+  const figure = board.closest('figure');
+  const controls = figure?.querySelector('.go-replay');
+  const source = document.getElementById(controls?.dataset.replayId || 'go-replay-data');
+  const size = Number(board.dataset.boardSize) || (source ? JSON.parse(source.textContent).size : 0);
+  if (!size) return;
+  const coordinates = Array.from(board.querySelectorAll('.go-coordinate')).map(cell => cell.textContent.trim());
+  const columns = 'ABCDEFGHJKLMNOPQRST';
+  const labels = coordinates.filter(value => /^[A-HJ-T]$/.test(value));
+  const rows = coordinates.filter(value => /^\d+$/.test(value)).map(Number);
+  if (!labels.length || !rows.length) return;
+  const edges = [
+    ['left', '左', columns.indexOf(labels[0]) > 0],
+    ['right', '右', columns.indexOf(labels.at(-1)) < size - 1],
+    ['top', '上', Math.max(...rows) < size],
+    ['bottom', '下', Math.min(...rows) > 1]
+  ].filter(([, , cropped]) => cropped);
+  if (!edges.length) return;
+  for (const [side] of edges) {
+    const marker = document.createElement('span');
+    marker.className = `go-crop-edge go-crop-${side}`;
+    marker.setAttribute('aria-hidden', 'true');
+    board.appendChild(marker);
+  }
+  const note = document.createElement('p');
+  note.className = 'go-crop-note';
+  note.textContent = `部分図：${edges.map(([, label]) => label).join('・')}の先を省略しています。二重の波線は切り抜きの境界で、盤の端ではありません。`;
+  board.closest('.go-scroll').after(note);
+});
+
 // 公開時に埋め込んだ検証済み盤面を再生する。ブラウザー内では囲碁のルールを再計算しない。
 (() => {
   "use strict";
-  const source = document.getElementById("go-replay-data");
-  if (!source) return;
-  const data = JSON.parse(source.textContent);
   const columns = "ABCDEFGHJKLMNOPQRST";
   document.querySelectorAll(".go-replay").forEach(controls => {
+    const source = document.getElementById(controls.dataset.replayId || "go-replay-data");
+    if (!source) return;
+    const data = JSON.parse(source.textContent);
     const figure = controls.closest("figure");
     const code = figure.querySelector(".go-text code");
     const board = figure.querySelector(".go-board");
@@ -97,7 +128,7 @@
         code.textContent = border + "\n" + rows.map((row, i) => String(row).padStart(2, " ") + " | " + symbols.slice(i * labels.length, (i + 1) * labels.length).join(" ") + " |").join("\n") + "\n" + border + "\n     " + labels.join(" ");
       }
       const outside = move && move.point !== null && !points.includes(move.point);
-      status.textContent = ply + "手目" + (move ? "：" + move.color + " " + move.vertex : "：初期局面") + (outside ? "（図の範囲外）" : "") + (ply === origin ? "（解説の局面）" : "") + (data.incomplete && ply === data.frames.length - 1 ? "（復元記録の末尾・未終局）" : "");
+      status.textContent = ply + "手目" + (move ? "：" + move.color + " " + move.vertex : "：開始局面") + (outside ? "（図の範囲外）" : "") + (ply === origin ? "（解説の局面）" : "") + (data.incomplete && ply === data.frames.length - 1 ? "（復元記録の末尾・未終局）" : "");
       if (skipped) status.textContent += " ／ 図の範囲外の手はスキップしました";
       board.setAttribute("aria-label", status.textContent + "。マークダウン形式でコピーできます");
       previous.disabled = ply === start;
@@ -133,3 +164,28 @@
     show(origin);
   });
 })();
+
+// 別々の模式図は「着手」ではなく「比較図」として切り替える。
+document.querySelectorAll('.go-comparison').forEach(group => {
+  const figures = Array.from(group.querySelectorAll(':scope > figure'));
+  const controls = group.querySelector('.go-comparison-controls');
+  if (!controls || figures.length < 2) return;
+  const seek = controls.querySelector('input');
+  const status = controls.querySelector('[role="status"]');
+  const previous = controls.querySelector('[data-compare-step="-1"]');
+  const next = controls.querySelector('[data-compare-step="1"]');
+  function show(index) {
+    index = Math.max(0, Math.min(figures.length - 1, index));
+    figures.forEach((figure, i) => { figure.hidden = i !== index; });
+    seek.value = String(index);
+    status.textContent = `比較図 ${index + 1} / ${figures.length}`;
+    seek.setAttribute('aria-valuetext', status.textContent);
+    previous.disabled = index === 0;
+    next.disabled = index === figures.length - 1;
+  }
+  seek.addEventListener('input', () => show(Number(seek.value)));
+  previous.addEventListener('click', () => show(Number(seek.value) - 1));
+  next.addEventListener('click', () => show(Number(seek.value) + 1));
+  controls.hidden = false;
+  show(0);
+});

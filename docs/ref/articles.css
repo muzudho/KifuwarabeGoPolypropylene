@@ -98,3 +98,19 @@ footer { border-top: 1px solid #d8ddd6; }
 .go-replay [hidden] { display:none; }
 .go-skip-notice { grid-column:1 / -1; grid-row:3; font-size:.9rem; }
 .go-visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+.go-comparison-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:16px 0; }
+.go-comparison-controls[hidden], .go-comparison > figure[hidden] { display:none; }
+.go-comparison-controls button { min-width:44px; min-height:44px; font:inherit; border:1px solid #91b4a5; border-radius:5px; color:#164f46; background:#eef5ef; cursor:pointer; }
+.go-comparison-controls button:disabled { opacity:.45; cursor:default; }
+.go-comparison-controls input { flex:1; min-width:100px; accent-color:#176b59; }
+.go-comparison-controls [role="status"] { width:100%; font-size:.9rem; }
+.go-replay-note { font-size:.9rem; color:#445b53; }
+.go-board { position:relative; }
+.go-crop-edge { position:absolute; z-index:2; pointer-events:none; }
+.go-crop-left, .go-crop-right { top:14px; bottom:44px; width:12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='24' viewBox='0 0 12 24'%3E%3Cpath d='M3 0 Q-1 6 3 12 T3 24 M9 0 Q5 6 9 12 T9 24' fill='none' stroke='%2372472c' stroke-width='1.7'/%3E%3C/svg%3E") repeat-y; }
+.go-crop-left { left:34px; } .go-crop-right { right:8px; }
+.go-crop-top, .go-crop-bottom { left:40px; right:14px; height:12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 3 Q6 -1 12 3 T24 3 M0 9 Q6 5 12 9 T24 9' fill='none' stroke='%2372472c' stroke-width='1.7'/%3E%3C/svg%3E") repeat-x; }
+.go-crop-top { top:8px; } .go-crop-bottom { bottom:38px; }
+.go-crop-note { font-size:.9rem; color:#68462d; margin:8px 0; }
+@media print { .go-comparison-controls { display:none; } .go-comparison > figure[hidden] { display:block; } }

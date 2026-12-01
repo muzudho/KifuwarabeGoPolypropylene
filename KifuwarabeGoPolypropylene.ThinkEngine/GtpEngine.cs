@@ -11,15 +11,26 @@ public sealed class GtpEngine
     private Board board = new(19) { EnforceResearchMoveLimit = false };
     private double komi;
     private string scoringRule;
-    public GtpEngine(double maxThinkingTimePerMoveSeconds = ResearchSettings.DefaultMoveTime, string scoringRule = ScoringRules.Japanese)
+    private readonly bool enableResearchContinuation;
+    public GtpEngine(double maxThinkingTimePerMoveSeconds = ResearchSettings.DefaultMoveTime, string scoringRule = ScoringRules.Japanese, bool enableResearchContinuation = false)
     {
         if (!ResearchSettings.IsValidMoveTime(maxThinkingTimePerMoveSeconds))
             throw new ArgumentOutOfRangeException(nameof(maxThinkingTimePerMoveSeconds));
         if (!ScoringRules.IsValid(scoringRule)) throw new ArgumentException("invalid scoring rule");
         this.scoringRule = scoringRule;
+        this.enableResearchContinuation = enableResearchContinuation;
         this.maxThinkingTimePerMoveSeconds = maxThinkingTimePerMoveSeconds;
         board = new Board(19) { Lessons = lessons, EnforceResearchMoveLimit = false };
     }
+    // 同順位継続比較の接続。純碁の石数評価と日本式の暫定地評価を混ぜない。
+    private int? GenerateMove(int color)
+    {
+        board.EnableResearchContinuation = enableResearchContinuation && board.Size == 9 && scoringRule == ScoringRules.Japanese;
+        board.ResearchContinuationKomi = komi;
+        board.ResearchContinuationMaxPlies = 120;
+        return board.Generate(color, TimeSpan.FromSeconds(maxThinkingTimePerMoveSeconds));
+    }
+
     public void Run(TextReader input, TextWriter output)
     {
         while (input.ReadLine() is { } line)
@@ -88,11 +99,11 @@ public sealed class GtpEngine
             case "play":
                 if (!board.Play(Color(args[0]), ParseVertex(args[1]))) throw new ArgumentException("illegal move");
                 return "";
-            case "genmove": return FormatVertex(board.Generate(Color(args[0]), TimeSpan.FromSeconds(maxThinkingTimePerMoveSeconds)));
+            case "genmove": return FormatVertex(GenerateMove(Color(args[0])));
             case "cgos-genmove_analyze":
                 int color = Color(args[0]);
                 // 通常genmoveと同じ一手を一度だけ適用し、着手後の盤上石数を返す。
-                string move = FormatVertex(board.Generate(color, TimeSpan.FromSeconds(maxThinkingTimePerMoveSeconds)));
+                string move = FormatVertex(GenerateMove(color));
                 var stones = board.CountStones();
                 int own = color == 1 ? stones.Black : stones.White;
                 int total = stones.Black + stones.White;

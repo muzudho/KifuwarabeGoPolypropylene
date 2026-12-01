@@ -1,0 +1,77 @@
+namespace KifuwarabeGoPolypropylene.ThinkEngine;
+
+internal sealed record ResearchContinuationBranch(int First, double OwnScore, int FollowupPlies, bool Finished);
+internal sealed record ResearchContinuationChoice(int? Baseline, int? Chosen, bool AllCompleted,
+    bool TimedOut, ResearchContinuationBranch[] Branches);
+
+/// <summary>
+///     <pre>
+///         ［研究用］既存の順位が同じ通常候補だけを短い継続で比較する。
+///
+///             - 全候補を同じ上限まで比較できない場合は元の候補を返す。
+///             - 親の期限を延長せず、模擬局面の学習や捕獲を実局面へ反映しない。
+///             - 死石未除去の暫定地を使う研究であり、勝率や生存の証明ではない。
+///             - このメソッドは候補を返すだけで、実盤への着手を適用しない。
+///     </pre>
+/// </summary>
+public sealed partial class Board
+{
+    // 試験導入の任意機能。模擬盤へ設定を継承しない。
+    public bool EnableResearchContinuation { get; set; }
+    internal TimeSpan ResearchContinuationBudget = TimeSpan.FromMilliseconds(1500);
+    internal double ResearchContinuationKomi = 7;
+    internal int ResearchContinuationMaxPlies = 60;
+    internal Action<int>? ResearchContinuationCheckpoint;
+    internal Action? ResearchSelectionCheckpoint;
+    internal ResearchContinuationChoice? LastResearchContinuationChoice;
+    private int? researchPreferredMove;
+    internal ResearchContinuationChoice ResearchChooseContinuation(int color, double komi,
+        TimeSpan comparisonBudget, int maxFollowupPlies = 60, Action<int>? completedCheckpoint = null)
+    {
+        if (comparisonBudget < TimeSpan.Zero || comparisonBudget > TimeSpan.FromMilliseconds(1500))
+            throw new ArgumentOutOfRangeException(nameof(comparisonBudget));
+        if (maxFollowupPlies < 0 || maxFollowupPlies > 120)
+            throw new ArgumentOutOfRangeException(nameof(maxFollowupPlies));
+        var ties = ResearchTiedCandidates(color);
+        if (!ties.Ordinary || ties.Candidates.Length is < 2 or > 8)
+            return new(ties.Baseline, ties.Baseline, false, false, []);
+        var prior = generationDeadline;
+        long limit = System.Diagnostics.Stopwatch.GetTimestamp()
+            + (long)(comparisonBudget.TotalSeconds * System.Diagnostics.Stopwatch.Frequency);
+        generationDeadline = prior is long parent ? Math.Min(parent, limit) : limit;
+        var completed = new List<ResearchContinuationBranch>();
+        int? chosen = ties.Baseline;
+        double best = double.NegativeInfinity;
+        bool timedOut = false;
+        try
+        {
+            foreach (int first in ties.Candidates)
+            {
+                CheckGenerationDeadline();
+                var trial = ResearchClone();
+                // 実着手の局所例外だけで、既存の固定継続方針まで変更しない。
+                trial.researchSuppressReentryPolicy = true;
+                if (!trial.Play(color, first)) throw new InvalidOperationException("research first move became illegal");
+                int side = 3 - color, count = 0;
+                for (; count < maxFollowupPlies && !trial.IsFinished; count++)
+                {
+                    CheckGenerationDeadline();
+                    trial.bestTimedMove = null;
+                    trial.bestTimedRank = null;
+                    trial.GenerateCore(side);
+                    side = 3 - side;
+                }
+                double score = trial.ScoreTerritory(komi).Difference * (color == 1 ? 1 : -1);
+                CheckGenerationDeadline();
+                completed.Add(new(first, score, count, trial.IsFinished));
+                if (score > best) { best = score; chosen = first; }
+                completedCheckpoint?.Invoke(completed.Count);
+                CheckGenerationDeadline();
+            }
+        }
+        catch (TimeoutException) { timedOut = true; }
+        finally { generationDeadline = prior; }
+        bool all = !timedOut && completed.Count == ties.Candidates.Length;
+        return new(ties.Baseline, all ? chosen : ties.Baseline, all, timedOut, completed.ToArray());
+    }
+}

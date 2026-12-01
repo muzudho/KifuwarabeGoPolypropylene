@@ -20,6 +20,12 @@ internal static class SelfTest
         LargeChainRescueRegression.Run(Check);
         AtariRescuePriorityRegression.Run(Check);
         GtpMoveLimitRegression.Run(Check);
+        ResearchTieCandidateRegression.Run(Check);
+        EdgePocketDefenseRegression.Run(Check);
+        CapturedMemoryRegression.Run(Check);
+        RememberedPassRegression.Run(Check);
+        NakadeReentryRegression.Run(Check);
+        RootPolicyContinuationRegression.Run(Check);
         SharedLibertyRescueRegression.Run(Check);
         Check(new TerritoryScore(10, 10, 0, 1, 0).BlackScore == 9
             && new TerritoryScore(10, 10, 0, 1, 0).Difference == -1, "one captured black stone costs black one point");

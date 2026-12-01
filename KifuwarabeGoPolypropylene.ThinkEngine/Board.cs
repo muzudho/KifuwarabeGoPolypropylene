@@ -9,6 +9,9 @@ public sealed partial class Board(int size)
     public int Size { get; } = size;
     private int[] cells = new int[size * size];
     private int[]? previous;
+    // 研究用の被捕獲所有色。公開後は不変としてCopyで共有し、合法捕獲時だけ複製する。
+    private sbyte[]? researchCapturedOwners;
+    private bool researchSuppressReentryPolicy;
     private readonly HashSet<string> history = new() { new string('0', size * size) };
     public BattleLessons Lessons { get; init; } = new();
     private readonly List<TacticApplication> tacticApplications = new();
@@ -28,7 +31,7 @@ public sealed partial class Board(int size)
     private Board Copy()
     {
         CheckGenerationDeadline();
-        return new(Size) { EnforceResearchMoveLimit = EnforceResearchMoveLimit, cells = (int[])cells.Clone(), previous = previous, MoveCount = MoveCount, ConsecutivePasses = ConsecutivePasses, BlackPrisoners = BlackPrisoners, WhitePrisoners = WhitePrisoners };
+        return new(Size) { EnforceResearchMoveLimit = EnforceResearchMoveLimit, cells = (int[])cells.Clone(), previous = previous, researchCapturedOwners = researchCapturedOwners, researchSuppressReentryPolicy = researchSuppressReentryPolicy, MoveCount = MoveCount, ConsecutivePasses = ConsecutivePasses, BlackPrisoners = BlackPrisoners, WhitePrisoners = WhitePrisoners };
     }
     public int At(int x, int y) => cells[y * Size + x];
     public string PositionKey => Key(cells);
@@ -78,6 +81,14 @@ public sealed partial class Board(int size)
         if (!Group(next, p).liberty || (previous is not null && next.SequenceEqual(previous))) return false;
         int capturedCount = cells.Count(c => c == 3 - color) - next.Count(c => c == 3 - color);
         if (color == 1) BlackPrisoners += capturedCount; else WhitePrisoners += capturedCount;
+        if (Size == 9 && capturedCount > 0)
+        {
+            var marks = researchCapturedOwners is null ? new sbyte[cells.Length] : (sbyte[])researchCapturedOwners.Clone();
+            for (int q = 0; q < cells.Length; q++)
+                if (cells[q] == 3 - color && next[q] == 0) marks[q] = (sbyte)(3 - color);
+            researchCapturedOwners = marks;
+        }
+
         previous = cells;
         cells = next;
         ConsecutivePasses = 0;

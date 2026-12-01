@@ -1,6 +1,10 @@
 using KifuwarabeGoPolypropylene.ThinkEngine;
 using System.Text.Json;
 
+// GUIと切替ラッパーのUTF-8入出力契約に合わせ、日本語オプションも往復できるようにする。
+Console.InputEncoding = new System.Text.UTF8Encoding(false);
+Console.OutputEncoding = new System.Text.UTF8Encoding(false);
+
 if (args.Contains("--self-test")) { SelfTest.Run(); return; }
 if (args.Contains("--lesson-cycle")) { Environment.ExitCode = LessonCycle.Run(args); return; }
 
@@ -15,7 +19,7 @@ try
     else
     {
         var settings = ResearchSettings.Load(ResearchSettings.InstalledPath);
-        new GtpEngine(settings.MaxThinkingTimePerMoveSeconds, settings.ScoringRule).Run(Console.In, Console.Out);
+        new GtpEngine(settings.MaxThinkingTimePerMoveSeconds, settings.ScoringRule, enableResearchContinuation: true).Run(Console.In, Console.Out);
     }
 }
 catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or JsonException or ArgumentException)

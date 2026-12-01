@@ -24,9 +24,11 @@ public sealed partial class Board
         if (budget < TimeSpan.Zero || budget > TimeSpan.FromSeconds(7.5))
             throw new ArgumentException("move budget must be between zero and 7.5 seconds");
         LastGenerationTimedOut = false;
+        LastResearchContinuationChoice = null;
         if (ReachedMoveLimit) return null;
         var work = Copy();
         work.candidateCheckpoint = checkpoint;
+        work.ResearchRanks = ResearchRanks;
         work.history.Clear();
         work.history.UnionWith(history);
         foreach (var item in failedCandidates) work.failedCandidates.Add(item.Key, item.Value);
@@ -36,16 +38,40 @@ public sealed partial class Board
         var priorDeadline = generationDeadline;
         generationDeadline = System.Diagnostics.Stopwatch.GetTimestamp()
             + (long)(budget.TotalSeconds * System.Diagnostics.Stopwatch.Frequency);
+        if (priorDeadline is long parent) generationDeadline = Math.Min(parent, generationDeadline!.Value);
         int? move;
         try
         {
             CheckGenerationDeadline();
             move = work.GenerateCore(color);
             CheckGenerationDeadline();
+            if (EnableResearchContinuation && Size == 9 && move is not null)
+            {
+                // 比較は実着手前のthisで行い、模擬着手済みの盤を実局面に戻さない。
+                var selection = ResearchChooseContinuation(color, ResearchContinuationKomi,
+                    ResearchContinuationBudget, ResearchContinuationMaxPlies, ResearchContinuationCheckpoint);
+                LastResearchContinuationChoice = selection;
+                ResearchSelectionCheckpoint?.Invoke();
+                CheckGenerationDeadline();
+                if (selection.AllCompleted && selection.Chosen is int preferred && preferred != move)
+                {
+                    // 通常の最終検査と戦術記録を共用し、選んだ一手だけを適用する。
+                    var replacement = ResearchClone();
+                    replacement.researchPreferredMove = preferred;
+                    replacement.candidateCheckpoint = checkpoint;
+                    int? applied = replacement.GenerateCore(color);
+                    CheckGenerationDeadline();
+                    if (applied != preferred) throw new InvalidOperationException("research selection failed final validation");
+                    work = replacement;
+                    move = applied;
+                }
+            }
+            CheckGenerationDeadline();
         }
         catch (TimeoutException)
         {
             LastGenerationTimedOut = true;
+            LastResearchContinuationChoice = null;
             move = work.bestTimedMove;
         }
         finally { generationDeadline = priorDeadline; }
@@ -56,6 +82,7 @@ public sealed partial class Board
             return move;
         }
         cells = work.cells;
+        researchCapturedOwners = work.researchCapturedOwners;
         previous = work.previous;
         MoveCount = work.MoveCount;
         ConsecutivePasses = work.ConsecutivePasses;
@@ -83,6 +110,7 @@ public sealed partial class Board
         if (bestTimedRank is not null && CompareMoveRanks(rank, bestTimedRank) >= 0) return;
         if (protectedOwners[p] == color || plannedCorners.Contains(p) && !rescues.ContainsKey(p)
             && !invasionCaptures.Contains(p) && !splits.Contains(p) && !singleRescues.Contains(p)) return;
+        if (ShouldSkipRememberedReentry(color, p, rank)) return;
         var trial = Copy();
         if (!trial.Play(color, p)) return;
         string experience = $"{Key(cells)}:{(previous is null ? "" : Key(previous))}:{color}:{p}";
@@ -104,7 +132,7 @@ public sealed partial class Board
         var invasionCaptures = SmallInvasionCapturePoints(color);
         var rescues = AtariRescuePoints(color);
         var twoLibRescues = TwoLibertyRescuePoints(color);
-        var splits = FindSmallInvasionAtariMoves(color);
+        var splits = FindSmallInvasionAtariMoves(color).Concat(FindEdgePocketDefenses(color)).Distinct().ToArray();
         var singleRescues = FindSafeSingleStoneRescueMoves(color);
         // 戦術#23：9路の二眼完成を通常の形回避より優先。既存緊急手と除外検査は維持。
         var twoEyeCompletions = Size == 9 ? FindTwoEyeCompletingMoves(color) : Array.Empty<int>();
@@ -125,6 +153,7 @@ public sealed partial class Board
                 Math.Min(p / Size, Size - 1 - p / Size));
             return Math.Min(Math.Abs(edge - 2), Math.Abs(edge - 3));
         }
+        var skippedReentries = new HashSet<int>();
         foreach (int p in Enumerable.Range(0, cells.Length)
             .Select(p =>
             {
@@ -138,7 +167,7 @@ public sealed partial class Board
                     -Flag(singleRescues.Contains(p)), -Flag(twoEyeCompletions.Contains(p)),
                     -CaptureAndAtariPressure(color, p), -Flag(twoLibRescues.Contains(p)),
                     -Flag(ShouldPrioritizeSinglePointEye(color, p)),
-                    Flag(ordinary && ShouldDeferFutileExtension(color, p)),
+                    Flag(ordinary && (ShouldDeferFutileExtension(color, p) || ShouldDeferImmediateReentry(color, p))),
                     Flag(ordinary && ShouldDeferEmptyTriangle(color, p)),
                     Flag(ordinary && ShouldDeferOneSpaceSplit(color, p)),
                     Flag(ordinary && ShouldDeferExposedSingle(color, p)),
@@ -147,13 +176,17 @@ public sealed partial class Board
                     openCorners.Contains(p) ? openCorners.ToList().IndexOf(p) : int.MaxValue,
                     Flag(ShouldDeferDumpling(color, p)), expandOpening ? LinePenalty(p) : 0,
                     -Flag(expandOpening && IsOpeningKosumiExpansion(color, p)), p];
+                if (ShouldSkipRememberedReentry(color, p, rank)) skippedReentries.Add(p);
+                ResearchRanks?.Add(new ResearchMoveRank(p, rank, ordinary));
                 RememberTimedCandidate(color, p, rank, protectedOwners, plannedCorners, rescues, invasionCaptures, splits, singleRescues);
                 candidateCheckpoint?.Invoke(bestTimedMove);
                 return (point: p, rank);
             })
-            .OrderBy(candidate => candidate.rank, Comparer<int[]>.Create(CompareMoveRanks))
+            .OrderBy(candidate => candidate.point == researchPreferredMove ? 0 : 1)
+            .ThenBy(candidate => candidate.rank, Comparer<int[]>.Create(CompareMoveRanks))
             .Select(candidate => candidate.point))
         {
+            if (skippedReentries.Contains(p)) continue;
             if (protectedOwners[p] == color) continue;
             if (plannedCorners.Contains(p) && !rescues.ContainsKey(p)
                 && !invasionCaptures.Contains(p) && !splits.Contains(p) && !singleRescues.Contains(p)) continue;

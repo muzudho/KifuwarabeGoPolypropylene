@@ -5,7 +5,7 @@ namespace KifuwarabeGoPolypropylene.ThinkEngine;
 ///         勝敗判定用の得点集計。
 ///             CountStones   : 純碁の盤上石数
 ///             Score         : 石と囲まれた空点の面積（地の集計にも使用）
-///             ScoreTerritory: 地－自分のアゲハマ＋白のコミ
+///             ScoreTerritory: 空点の地－自分の取られた石＋白のコミ（手抜き日本ルール）
 ///             
 ///             - partialで盤面クラスをファイル分割するだけで、計算や呼出し方は変更しない。
 ///             - 死石除去・セキの完全な判定は行わない。
@@ -20,7 +20,16 @@ public sealed partial class Board
     public AreaScore Score(double komi)
     {
         if (!double.IsFinite(komi)) throw new ArgumentException("invalid komi");
-        int black = cells.Count(c => c == 1), white = cells.Count(c => c == 2), neutral = 0;
+        var territory = CountEmptyTerritory();
+        var stones = CountStones();
+        return new(stones.Black + territory.Black, stones.White + territory.White, territory.Neutral, komi);
+    }
+
+    // 連結した空点の境界にある石の色だけで判定する。盤端は壁として扱う。
+    // 黒だけなら黒地、白だけなら白地、両色または石なしなら駄目。
+    private (int Black, int White, int Neutral) CountEmptyTerritory()
+    {
+        int black = 0, white = 0, neutral = 0;
         var visited = new HashSet<int>();
         for (int p = 0; p < cells.Length; p++)
         {
@@ -39,14 +48,14 @@ public sealed partial class Board
             else if (boundary == 2) white += count;
             else neutral += count;
         }
-        return new(black, white, neutral, komi);
+        return (black, white, neutral);
     }
     // 地+アゲハマ+コミ。死石除去・セキの合意処理は未実装の暫定集計。
     public TerritoryScore ScoreTerritory(double komi)
     {
-        var area = Score(komi);
-        var stones = CountStones();
-        return new(area.Black - stones.Black, area.White - stones.White,
+        if (!double.IsFinite(komi)) throw new ArgumentException("invalid komi");
+        var territory = CountEmptyTerritory();
+        return new(territory.Black, territory.White,
             BlackPrisoners, WhitePrisoners, komi);
     }
 

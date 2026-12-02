@@ -898,6 +898,15 @@ internal static class SelfTest
         Check(new StoneScore(2, 3).Result == "W+1" && new StoneScore(3, 2).Result == "B+1" && new StoneScore(2, 2).Result == "0", "stone wins and draw");
         Check(board.BlackPrisoners == 1 && board.WhitePrisoners == 0, "capture increments prisoners");
         Check(area.ScoreTerritory(0).BlackTerritory == 5, "territory excludes stones");
+        Check(empty.ScoreTerritory(0) == new TerritoryScore(0, 0, 0, 0, 0), "walls alone are dame");
+        var cornerLand = new Board(3);
+        Check(cornerLand.Play(1, 1) && cornerLand.Play(1, 3)
+            && cornerLand.Play(2, 5) && cornerLand.Play(2, 7), "corner territory setup");
+        Check(cornerLand.ScoreTerritory(0) == new TerritoryScore(1, 1, 0, 0, 0),
+            "each color owns its corner with walls; mixed center and edge are dame; stones excluded");
+        var whiteLand = new Board(3);
+        foreach (int p in new[] { 1, 3, 5, 7 }) Check(whiteLand.Play(2, p), "white territory setup");
+        Check(whiteLand.ScoreTerritory(0) == new TerritoryScore(0, 5, 0, 0, 0), "white land excludes white stones");
         Check(new TerritoryScore(4, 3, 2, 1, 0.5).Result == "B+1.5", "territory prisoners and komi");
         Check(new Board(9).ProtectedTerritoryOwners().All(c => c == 0), "empty board not territory");
         Check(eyes.Play(1, 0), "policy permits external legal play");

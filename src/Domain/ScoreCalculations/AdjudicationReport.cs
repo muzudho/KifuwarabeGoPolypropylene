@@ -8,7 +8,7 @@ namespace KifuwarabeGoPolypropylene.ThinkEngine;
 ///     </pre>
 /// </summary>
 public sealed record AdjudicationGroup(int Color, int[] Stones, string Status,
-    string Reason, int Nodes);
+    string Reason, int Nodes, int[][]? VitalRegions = null);
 
 public enum AdjudicationRules { Japanese, Chinese }
 

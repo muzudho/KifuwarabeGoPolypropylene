@@ -18,6 +18,8 @@ internal static class SelfTest
             count++;
         }
         AdjudicationSelfTest.Run(Check);
+        ConfirmationKoSelfTest.Run(Check);
+        StaticLifeSelfTest.Run(Check);
         LargeChainRescueRegression.Run(Check);
         AtariRescuePriorityRegression.Run(Check);
         GtpMoveLimitRegression.Run(Check);

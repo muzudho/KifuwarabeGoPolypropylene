@@ -9,7 +9,7 @@ public sealed partial class Board
     ///         ［日本ルール死活研究］終局盤面から両方の手番で対抗読みする。
     ///             - 元盤・アゲハマ・履歴は変更せず、各応手を盤面コピーで実行する。
     ///             - 攻撃は対象連の呼吸点、防御は全合法手とパスを検討する。
-    ///             - 生存は同じ連の独立した一目の眼が二つある場合だけ確認する。
+    ///             - 生存は独立した一目二眼、または反復除去で残る二つ以上のvital領域で確認する。
     ///             - コウ、反復、手数・時間・節点上限、その他は判定保留。
     ///             - 日本ルールの終局後コウ規定・セキ判定の完全実装ではない。
     ///     </pre>
@@ -27,6 +27,7 @@ public sealed partial class Board
         bool exhausted = false;
         var reports = new List<AdjudicationGroup>();
         var visited = new HashSet<int>();
+        var staticLife = CertifyStaticLife().ToDictionary(c => c.Stones[0]);
         for (int p = 0; p < cells.Length; p++)
         {
             if (cells[p] == 0 || visited.Contains(p)) continue;
@@ -35,10 +36,17 @@ public sealed partial class Board
             visited.UnionWith(target);
             int startNodes = nodes;
             string status = "Unknown", reason;
+            int[][]? vitalRegions = null;
             if (HasTwoSinglePointEyes(target))
             {
                 status = "AliveByTwoEyes";
                 reason = "同じ連に独立した一目の眼が二つある";
+            }
+            else if (staticLife.TryGetValue(target[0], out var certificate))
+            {
+                status = "AliveByStaticRegions";
+                reason = "境界連を反復除去しても二つ以上のvital空点領域が残る。自殺禁止下の静的生存十分条件";
+                vitalRegions = certificate.VitalRegions;
             }
             else
             {
@@ -106,9 +114,9 @@ public sealed partial class Board
                     finally { path.Remove(key); }
                 }
             }
-            reports.Add(new(color, target, status, reason, nodes - startNodes));
+            reports.Add(new(color, target, status, reason, nodes - startNodes, vitalRegions));
         }
-        return new(rules.ToString(), "bounded-simple-ko-capture-v1", reports.ToArray(), exhausted, nodes, watch.Elapsed.TotalMilliseconds);
+        return new(rules.ToString(), "static-regions-simple-ko-v2", reports.ToArray(), exhausted, nodes, watch.Elapsed.TotalMilliseconds);
     }
 
     public FinalScoreReview ReviewFinalScore(double komi, AdjudicationRules rules, TimeSpan budget)

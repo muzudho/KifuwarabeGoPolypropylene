@@ -1,3 +1,46 @@
+// 共通の見た目。既存記事の文字記号も読み替え、記事本文の再生成を不要にする。
+const KfwBoardAppearance = (() => {
+  const patternClasses = {"<": "go-match-black", ")": "go-match-white", "@": "go-match-either"};
+  function patterns(root) {
+    root.querySelectorAll(".go-pattern-symbol").forEach(mark => {
+      const symbol = mark.dataset.patternSymbol || mark.textContent.trim();
+      if (!patternClasses[symbol]) return;
+      mark.dataset.patternSymbol = symbol;
+      mark.classList.add(patternClasses[symbol]);
+      // 読み上げと元盤図は保持し、見た目だけCSSで描く。
+      mark.textContent = "";
+    });
+  }
+  function dead(board, deadPoints) {
+    const columns = "ABCDEFGHJKLMNOPQRST";
+    const size = Number(board.dataset.boardSize);
+    const coordinates = Array.from(board.querySelectorAll(".go-coordinate"), e => e.textContent.trim());
+    const labels = coordinates.filter(s => /^[A-HJ-T]$/.test(s));
+    const rows = coordinates.filter(s => /^\d+$/.test(s)).map(Number);
+    const points = rows.flatMap(y => labels.map(x => (y - 1) * size + columns.indexOf(x)));
+    const selected = new Set(deadPoints || []);
+    board.querySelectorAll(".go-point").forEach((cell, i) => {
+      const stone = cell.querySelector(".go-stone");
+      if (!stone) return;
+      stone.classList.toggle("go-dead", selected.has(points[i]));
+      if (selected.has(points[i])) {
+        stone.title = stone.classList.contains("go-black") ? "黒の死に石（記事の判定）" : "白の死に石（記事の判定）";
+        stone.setAttribute("aria-label", stone.title);
+      } else if (stone.title.includes("死に石")) {
+        stone.removeAttribute("title"); stone.removeAttribute("aria-label");
+      }
+    });
+  }
+  patterns(document);
+  document.querySelectorAll(".go-board").forEach(board => dead(board, JSON.parse(board.dataset.deadPoints || "[]")));
+  document.querySelectorAll(".go-legend ul").forEach(list => {
+    const item = document.createElement("li");
+    item.textContent = "HTML盤図では、太い点線の黒・白の円が空点またはその色の石、白黒のまだら模様が黒石または白石を表します。半透明の石に反対色の太い×印が付いたものは、その図で死石と示した石です。死石の印はHTMLの注記で、コピーする盤図のx・oは石の色を表します。";
+    list.appendChild(item);
+  });
+  return {patterns, dead};
+})();
+
 // 元の文字盤図をMarkdownコードブロックとしてコピーする。外部通信は行わない。
 (() => {
   "use strict";
@@ -127,6 +170,10 @@ document.querySelectorAll('.go-board').forEach(board => {
         const border = "   +" + "-".repeat(2 * labels.length + 1) + "+";
         code.textContent = border + "\n" + rows.map((row, i) => String(row).padStart(2, " ") + " | " + symbols.slice(i * labels.length, (i + 1) * labels.length).join(" ") + " |").join("\n") + "\n" + border + "\n     " + labels.join(" ");
       }
+      KfwBoardAppearance.patterns(board);
+      // 死石認定は局面ごとの注記。次のフレームへ勝手に引き継がない。
+      const deadPoints = data.deadStones?.[String(ply)] ?? (ply === origin ? JSON.parse(board.dataset.deadPoints || "[]") : []);
+      KfwBoardAppearance.dead(board, deadPoints);
       const outside = move && move.point !== null && !points.includes(move.point);
       status.textContent = ply + "手目" + (move ? "：" + move.color + " " + move.vertex : "：開始局面") + (outside ? "（図の範囲外）" : "") + (ply === origin ? "（解説の局面）" : "") + (data.incomplete && ply === data.frames.length - 1 ? "（復元記録の末尾・未終局）" : "");
       if (skipped) status.textContent += " ／ 図の範囲外の手はスキップしました";

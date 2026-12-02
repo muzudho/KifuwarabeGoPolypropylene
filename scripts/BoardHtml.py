@@ -3,7 +3,7 @@ import html
 import json
 import re
 
-def render_board(diagram, board_size=None, replay_ply=None, show_legend=False, last_move_point=None, replay_start=None, replay_end=None, replay_marks=None):
+def render_board(diagram, board_size=None, replay_ply=None, show_legend=False, last_move_point=None, replay_start=None, replay_end=None, replay_marks=None, dead_stones=None):
     lines = diagram.splitlines()
     labels = lines[-1].split()
     rows = []
@@ -36,12 +36,16 @@ def render_board(diagram, board_size=None, replay_ply=None, show_legend=False, l
                         if content[offset] in "xo": content[offset] = content[offset].upper()
                 line = match[1] + ''.join(content) + match[3]
             marked.append(line)
-        return render_board('\n'.join(marked), board_size, replay_ply, show_legend, replay_start=replay_start, replay_end=replay_end, replay_marks=replay_marks)
+        return render_board('\n'.join(marked), board_size, replay_ply, show_legend, replay_start=replay_start, replay_end=replay_end, replay_marks=replay_marks, dead_stones=dead_stones)
 
     if board_size is None:
         extent = max(max(int(n) for n, _ in rows), max(coordinates.index(c) + 1 for c in labels))
         board_size = 19 if extent > 13 else 13 if extent > 9 else 9 if extent > 6 else extent
-    parts = [f'<div class="go-scroll"><div class="go-board" data-board-size="{board_size}" role="img" aria-label="囲碁の局面図。マークダウン形式でコピーできます" style="--columns:{len(labels)}">']
+    dead_stones = sorted(set(dead_stones or []))
+    if any(type(p) is not int or not 0 <= p < board_size * board_size for p in dead_stones):
+        raise ValueError("死石の交点番号が盤外です")
+    dead_data = html.escape(json.dumps(dead_stones), quote=True)
+    parts = [f'<div class="go-scroll"><div class="go-board" data-board-size="{board_size}" data-dead-points="{dead_data}" role="img" aria-label="囲碁の局面図。マークダウン形式でコピーできます" style="--columns:{len(labels)}">']
     for number, cells in rows:
         parts.append(f'<span class="go-coordinate">{number}</span>')
         for column, symbol in zip(labels, cells):

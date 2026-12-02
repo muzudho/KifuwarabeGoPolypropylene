@@ -17,6 +17,7 @@ internal static class SelfTest
             if (!ok) throw new InvalidOperationException("FAIL: " + name);
             count++;
         }
+        AdjudicationSelfTest.Run(Check);
         LargeChainRescueRegression.Run(Check);
         AtariRescuePriorityRegression.Run(Check);
         GtpMoveLimitRegression.Run(Check);

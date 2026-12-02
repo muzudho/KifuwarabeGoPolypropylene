@@ -119,3 +119,34 @@ footer { border-top: 1px solid #d8ddd6; }
 .go-pattern-symbol { position:relative; z-index:1; display:inline-grid; place-items:center; width:24px; height:24px; border:1px dashed #594524; border-radius:4px; background:#fff1ce; color:#35250e; font:bold 19px monospace; }
 
 .definition-notice { border-left:4px solid #b07817; padding:2px 14px; margin:16px 0; background:#fff4dc; font-size:.9rem; }
+
+/* 部分一致記号：石の有無を断定しない、中心が透けた太い点線の円。 */
+.go-pattern-symbol.go-match-black, .go-pattern-symbol.go-match-white,
+.go-pattern-symbol.go-match-either {
+  box-sizing: border-box; width: 26px; height: 26px; border-radius: 50%;
+  background: transparent; border: 4px dashed #111; color: transparent;
+}
+.go-pattern-symbol.go-match-white { border-color: #fff; filter: drop-shadow(0 0 1px #66502e); }
+.go-pattern-symbol.go-match-either {
+  border: 1px solid #666;
+  background: radial-gradient(circle at 22% 25%, #111 0 6px, transparent 6.5px),
+              radial-gradient(circle at 78% 72%, #111 0 7px, transparent 7.5px),
+              radial-gradient(circle at 77% 17%, #fff 0 5px, transparent 5.5px), #fff;
+  box-shadow: 1px 2px 2px #0005;
+}
+/* 石だけを半透明にし、死石の×印は不透明で残す。 */
+.go-stone.go-dead { background: none; border-color: transparent; box-shadow: none; }
+.go-stone.go-dead::before {
+  content: ''; position: absolute; inset: -1px; border-radius: 50%; opacity: .45;
+  box-shadow: 1px 2px 2px #0005; border: 1px solid #555;
+}
+.go-black.go-dead::before { background: radial-gradient(circle at 32% 25%, #515151, #101010 65%); }
+.go-white.go-dead::before { background: radial-gradient(circle at 32% 25%, #fff, #e4e3df 75%); }
+.go-black.go-dead { color: #fff; }
+.go-white.go-dead { color: #111; }
+.go-stone.go-dead::after {
+  content: ''; position: absolute; width: 18px; height: 18px; left: 4px; top: 4px;
+  border: 0; border-radius: 0; opacity: 1;
+  background: linear-gradient(45deg, transparent 40%, currentColor 40% 60%, transparent 60%),
+              linear-gradient(-45deg, transparent 40%, currentColor 40% 60%, transparent 60%);
+}

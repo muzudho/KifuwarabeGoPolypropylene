@@ -18,6 +18,8 @@ public sealed partial class Board
         if (color is not (1 or 2)) throw new ArgumentException("invalid color");
         if (stone < 0 || stone >= cells.Length || cells[stone] != color) return false;
         var stones = Group(cells, stone).stones;
+        // 死活研究と共通の十分条件。重い対抗読みは着手ごとに繰り返さない。
+        if (HasTwoSinglePointEyes(stones)) return true;
         var visited = new HashSet<int>();
         int eyes = 0;
         foreach (int liberty in stones.SelectMany(Neighbors).Where(p => cells[p] == 0).Distinct())

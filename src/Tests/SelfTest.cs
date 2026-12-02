@@ -26,6 +26,7 @@ internal static class SelfTest
         RememberedPassRegression.Run(Check);
         NakadeReentryRegression.Run(Check);
         RootPolicyContinuationRegression.Run(Check);
+        DumplingPassComparisonRegression.Run(Check);
         SharedLibertyRescueRegression.Run(Check);
         Check(new TerritoryScore(10, 10, 0, 1, 0).BlackScore == 9
             && new TerritoryScore(10, 10, 0, 1, 0).Difference == -1, "one captured black stone costs black one point");

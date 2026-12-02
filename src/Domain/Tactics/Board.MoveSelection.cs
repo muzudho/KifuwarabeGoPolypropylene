@@ -53,13 +53,21 @@ public sealed partial class Board
                 LastResearchContinuationChoice = selection;
                 ResearchSelectionCheckpoint?.Invoke();
                 CheckGenerationDeadline();
-                if (selection.AllCompleted && selection.Chosen is int preferred && preferred != move)
+                if (selection.AllCompleted && selection.Chosen != move)
                 {
                     // 通常の最終検査と戦術記録を共用し、選んだ一手だけを適用する。
                     var replacement = ResearchClone();
+                    int? preferred = selection.Chosen;
                     replacement.researchPreferredMove = preferred;
                     replacement.candidateCheckpoint = checkpoint;
-                    int? applied = replacement.GenerateCore(color);
+                    int? applied;
+                    if (preferred is null)
+                    {
+                        // 比較で選んだパスを、着手前のコピーへ一度だけ適用する。
+                        if (!replacement.Play(color, null)) throw new InvalidOperationException("research pass became illegal");
+                        applied = null;
+                    }
+                    else applied = replacement.GenerateCore(color);
                     CheckGenerationDeadline();
                     if (applied != preferred) throw new InvalidOperationException("research selection failed final validation");
                     work = replacement;

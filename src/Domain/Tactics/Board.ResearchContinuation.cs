@@ -1,5 +1,6 @@
 namespace KifuwarabeGoPolypropylene.ThinkEngine;
 
+// 研究診断の First=-1 はパス。通常の交点は0以上。
 internal sealed record ResearchContinuationBranch(int First, double OwnScore, int FollowupPlies, bool Finished);
 internal sealed record ResearchContinuationChoice(int? Baseline, int? Chosen, bool AllCompleted,
     bool TimedOut, ResearchContinuationBranch[] Branches);
@@ -33,8 +34,11 @@ public sealed partial class Board
         if (maxFollowupPlies < 0 || maxFollowupPlies > 120)
             throw new ArgumentOutOfRangeException(nameof(maxFollowupPlies));
         var ties = ResearchTiedCandidates(color);
-        if (!ties.Ordinary || ties.Candidates.Length is < 2 or > 8)
+        bool comparePass = ties.Ordinary && ties.Rank is int[] rank && rank[15] == 1
+            && rank[2] == int.MaxValue && rank.Take(8).All(value => value >= 0);
+        if (!ties.Ordinary || ties.Candidates.Length > 8 || ties.Candidates.Length < (comparePass ? 1 : 2))
             return new(ties.Baseline, ties.Baseline, false, false, []);
+        int?[] firsts = ties.Candidates.Select(p => (int?)p).Concat(comparePass ? new int?[]{null} : Array.Empty<int?>()).ToArray();
         var prior = generationDeadline;
         long limit = System.Diagnostics.Stopwatch.GetTimestamp()
             + (long)(comparisonBudget.TotalSeconds * System.Diagnostics.Stopwatch.Frequency);
@@ -45,7 +49,7 @@ public sealed partial class Board
         bool timedOut = false;
         try
         {
-            foreach (int first in ties.Candidates)
+            foreach (int? first in firsts)
             {
                 CheckGenerationDeadline();
                 var trial = ResearchClone();
@@ -63,7 +67,7 @@ public sealed partial class Board
                 }
                 double score = trial.ScoreTerritory(komi).Difference * (color == 1 ? 1 : -1);
                 CheckGenerationDeadline();
-                completed.Add(new(first, score, count, trial.IsFinished));
+                completed.Add(new(first ?? -1, score, count, trial.IsFinished));
                 if (score > best) { best = score; chosen = first; }
                 completedCheckpoint?.Invoke(completed.Count);
                 CheckGenerationDeadline();
@@ -71,7 +75,8 @@ public sealed partial class Board
         }
         catch (TimeoutException) { timedOut = true; }
         finally { generationDeadline = prior; }
-        bool all = !timedOut && completed.Count == ties.Candidates.Length;
+        bool all = !timedOut && completed.Count == firsts.Length
+            && (!comparePass || completed.All(branch => branch.Finished));
         return new(ties.Baseline, all ? chosen : ties.Baseline, all, timedOut, completed.ToArray());
     }
 }

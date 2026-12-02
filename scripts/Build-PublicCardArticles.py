@@ -6,12 +6,14 @@ from BoardHtml import render_board, LEGEND
 from CardReplay import render_card_figures
 from DefinitionHtml import render_definition_notice
 from ScoringHtml import render_scoring_notice
+from ArticleNotes import collapse_notes
 
 ROOT = Path(__file__).resolve().parents[1] / "docs" / "ref"
 DATA = json.loads((ROOT / "cards.json").read_text(encoding="utf-8"))
 LABELS = {"lessons": "戦訓", "tactics": "戦術"}
 
 def save(path, text):
+    text = collapse_notes(text)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes((text.rstrip() + "\n").replace("\r\n", "\n").replace("\n", "\r\n").encode("utf-8"))
 

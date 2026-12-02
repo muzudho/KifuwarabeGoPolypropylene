@@ -1,11 +1,12 @@
 """記事ごとに採点仕様を静的HTMLで明示する。過去の勝敗記録は再採点しない。"""
 from pathlib import Path
 import re
+from ArticleNotes import collapse_notes
 
 RULE_NAME = "きふわらべの手抜き日本ルール2026年12月2日版"
 
 def render_scoring_notice():
-    return (
+    return collapse_notes(
         '<aside class="scoring-notice" aria-label="得点計算のルール">'
         f'<h2>得点計算のルール</h2><p>地・取り石・コミによる暫定採点：［{RULE_NAME}］。'
         '正式な日本ルールは未実装です。盤上の石の数は得点に含めません。</p>'
@@ -30,7 +31,7 @@ def update_articles(root):
         if not (is_card or is_analysis or is_development):
             continue
         original = path.read_text(encoding="utf-8")
-        text = re.sub(r'<aside class="scoring-notice".*?</aside>', '', original, flags=re.S)
+        text = re.sub(r'<(?:aside|details)\b[^>]*class="[^"]*scoring-notice[^"]*"[^>]*>.*?</(?:aside|details)>', '', original, flags=re.S)
         text, inserted = re.subn(r'(</h1>)', lambda m: m[0] + render_scoring_notice(), text, count=1)
         if inserted and text != original:
             path.write_bytes(text.replace('\r\n', '\n').replace('\n', '\r\n').encode('utf-8'))

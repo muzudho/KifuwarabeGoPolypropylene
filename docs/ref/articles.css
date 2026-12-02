@@ -150,3 +150,9 @@ footer { border-top: 1px solid #d8ddd6; }
   background: linear-gradient(45deg, transparent 40%, currentColor 40% 60%, transparent 60%),
               linear-gradient(-45deg, transparent 40%, currentColor 40% 60%, transparent 60%);
 }
+
+/* 長文の注釈は初期状態で閉じ、本文の読み始めを妨げない。 */
+details.article-note { margin: 12px 0; padding: 9px 13px; border: 1px solid #c9c5b8; border-radius: 5px; background: #f0eee6; }
+details.article-note > summary { cursor: pointer; font-weight: 600; color: #40524c; }
+details.article-note > summary:focus-visible { outline: 3px solid #b87712; outline-offset: 3px; }
+details.article-note[open] > summary { margin-bottom: 10px; }

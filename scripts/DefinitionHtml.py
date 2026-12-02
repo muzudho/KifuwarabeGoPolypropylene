@@ -2,6 +2,7 @@
 from pathlib import Path
 import html
 import json
+from ArticleNotes import collapse_notes
 VERSIONS = json.loads(Path(__file__).with_name("DefinitionVersions.json").read_text(encoding="utf-8"))
 
 def render_definition_notice(reference, prefix):
@@ -13,4 +14,4 @@ def render_definition_notice(reference, prefix):
     links = '<a href="' + html.escape(prefix + reference["path"], quote=True) + '">参照した定義</a>'
     if old:
         links += ' ／ <a href="' + html.escape(prefix + latest["path"], quote=True) + '">最新版</a>'
-    return '<aside class="definition-notice"><p>' + html.escape(description) + ' ' + links + '</p></aside>'
+    return collapse_notes('<aside class="definition-notice"><p>' + html.escape(description) + ' ' + links + '</p></aside>')

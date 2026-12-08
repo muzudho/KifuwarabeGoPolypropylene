@@ -38,6 +38,7 @@ internal static class SelfTest
         CapturedMemoryRegression.Run(Check);
         RememberedPassRegression.Run(Check);
         NakadeReentryRegression.Run(Check);
+        FutilePocketInvasionRegression.Run(Check);
         RootPolicyContinuationRegression.Run(Check);
         DumplingPassComparisonRegression.Run(Check);
         SharedLibertyRescueRegression.Run(Check);

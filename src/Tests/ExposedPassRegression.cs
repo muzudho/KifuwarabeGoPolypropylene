@@ -20,6 +20,15 @@ internal static class ExposedPassRegression
             int side=history.Length%2+1;if(flip)side=3-side;
             string key=board.PositionKey;int count=board.MoveCount;int black=board.BlackPrisoners,white=board.WhitePrisoners;
             var ties=board.ResearchTiedCandidates(side);
+            if (ReferenceEquals(history, histories[1]))
+            {
+                check(board.IsFutilePocketInvasion(side, 26), "exposed pocket invasion can be cleared");
+                check(ties.Baseline is null && ties.Candidates.Length == 0, "proven exposed pocket now passes without rollout");
+                check(board.Generate(side) is null && board.PositionKey == key && board.MoveCount == count + 1
+                    && board.BlackPrisoners == black && board.WhitePrisoners == white,
+                    "immediate pocket pass keeps the position and prisoners");
+                continue;
+            }
             check(ties.Ordinary && ties.Rank is not null && ties.Rank[11]==1 && ties.Rank[15]==0,"isolated exposed shape distinct from dumpling");
             var choice=board.ResearchChooseContinuation(side,7,TimeSpan.FromMilliseconds(1500),120);
             check(choice.AllCompleted && !choice.TimedOut && choice.Chosen is null,"finished exposed-shape comparison chooses pass");

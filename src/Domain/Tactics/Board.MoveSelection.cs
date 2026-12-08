@@ -119,7 +119,6 @@ public sealed partial class Board
         if (bestTimedRank is not null && CompareMoveRanks(rank, bestTimedRank) >= 0) return;
         if (protectedOwners[p] == color || plannedCorners.Contains(p) && !rescues.ContainsKey(p)
             && !invasionCaptures.Contains(p) && !splits.Contains(p) && !singleRescues.Contains(p)) return;
-        if (ShouldSkipRememberedReentry(color, p, rank)) return;
         var trial = Copy();
         if (!trial.Play(color, p)) return;
         string experience = $"{Key(cells)}:{(previous is null ? "" : Key(previous))}:{color}:{p}";
@@ -163,7 +162,7 @@ public sealed partial class Board
                 Math.Min(p / Size, Size - 1 - p / Size));
             return Math.Min(Math.Abs(edge - 2), Math.Abs(edge - 3));
         }
-        var skippedReentries = new HashSet<int>();
+        var skippedInvasions = new HashSet<int>();
         foreach (int p in Enumerable.Range(0, cells.Length)
             .Select(p =>
             {
@@ -188,9 +187,11 @@ public sealed partial class Board
                     openCorners.Contains(p) ? openCorners.ToList().IndexOf(p) : int.MaxValue,
                     Flag(ShouldDeferDumpling(color, p)), expandOpening ? LinePenalty(p) : 0,
                     -Flag(expandOpening && IsOpeningKosumiExpansion(color, p)), p];
-                if (ShouldSkipRememberedReentry(color, p, rank)) skippedReentries.Add(p);
+                bool skip = ShouldSkipQuietInvasion(color, p, rank, protectedOwners[p]);
+                if (skip) skippedInvasions.Add(p);
                 ResearchRanks?.Add(new ResearchMoveRank(p, rank, ordinary));
-                RememberTimedCandidate(color, p, rank, protectedOwners, plannedCorners, rescues, invasionCaptures, splits, singleRescues);
+                if (!skip)
+                    RememberTimedCandidate(color, p, rank, protectedOwners, plannedCorners, rescues, invasionCaptures, splits, singleRescues);
                 candidateCheckpoint?.Invoke(bestTimedMove);
                 return (point: p, rank);
             })
@@ -198,7 +199,7 @@ public sealed partial class Board
             .ThenBy(candidate => candidate.rank, Comparer<int[]>.Create(CompareMoveRanks))
             .Select(candidate => candidate.point))
         {
-            if (skippedReentries.Contains(p)) continue;
+            if (skippedInvasions.Contains(p)) continue;
             if (protectedOwners[p] == color) continue;
             if (plannedCorners.Contains(p) && !rescues.ContainsKey(p)
                 && !invasionCaptures.Contains(p) && !splits.Contains(p) && !singleRescues.Contains(p)) continue;

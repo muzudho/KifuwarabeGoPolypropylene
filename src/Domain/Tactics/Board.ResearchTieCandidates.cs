@@ -63,7 +63,7 @@ public sealed partial class Board
             bool differsOnlyInLine = preemptiveRescues.Contains(p) && entry.Rank[17] == best.Rank[17]
                 && entry.Rank.Take(16).SequenceEqual(best.Rank.Take(16));
             if (!entry.Ordinary || !sameRank && !differsOnlyInLine) continue;
-            if(ShouldSkipRememberedReentry(color,p,entry.Rank))continue;
+            if(ShouldSkipQuietInvasion(color,p,entry.Rank,owners[p]))continue;
             if(owners[p]==color || planned.Contains(p))continue;
             var trial=ResearchClone();
             if(!trial.Play(color,p))continue;

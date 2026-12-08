@@ -27,16 +27,82 @@ public sealed partial class Board
         bool exhausted = false;
         var reports = new List<AdjudicationGroup>();
         var visited = new HashSet<int>();
-        var staticLife = CertifyStaticLife().ToDictionary(c => c.Stones[0]);
+        var chains = new List<(int Color, int[] Stones)>();
         for (int p = 0; p < cells.Length; p++)
         {
             if (cells[p] == 0 || visited.Contains(p)) continue;
             int color = cells[p];
             int[] target = Group(cells, p).stones.Order().ToArray();
             visited.UnionWith(target);
+            chains.Add((color, target));
+        }
+
+        var rootKo = rules == AdjudicationRules.Japanese ? ObserveJapaneseRootKo(chains, watch, budget) : null;
+        // 四つの即時応手は、長い捕獲探索で予算を使い切る前に観測する。
+        var sharedLibertiesCapture = watch.Elapsed < budget ? ObserveClosedSharedLibertiesCapture(chains) : null;
+
+        // 長い読みの前に、各連の短い取り返しの証拠を集める。
+        var replacements = new Dictionary<int, (ImmediateReplacementEvidence? Immediate, ReplacementAfterOfferEvidence? AfterOffer)>();
+        if (rules == AdjudicationRules.Japanese)
+        {
+            foreach (var (color, target) in chains)
+            {
+                if (watch.Elapsed >= budget) break;
+                var evidence = ObserveReplacement(color, target, watch, budget);
+                if (evidence.Immediate is not null || evidence.AfterOffer is not null)
+                    replacements.Add(target[0], evidence);
+            }
+        }
+        var staticLife = CertifyStaticLife().ToDictionary(c => c.Stones[0]);
+        var shallowNodes = new Dictionary<int, int>();
+        var shallowCaptures = new Dictionary<int, int>();
+        if (maxDepth > 2 && nodes < maxNodes / 5)
+        {
+            // アタリの連には浅い読みを先に配り、深い読みの節点を残す。
+            var candidates = chains.Where(chain => !staticLife.ContainsKey(chain.Stones[0]))
+                .Select(chain => (chain.Color, chain.Stones, Liberties: chain.Stones.SelectMany(Neighbors)
+                    .Where(point => cells[point] == 0).Distinct().Take(2).ToArray()))
+                .Where(chain => chain.Liberties.Length == 1).ToArray();
+            if (candidates.Length != 0)
+            {
+                int perChain = Math.Min(256, (maxNodes / 5) / candidates.Length);
+                foreach (var (color, target, liberties) in candidates)
+                {
+                    if (perChain < 4 || watch.Elapsed >= budget) break;
+                    int start = nodes;
+                    if (Probe(color, target, 2, nodes + perChain).Captured)
+                        shallowCaptures.Add(target[0], liberties[0]);
+                    shallowNodes.Add(target[0], nodes - start);
+                }
+            }
+        }
+        var adjacentLibertyCaptures = new HashSet<int>();
+        if (Size == 9 && maxDepth > 4 && maxNodes >= 2000)
+        {
+            // 端で隣り合う二呼吸点の浅い読みを、深い読みより先に各連へ配る。
+            int ceiling = nodes + maxNodes / 10;
+            foreach (var (color, target) in chains)
+            {
+                if (nodes >= ceiling || watch.Elapsed >= budget) break;
+                if (staticLife.ContainsKey(target[0])) continue;
+                int[] liberties = target.SelectMany(Neighbors).Where(point => cells[point] == 0)
+                    .Distinct().Take(3).ToArray();
+                if (liberties.Length != 2 || !Neighbors(liberties[0]).Contains(liberties[1])) continue;
+                if (!liberties.All(point => point < Size || point >= Size * (Size - 1)
+                        || point % Size == 0 || point % Size == Size - 1)) continue;
+
+                int start = nodes;
+                if (Probe(color, target, 5, Math.Min(ceiling, start + 800)).Captured)
+                    adjacentLibertyCaptures.Add(target[0]);
+                shallowNodes[target[0]] = nodes - start;
+            }
+        }
+        foreach (var (color, target) in chains)
+        {
             int startNodes = nodes;
             string status = "Unknown", reason;
             int[][]? vitalRegions = null;
+            OneAttackCaptureEvidence? oneAttackCapture = null;
             if (HasTwoSinglePointEyes(target))
             {
                 status = "AliveByTwoEyes";
@@ -46,77 +112,128 @@ public sealed partial class Board
             {
                 status = "AliveByStaticRegions";
                 reason = "境界連を反復除去しても二つ以上のvital空点領域が残る。自殺禁止下の静的生存十分条件";
-                vitalRegions = certificate.VitalRegions;
+                // 公開JSON用の配列を変更されても、盤面キャッシュの証拠を壊さない。
+                vitalRegions = certificate.VitalRegions.Select(region => (int[])region.Clone()).ToArray();
             }
             else
             {
-                bool koOrCycle = false;
-                var path = new HashSet<string>();
-                bool? attackerFirst = Capture(AdjudicationCopy(), 3 - color, maxDepth);
-                bool? defenderFirst = attackerFirst == true
-                    ? Capture(AdjudicationCopy(), color, maxDepth) : null;
-                if (attackerFirst == true && defenderFirst == true)
+                bool shallow = shallowCaptures.TryGetValue(target[0], out int attackFirstPoint);
+                // 防御側がパスを続けると、攻撃の１着手で対象連の呼吸点を減らせるのは最大１つ。
+                // 深さ５の攻撃は最大３着手なので、４呼吸点以上の連はこの段階では保留する。
+                bool tooManyLiberties = Size == 9 && maxDepth == 5
+                    && watch.Elapsed < budget && nodes < maxNodes
+                    && target.SelectMany(Neighbors).Where(point => cells[point] == 0).Distinct()
+                        .Take(4).Count() == 4;
+                var proof = shallow || adjacentLibertyCaptures.Contains(target[0]) ? (Captured: true, KoOrCycle: false)
+                    : tooManyLiberties ? (Captured: false, KoOrCycle: false) : Probe(color, target, maxDepth, maxNodes);
+                if (proof.Captured)
                 {
                     status = "CapturableUnderSimpleKo";
+                    if (shallow) oneAttackCapture = new(attackFirstPoint);
                     reason = "攻撃先手・防御先手の双方で有限捕獲を確認。公式の死石認定ではない";
                 }
                 else reason = exhausted ? "時間または節点上限"
-                    : koOrCycle ? "コウまたは反復が関係し判定保留"
+                    : proof.KoOrCycle ? "コウまたは反復が関係し判定保留"
                     : "探索範囲では確定せず。セキ・生存・死を区別できない";
-
-                bool? Capture(Board position, int side, int depth)
-                {
-                    if (watch.Elapsed >= budget || nodes >= maxNodes)
-                    { exhausted = true; return null; }
-                    nodes++;
-                    if (target.All(q => position.cells[q] != color)) return true;
-                    if (position.HasTwoSinglePointEyes(position.Group(position.cells, target.First(q => position.cells[q] == color)).stones))
-                        return false;
-                    if (depth == 0) return null;
-                    string key = position.PositionKey + ":" + side;
-                    if (!path.Add(key)) { koOrCycle = true; return null; }
-                    try
-                    {
-                        bool attacker = side != color;
-                        // 攻撃手を限定しても、成立した強制捕獲は証拠になる。
-                        // 不成立から生存・死を逆算してはいけない。
-                        IEnumerable<int?> candidates = attacker
-                            ? target.Where(q => position.cells[q] == color)
-                                .SelectMany(q => position.Group(position.cells, q).stones)
-                                .SelectMany(position.Neighbors).Where(q => position.cells[q] == 0)
-                                .Distinct().Order().Select(q => (int?)q)
-                            : Enumerable.Range(0, cells.Length).Where(q => position.cells[q] == 0)
-                                .Select(q => (int?)q).Append(null);
-                        bool unknown = false;
-                        foreach (int? move in candidates)
-                        {
-                            if (watch.Elapsed >= budget || nodes >= maxNodes)
-                            { exhausted = true; return null; }
-                            Board next = position.AdjudicationCopy();
-                            if (!next.Play(side, move))
-                            {
-                                // 単純コウだけで拒否された着手を、通常の非合法手と区別する。
-                                if (move is not null && position.previous is not null)
-                                {
-                                    Board withoutKo = position.AdjudicationCopy();
-                                    withoutKo.previous = null;
-                                    if (withoutKo.Play(side, move)) { koOrCycle = true; unknown = true; }
-                                }
-                                continue;
-                            }
-                            bool? captured = Capture(next, 3 - side, depth - 1);
-                            if (attacker && captured == true) return true;
-                            if (!attacker && captured == false) return false;
-                            if (captured is null) unknown = true;
-                        }
-                        return unknown ? null : !attacker;
-                    }
-                    finally { path.Remove(key); }
-                }
             }
-            reports.Add(new(color, target, status, reason, nodes - startNodes, vitalRegions));
+            var replacement = replacements.GetValueOrDefault(target[0]);
+            reports.Add(new(color, target, status, reason, nodes - startNodes + shallowNodes.GetValueOrDefault(target[0]), vitalRegions)
+            {
+                ImmediateReplacement = replacement.Immediate,
+                ReplacementAfterOffer = replacement.AfterOffer,
+                OneAttackCapture = oneAttackCapture
+            });
         }
-        return new(rules.ToString(), "static-regions-simple-ko-v2", reports.ToArray(), exhausted, nodes, watch.Elapsed.TotalMilliseconds);
+        var mutualCapture = exhausted ? null : ObserveClosedMutualCapture(reports);
+        return new(rules.ToString(), "static-regions-simple-ko-v2", reports.ToArray(), exhausted, nodes, watch.Elapsed.TotalMilliseconds)
+        {
+            ClosedMutualCapture = mutualCapture,
+            ClosedSharedLibertiesCapture = sharedLibertiesCapture,
+            JapaneseRootKo = rootKo
+        };
+
+        (bool Captured, bool KoOrCycle) Probe(int color, int[] target, int depthLimit, int nodeCeiling)
+        {
+            bool koOrCycle = false;
+            var path = new HashSet<string>();
+            bool captured = Capture(AdjudicationCopy(sharePosition: true), 3 - color, depthLimit) == true
+                && Capture(AdjudicationCopy(sharePosition: true), color, depthLimit) == true;
+            return (captured, koOrCycle);
+
+            bool? Capture(Board position, int side, int depth)
+            {
+                if (watch.Elapsed >= budget || nodes >= maxNodes)
+                { exhausted = true; return null; }
+                if (nodes >= nodeCeiling) return null;
+                nodes++;
+                int survivor = Array.FindIndex(target, point => position.cells[point] == color);
+                if (survivor < 0) return true;
+                // 元の連は、伸びたりつながったりしても一部だけ取られて分かれることはない。
+                var stones = position.Group(position.cells, target[survivor]).stones;
+                if (position.HasTwoSinglePointEyes(stones)) return false;
+                if (depth == 0) return null;
+                string key = position.PositionKey + ":" + side;
+                if (!path.Add(key)) { koOrCycle = true; return null; }
+                try
+                {
+                    bool attacker = side != color;
+                    // 攻撃手を限定しても、成立した強制捕獲は証拠になる。
+                    // 不成立から生存・死を逆算してはいけない。
+                    IEnumerable<int?> candidates = attacker
+                        ? stones.SelectMany(position.Neighbors).Where(q => position.cells[q] == 0)
+                            .Distinct().Order().Select(q => (int?)q)
+                        : Enumerable.Range(0, cells.Length).Where(q => position.cells[q] == 0)
+                            .Select(q => (int?)q).Append(null);
+                    bool unknown = false;
+                    foreach (int? move in candidates)
+                    {
+                        if (watch.Elapsed >= budget || nodes >= maxNodes)
+                        { exhausted = true; return null; }
+                        if (nodes >= nodeCeiling) return null;
+                        Board next = position.AdjudicationCopy(sharePosition: true);
+                        if (!next.Play(side, move, recordResearchHistory: false))
+                        {
+                            // 単純コウだけで拒否された着手を、通常の非合法手と区別する。
+                            if (move is not null && position.previous is not null)
+                            {
+                                Board withoutKo = position.AdjudicationCopy(sharePosition: true);
+                                withoutKo.previous = null;
+                                if (withoutKo.Play(side, move, recordResearchHistory: false)) { koOrCycle = true; unknown = true; }
+                            }
+                            continue;
+                        }
+                        bool? captured = Capture(next, 3 - side, depth - 1);
+                        if (attacker && captured == true) return true;
+                        if (!attacker && captured == false) return false;
+                        // 防御の一枝が未確認なら、この節点で強制捕獲の証拠は作れない。
+                        if (!attacker && captured is null && Size == 19 && depthLimit == 5 && maxNodes >= 10000)
+                            return null;
+                        if (captured is null) unknown = true;
+                    }
+                    return unknown ? null : !attacker;
+                }
+                finally { path.Remove(key); }
+            }
+        }
+    }
+
+    // 時間内に確認できた石と空点の組だけを示す。履歴はこの観測の対象外。
+    private JapaneseRootKoObservation? ObserveJapaneseRootKo(List<(int Color, int[] Stones)> chains,
+        Stopwatch watch, TimeSpan budget)
+    {
+        var pairs = new List<CurrentKoPair>();
+        foreach (var (_, stones) in chains)
+        {
+            if (watch.Elapsed >= budget) break;
+            if (stones.Length != 1) continue;
+            int occupied = stones[0];
+            var liberties = Neighbors(occupied).Where(point => cells[point] == 0).ToArray();
+            if (liberties.Length != 1) continue;
+            int empty = liberties[0];
+            if (HasCurrentConfirmationKoShape(new(Math.Min(occupied, empty), Math.Max(occupied, empty))))
+                pairs.Add(new(occupied, empty));
+        }
+        return pairs.Count == 0 ? null : new(pairs.ToArray());
     }
 
     public FinalScoreReview ReviewFinalScore(double komi, AdjudicationRules rules, TimeSpan budget)
@@ -126,20 +243,212 @@ public sealed partial class Board
         var life = Adjudicate(budget, rules: rules);
         // CapturableUnderSimpleKoを日本ルールの死石へ勝手に格上げしない。
         // 現在は原盤をそのまま採点し、生死の検討結果を同じ応答に添える。
+        FinalScoreReview review;
         if (rules == AdjudicationRules.Japanese)
         {
             var score = ScoreTerritory(komi);
-            return new(life, score.Difference, score.Result);
+            review = new(life, score.Difference, score.Result);
         }
-        var area = Score(komi);
-        return new(life, area.Difference, area.Result);
+        else
+        {
+            var area = Score(komi);
+            review = new(life, area.Difference, area.Result);
+        }
+        int eyePointsEach = life.ClosedMutualCapture is null ? 0 : 1;
+        int sharedPoints = life.ClosedMutualCapture is not null ? 1
+            : life.ClosedSharedLibertiesCapture?.SharedLiberties.Length ?? 0;
+        if (sharedPoints == 0) return review;
+        MutualLifeScoreHypothesis hypothesis;
+        if (rules == AdjudicationRules.Japanese)
+        {
+            var score = ResearchScoreTerritoryWithSeki(komi, life.Groups.Select(group => group.Stones[0]));
+            hypothesis = new(score.BlackTerritory + BlackPrisoners,
+                score.WhiteTerritory + WhitePrisoners + komi, 0, 0, 0);
+        }
+        else
+        {
+            double sharedPointsEach = sharedPoints / 2.0;
+            double emptyPointsEach = eyePointsEach + sharedPointsEach;
+            hypothesis = new(cells.Count(c => c == 1) + emptyPointsEach,
+                cells.Count(c => c == 2) + emptyPointsEach + komi, eyePointsEach, eyePointsEach, sharedPointsEach);
+        }
+        return review with { ScoreIfBothGroupsAreInMutualLife = hypothesis };
+    }
+
+    /// <summary>
+    ///     <pre>
+    ///         黒白一連ずつの全盤で、各一眼と共通の一呼吸点を持つ相互捕獲の形を観測する。
+    ///             - 自分の眼か共有点を先に埋める四手すべてで、相手の即時捕獲を確認する。
+    ///             - 捕獲後の新生石は読まず、公式の死活は判定しない。
+    ///     </pre>
+    /// </summary>
+    private ClosedMutualCaptureEvidence? ObserveClosedMutualCapture(List<AdjudicationGroup> groups)
+    {
+        if (groups.Count != 2 || groups[0].Color == groups[1].Color || cells.Count(c => c == 0) != 3)
+            return null;
+        int black = groups.Single(group => group.Color == 1).Stones[0];
+        int white = groups.Single(group => group.Color == 2).Stones[0];
+        return ResearchLocalMutualCapture(black, white) is { } evidence
+            ? new(evidence.BlackEye, evidence.WhiteEye, evidence.SharedLiberty, evidence.Replies)
+            : null;
+    }
+
+    /// <summary>
+    ///     <pre>
+    ///         指定した黒白の連が、一眼ずつと共有呼吸点一つを持つ場合に四つの即時捕獲を確認する。
+    ///         実盤の石を残したまま再生する。外側の応手全体や、その後の死活は調べない。
+    ///     </pre>
+    /// </summary>
+    internal (int BlackEye, int WhiteEye, int SharedLiberty, MutualCaptureReply[] Replies)?
+        ResearchLocalMutualCapture(int blackAnchor, int whiteAnchor)
+    {
+        if ((uint)blackAnchor >= (uint)cells.Length || (uint)whiteAnchor >= (uint)cells.Length
+            || cells[blackAnchor] != 1 || cells[whiteAnchor] != 2) return null;
+        var black = Group(cells, blackAnchor).stones;
+        var white = Group(cells, whiteAnchor).stones;
+        var blackLiberties = NeighborsOfGroup(blackAnchor).Take(3).ToArray();
+        var whiteLiberties = NeighborsOfGroup(whiteAnchor).Take(3).ToArray();
+        var common = blackLiberties.Intersect(whiteLiberties).ToArray();
+        if (blackLiberties.Length != 2 || whiteLiberties.Length != 2 || common.Length != 1) return null;
+        int shared = common[0];
+        int blackEye = blackLiberties.Single(p => p != shared);
+        int whiteEye = whiteLiberties.Single(p => p != shared);
+        if (!Neighbors(blackEye).All(black.Contains) || !Neighbors(whiteEye).All(white.Contains)) return null;
+        if (AdjudicationCopy().Play(1, whiteEye) || AdjudicationCopy().Play(2, blackEye)) return null;
+
+        return ObserveMutualCaptureReplies(black, white, (blackEye, shared), (whiteEye, shared)) is { } replies
+            ? (blackEye, whiteEye, shared, replies)
+            : null;
+    }
+
+    /// <summary>
+    ///     <pre>
+    ///         ［日本ルール死活研究］アタリの一石か二石を取った直後の打って返しを記録する。
+    ///             - 取り跡への合法着手で相手着手を含む二石以上を取り返す型に限定する。
+    ///             - 新生石の静的生存の証拠がある場合も、元の石の公式死活や得点は決定しない。
+    ///     </pre>
+    /// </summary>
+    private (ImmediateReplacementEvidence? Immediate, ReplacementAfterOfferEvidence? AfterOffer)
+        ObserveReplacement(int color, int[] target, Stopwatch watch, TimeSpan budget)
+    {
+        if (target.Length > 2) return default;
+        var liberties = NeighborsOfGroup(target[0]).Take(2).ToArray();
+        if (liberties.Length != 1) return default;
+        int attack = liberties[0], enemy = 3 - color;
+
+        var attacked = AdjudicationCopy();
+        if (!attacked.Play(enemy, attack) || target.Any(p => attacked.cells[p] == color)) return default;
+        if (FindReplacementCapture(attacked, color, attack, target) is { } direct)
+        {
+            int[] newLiberties = direct.Position.NeighborsOfGroup(direct.Point).Order().ToArray();
+            return (new(attack, direct.Point, direct.Removed, newLiberties,
+                ReplacementVitalRegions(direct.Position, color, direct.Point))
+            {
+                CertifiedDirectAtariDefenses = ObserveReplacementAtariDefenses(direct.Position, color, direct.Point, newLiberties)
+            }, null);
+        }
+        return (null, target.Length == 2 ? ObserveReplacementAfterOffer(attacked, color, attack, target, watch, budget) : null);
+    }
+
+    // 二石の取り跡で一石をアタリに差し出し、パスを含む全合法応手に短い取り返しがあるか調べる。
+    // 手を尽くせない場合は証拠を返さない。取り返した石の生存は判定しない。
+    private static ReplacementAfterOfferEvidence? ObserveReplacementAfterOffer(
+        Board attacked, int color, int attack, int[] target, Stopwatch watch, TimeSpan budget)
+    {
+        if (attacked.cells.Count(c => c == 0) > 128) return null;
+        int enemy = 3 - color;
+        foreach (int offer in target)
+        {
+            var offered = attacked.AdjudicationCopy();
+            if (!offered.Play(color, offer) || offered.cells[attack] != enemy) continue;
+            int other = target.Single(p => p != offer);
+            if (!offered.NeighborsOfGroup(offer).SequenceEqual(new[] { other })) continue;
+            var possible = Enumerable.Range(0, offered.cells.Length).Where(p => offered.cells[p] == 0)
+                .Select(p => (int?)p).Append(null);
+            ReplacementOfferReply? ifTaken = null, ifPasses = null;
+            int checkedReplies = 0;
+            bool refuted = false;
+            foreach (int? reply in possible)
+            {
+                if (watch.Elapsed >= budget) return null;
+                var pressed = offered.AdjudicationCopy();
+                if (!pressed.Play(enemy, reply)) continue;
+                checkedReplies++;
+                if (FindReplacementCapture(pressed, color, attack, target) is not { } ending)
+                {
+                    refuted = true;
+                    break;
+                }
+                if (pressed.cells[offer] != color)
+                    ifTaken = new(reply, ending.Point, ending.Removed);
+                if (reply is null)
+                    ifPasses = new(null, ending.Point, ending.Removed);
+            }
+            if (!refuted && ifTaken is not null && ifPasses is not null)
+                return new(attack, offer, checkedReplies, ifTaken, ifPasses);
+        }
+        return null;
+    }
+
+    private static (Board Position, int Point, int[] Removed)? FindReplacementCapture(
+        Board attacked, int color, int attack, int[] target)
+    {
+        int enemy = 3 - color;
+        if (attacked.cells[attack] != enemy) return null;
+        foreach (int reply in target)
+        {
+            var recaptured = attacked.AdjudicationCopy();
+            if (!recaptured.Play(color, reply) || recaptured.cells[attack] != 0) continue;
+            int[] removed = Enumerable.Range(0, attacked.cells.Length)
+                .Where(p => attacked.cells[p] == enemy && recaptured.cells[p] == 0).ToArray();
+            if (removed.Length >= 2) return (recaptured, reply, removed);
+        }
+        return null;
+    }
+
+    // 新生石に直接アタリを掛けた場合だけ、伸びとアタリ石の取りで静的生存になる応手を探す。
+    // 他の準備手や長い攻防を含まない局所証拠として返す。
+    private static ReplacementAtariDefense[]? ObserveReplacementAtariDefenses(
+        Board replacement, int color, int stone, int[] liberties)
+    {
+        if (liberties.Length != 2) return null;
+        var defenses = new List<ReplacementAtariDefense>();
+        int enemy = 3 - color;
+        foreach (int atari in liberties)
+        {
+            var pressed = replacement.AdjudicationCopy();
+            if (!pressed.Play(enemy, atari) || pressed.cells[stone] != color) continue;
+            int[] remaining = pressed.NeighborsOfGroup(stone).Take(2).ToArray();
+            if (remaining.Length != 1) continue;
+            int[] attackerLiberties = pressed.NeighborsOfGroup(atari).Take(2).ToArray();
+            var candidates = attackerLiberties.Length == 1
+                ? remaining.Concat(attackerLiberties).Distinct().Order() : remaining.AsEnumerable();
+            foreach (int response in candidates)
+            {
+                var defended = pressed.AdjudicationCopy();
+                if (!defended.Play(color, response)
+                    || ReplacementVitalRegions(defended, color, stone) is not { } vital) continue;
+                defenses.Add(new(atari, response, vital));
+                break;
+            }
+        }
+        return defenses.Count == 0 ? null : defenses.ToArray();
+    }
+
+    private static int[][]? ReplacementVitalRegions(Board position, int color, int stone)
+    {
+        return position.CertifyStaticLife()
+            .FirstOrDefault(candidate => candidate.Color == color && candidate.Stones.Contains(stone))
+            ?.VitalRegions.Select(region => (int[])region.Clone()).ToArray();
     }
 
     // 終局時の２パス・研究400手上限を、検討盤の着手禁止にはしない。
-    private Board AdjudicationCopy() => new(Size)
+    private Board AdjudicationCopy(bool sharePosition = false) => new(Size)
     {
         EnforceResearchMoveLimit = false,
-        cells = (int[])cells.Clone(), previous = previous is null ? null : (int[])previous.Clone(),
+        // Probe では着手が盤配列を差し替える。親と子は既存の配列を読むだけ。
+        cells = sharePosition ? cells : (int[])cells.Clone(),
+        previous = sharePosition ? previous : (int[]?)previous?.Clone(),
         BlackPrisoners = BlackPrisoners, WhitePrisoners = WhitePrisoners
     };
 

@@ -8,9 +8,58 @@ namespace KifuwarabeGoPolypropylene.ThinkEngine;
 ///     </pre>
 /// </summary>
 public sealed record AdjudicationGroup(int Color, int[] Stones, string Status,
-    string Reason, int Nodes, int[][]? VitalRegions = null);
+    string Reason, int Nodes, int[][]? VitalRegions = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ImmediateReplacementEvidence? ImmediateReplacement { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ReplacementAfterOfferEvidence? ReplacementAfterOffer { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public OneAttackCaptureEvidence? OneAttackCapture { get; init; }
+}
+
+// 両手番で、攻め手の最初の一着手までに取れることを浅い読みで確認した証拠。
+public sealed record OneAttackCaptureEvidence(int AttackFirstPoint)
+{
+    public int DefenderFirstMaxPlies => 2;
+}
+
+// 取り返しの手順を示す。VitalRegions がなければ新しい石の無条件生存は未確認。
+public sealed record ImmediateReplacementEvidence(int OpponentCapture, int ReplacementMove,
+    int[] RecapturedOpponents, int[] ReplacementLiberties, int[][]? VitalRegions)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ReplacementAtariDefense[]? CertifiedDirectAtariDefenses { get; init; }
+}
+
+public sealed record ReplacementAtariDefense(int OpponentAtari, int Response, int[][] VitalRegions);
+
+public sealed record ReplacementOfferReply(int? OpponentReply, int Response, int[] RecapturedOpponents);
+public sealed record ReplacementAfterOfferEvidence(int OpponentCapture, int OfferedStone, int LegalOpponentReplies,
+    ReplacementOfferReply IfOfferIsCaptured, ReplacementOfferReply IfOpponentPasses);
 
 public enum AdjudicationRules { Japanese, Chinese }
+
+public sealed record CurrentKoPair(int OccupiedPoint, int EmptyPoint);
+
+/// <summary>終局盤のコウ形。形から取り返しを許す色や指定放棄の履歴を推定しない。</summary>
+public sealed record JapaneseRootKoObservation(CurrentKoPair[] Pairs)
+{
+    public bool RecapturePermissionsKnown => false;
+}
+
+public sealed record MutualCaptureReply(int FirstColor, int FirstPoint, int ReplyPoint);
+public sealed record ClosedMutualCaptureEvidence(int BlackEye, int WhiteEye, int SharedLiberty,
+    MutualCaptureReply[] Replies);
+
+public sealed record ClosedSharedLibertiesCaptureEvidence(int[] SharedLiberties, MutualCaptureReply[] Replies);
+
+// 双方の石をセキと見なした場合だけの点。暫定得点と公式結果は元のまま。
+public sealed record MutualLifeScoreHypothesis(double BlackPoints, double WhitePoints,
+    int BlackEyePoints, int WhiteEyePoints, double SharedPointsEach)
+{
+    public double BlackDifference => BlackPoints - WhitePoints;
+}
 
 public sealed record AdjudicationReport(string Rules, string Model, AdjudicationGroup[] Groups,
     bool BudgetExhausted, int Nodes, double ElapsedMilliseconds)
@@ -18,6 +67,12 @@ public sealed record AdjudicationReport(string Rules, string Model, Adjudication
     public string? OfficialResult => null;
     public bool RuleSpecificLifeAndSekiComplete => false;
     public bool RequiresAgreement => true;
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ClosedMutualCaptureEvidence? ClosedMutualCapture { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ClosedSharedLibertiesCaptureEvidence? ClosedSharedLibertiesCapture { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public JapaneseRootKoObservation? JapaneseRootKo { get; init; }
 }
 
 /// <summary>
@@ -26,9 +81,25 @@ public sealed record AdjudicationReport(string Rules, string Model, Adjudication
 ///         未認定石を除去しない暫定値と、公式結果未確定を明示する。
 ///     </pre>
 /// </summary>
+public sealed record BoundedOutsideFirstCaptureEvidence(int Color, int[] Stones,
+    int AttackerFirstPoint, int AttackerFirstPlies, int DefenderFirstPlies, int AttackerFirstNodes, int DefenderFirstNodes)
+{
+    public string Model => "bounded-capture-outside-liberties-no-ko";
+}
+
 public sealed record FinalScoreReview(AdjudicationReport LifeAndDeath, double ProvisionalBlackDifference,
     string ProvisionalResult, int ConfirmedDeadStones = 0)
 {
     public string? OfficialResult => null;
     public bool DeadStonesRemoved => false;
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public MutualLifeScoreHypothesis? ScoreIfBothGroupsAreInMutualLife { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public BoundedConnectionCaptureEvidence[]? BoundedConnectionCaptures { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public BoundedCountercaptureEvidence[]? BoundedCountercaptures { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public BoundedOutsideFirstCaptureEvidence[]? BoundedOutsideFirstCaptures { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ConnectionRaceEvidence[]? BoundedConnectionRaces { get; init; }
 }

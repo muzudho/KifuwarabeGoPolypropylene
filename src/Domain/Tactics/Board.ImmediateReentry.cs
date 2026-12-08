@@ -23,11 +23,11 @@ public sealed partial class Board
             || researchCapturedOwners is null || researchCapturedOwners[point] != color) return false;
         // 生存未確認の敵への捨石・中手を、単に取られることだけで避けない。
         var enemyWall = Neighbors(point).Where(p => cells[p] == 3 - color).ToArray();
-        if (enemyWall.Length == 0 || enemyWall.Any(p => !HasTwoEyes(3 - color, p))) return false;
+        if (enemyWall.Length == 0 || enemyWall.Any(p => !HasRecognizedLife(3 - color, p))) return false;
         Board Clone(Board b) { var copy=b.Copy();copy.history.UnionWith(b.history);return copy; }
         var after=Clone(this);
         if (!after.Play(color,point) || after.cells.Count(c=>c==3-color)!=cells.Count(c=>c==3-color)
-            || after.NeighborsOfGroup(point).Count()!=2 || after.HasTwoEyes(color,point)
+            || after.NeighborsOfGroup(point).Count()!=2 || after.HasRecognizedLife(color,point)
             || after.Neighbors(point).Any(p=>after.cells[p]==3-color && after.NeighborsOfGroup(p).Count()==1)) return false;
         int nodes=0;bool cutoff=false;
         bool Captured(Board b,int side,int depth)

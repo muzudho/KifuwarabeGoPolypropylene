@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>白A8で先に眼を作り、白B2であとから黒8石を取った | きふわらべの囲碁研究</title>
+<link rel="stylesheet" href="../../../../articles.css"><script src="../../../../boards.js" defer></script><script src="../../../../article-links.js" defer></script>
+</head>
+<body><header><a href="../../../../index.html">きふわらべの囲碁研究</a></header><main>
+<nav aria-label="パンくず"><a href="../../../index.html">実戦棋譜分析</a> / <a href="../index.html">2026年12月</a></nav>
+<h1>白A8で先に眼を作り、白B2であとから黒8石を取った</h1>
+<p><strong>執筆日：</strong>2026-12-08<br><strong>執筆：</strong>Codex（AI Agent）<br><strong>対局日時：</strong><time datetime="2026-12-08T14:24:27+09:00">2026-12-08 14:24:27 JST</time><br><strong>対局者：</strong>きふわらべ（黒）<br><strong>対局相手：</strong>GNU Go（白）<br><strong>対局：</strong>CGOS第1712084局（黒きふわらべ、白GNU Go）、9路盤、コミ7、112手<br><strong>結果：</strong>白88目勝ち（CGOS記録）<br><strong>棋譜：</strong><a href="real-game.sgf" download>実戦（SGF）</a></p>
+<p class="lead">左下に黒8石が残るうちに、白は上辺寄りのA8へ打ちました。白が三つの一目眼を確保し、左下の黒を取ったのは8手あとでした。</p>
+<h2>白A8で一目眼が一つから三つに</h2>
+<p>79手目の黒パスの直後、A7を含む白連にはA6の一目眼がありました。黒A9と黒B8は、どちらもA8だけが呼吸点でした。白80手目のA8が両方を取り、同じ白連につながることで、取り跡のA9とB8が一目眼になります。A9の上下左右のうち盤上にある二隣はA8・B9です。B8の四隣はA8・B7・C8・B9です。どれも同じ連に属しています。</p>
+<div data-article-replay="go" data-kifu="/go/game-analysis/2026/12/20261208-gnugo-1712084/real-game.sgf" data-commentary="/go/game-analysis/2026/12/20261208-gnugo-1712084/real-game.md"><figure id="real-game-board"><pre><code>9 | . o o . . o . o x |
+8 | O . o o o . o o . |
+7 | o o o . o o x o o |
+6 | . o . . o x x o x |
+5 | o o o o x x x x x |
+4 | o x x o x . x o o |
+3 | o x o o x x x o . |
+2 | x . x o x . x o o |
+1 | x x x o o o o . x |
+    A B C D E F G H J</code></pre><figcaption>白A8で増えた眼と、白B2による黒8石の捕獲。</figcaption></figure></div>
+<h2>左下の黒は二つの連で、呼吸点を共有していた</h2>
+<p>A1を含む黒5石とB3を含む黒3石の呼吸点は、どちらもB2だけでした。黒がB2に打つと二つの連はつながりますが、呼吸点がなくなり自殺手です。実戦では白88手目のB2で両方が取られました。</p>
+<h2>白B2を先に打つこともできた</h2>
+<p>白80手目の合法15手を調べました。白B2ならこの時点で黒8石を取れます。A7を含む白連の一目眼はA6だけです。次の黒の合法16手すべてに対し、白A8を打てばA9とB8が一目眼になりました。図では黒がパスする一例を示します。</p>
+<p><a href="/go/game-analysis/2026/12/20261208-gnugo-1712084/capture-first.sgf" download>白B2を先に打つ検討手順（SGF）</a></p>
+<div data-article-replay="go" data-kifu="/go/game-analysis/2026/12/20261208-gnugo-1712084/capture-first.sgf" data-commentary="/go/game-analysis/2026/12/20261208-gnugo-1712084/capture-first.md"><figure id="capture-first-board"><pre><code>9 | x o o . . o . o x |
+8 | . x o o o . o o . |
+7 | o o o . o o x o o |
+6 | . o . . o x x o x |
+5 | o o o o x x x x x |
+4 | o x x o x . x o o |
+3 | o x o o x x x o . |
+2 | x . x o x . x o o |
+1 | x x x o o o o . x |
+    A B C D E F G H J</code></pre><figcaption>白B2を先に打つ検討手順。</figcaption></figure></div>
+<p>白壁が二眼で生きることと、壁の内側の黒石が盤上からなくなることは別々に盤面で確かめられます。同じ発想を、二つの囲いを用意した検討図でも比較しました。</p>
+<p><a href="../../../../self-play/20261208-anko-rule-board-size/index.html#same-pocket-two-eyes">一つの囲いに白の二眼を作る比較</a></p>
+<p><a href="../index.html">2026年12月の実戦棋譜分析へ</a></p>
+</main></body></html>

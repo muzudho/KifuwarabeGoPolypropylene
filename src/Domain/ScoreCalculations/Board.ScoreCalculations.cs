@@ -50,6 +50,53 @@ public sealed partial class Board
         }
         return (black, white, neutral);
     }
+    /// <summary>
+    ///     <pre>
+    ///         指定した連がセキであると仮定し、その連に接する同色の目を日本式の地から除く。
+    ///         指定は連に含まれる石の交点。死石除去やセキ石の自動判定は行わない。
+    ///     </pre>
+    /// </summary>
+    internal TerritoryScore ResearchScoreTerritoryWithSeki(double komi, IEnumerable<int> sekiAnchors)
+    {
+        var score = ScoreTerritory(komi);
+        var seki = new HashSet<int>();
+        foreach (int anchor in sekiAnchors)
+        {
+            if ((uint)anchor >= (uint)cells.Length || cells[anchor] == 0)
+                throw new ArgumentOutOfRangeException(nameof(sekiAnchors), "セキの指定は盤上の石の交点です");
+            if (!seki.Contains(anchor))
+                seki.UnionWith(Group(cells, anchor).stones);
+        }
+
+        var visited = new HashSet<int>();
+        int excludedBlack = 0;
+        int excludedWhite = 0;
+        foreach (int point in seki.SelectMany(Neighbors))
+        {
+            if (cells[point] != 0 || !visited.Add(point)) continue;
+            var pending = new Stack<int>();
+            pending.Push(point);
+            int count = 0;
+            int boundary = 0;
+            while (pending.TryPop(out int empty))
+            {
+                count++;
+                foreach (int neighbor in Neighbors(empty))
+                {
+                    if (cells[neighbor] != 0) boundary |= cells[neighbor];
+                    else if (visited.Add(neighbor)) pending.Push(neighbor);
+                }
+            }
+            if (boundary == 1) excludedBlack += count;
+            if (boundary == 2) excludedWhite += count;
+        }
+        return score with
+        {
+            BlackTerritory = score.BlackTerritory - excludedBlack,
+            WhiteTerritory = score.WhiteTerritory - excludedWhite,
+        };
+    }
+
     // 地+アゲハマ+コミ。死石除去・セキの合意処理は未実装の暫定集計。
     public TerritoryScore ScoreTerritory(double komi)
     {

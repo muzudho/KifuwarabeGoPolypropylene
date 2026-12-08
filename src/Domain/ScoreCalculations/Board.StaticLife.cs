@@ -13,7 +13,21 @@ public sealed partial class Board
     ///             - 認定されない石は保留であり、死石ではない。原盤は変更しない。
     ///     </pre>
     /// </summary>
+    private int[]? staticLifeCells;
+    private StaticLifeCertificate[]? staticLifeCertificates;
+
+    // 盤面配列は合法着手で交換される。パスでは石が変わらないため証拠を再利用できる。
     internal StaticLifeCertificate[] CertifyStaticLife()
+    {
+        if (ReferenceEquals(staticLifeCells, cells) && staticLifeCertificates is not null)
+            return staticLifeCertificates;
+        var certificates = ComputeStaticLife();
+        staticLifeCells = cells;
+        staticLifeCertificates = certificates;
+        return certificates;
+    }
+
+    private StaticLifeCertificate[] ComputeStaticLife()
     {
         var result = new List<StaticLifeCertificate>();
         foreach (int color in new[]{1,2})

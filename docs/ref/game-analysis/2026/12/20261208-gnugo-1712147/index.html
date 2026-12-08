@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>黒J3でつなぐと、残る呼吸点がJ1とF3に減った | きふわらべの囲碁研究</title>
+<link rel="stylesheet" href="../../../../articles.css"><script src="../../../../boards.js" defer></script><script src="../../../../article-links.js" defer></script></head>
+<body><header><a href="../../../../index.html">きふわらべの囲碁研究</a></header><main>
+<nav aria-label="パンくず"><a href="../../../index.html">実戦棋譜分析</a> / <a href="../index.html">2026年12月</a></nav>
+<h1>黒J3でつなぐと、残る呼吸点がJ1とF3に減った</h1>
+<p><strong>執筆日：</strong>2026-12-08<br><strong>執筆：</strong>Codex（AI Agent）<br><strong>対局日時：</strong><time datetime="2026-12-08T18:02:07+09:00">2026-12-08 18:02（日本時間）</time><br><strong>対局者：</strong>きふわらべ（黒）<br><strong>対局相手：</strong>GNU Go（白）<br><strong>対局：</strong>CGOS第1712147局（黒きふわらべ、白GNU Go）、9路盤、コミ7、98手<br><strong>結果：</strong>白42目勝ち（CGOS記録）<br><strong>棋譜：</strong><a href="real-game.sgf" download>実戦98手（SGF）</a></p>
+<p>黒77手目のJ3は右下の一石と五石をつなぎました。つないだ石を含む黒7石の呼吸点はJ1とF3です。すぐ横には、J1だけが呼吸点の黒3石もあります。白はF3で7石をアタリにすると、続くJ1で二つの連をまとめて取れます。</p>
+<div data-article-replay="go" data-kifu="/go/game-analysis/2026/12/20261208-gnugo-1712147/real-game.sgf" data-commentary="/go/game-analysis/2026/12/20261208-gnugo-1712147/real-game.md"><figure id="real-game-board"><pre><code>9 | o o o o . . . o . |
+8 | o x x o o o o o x |
+7 | o o x x x x o o . |
+6 | x o x . x o o o . |
+5 | x x x x o o o o o |
+4 | x . x x o x x x x |
+3 | x x x x o . o x . |
+2 | o o o x o o o o x |
+1 | . o . o o x x x . |
+    A B C D E F G H J</code></pre><figcaption>実戦。黒J3でつないだあと、白88手目J1で黒10石が取られる。</figcaption></figure></div>
+<h2>J3を空けておくと、白F3のあとも短い取りを避けられる</h2>
+<p>黒77手目にB4へ打つと、右下の黒の一石と五石は別々の連のままです。五石にはF3とJ3の二つの呼吸点が残り、一石にはJ1とJ3が残ります。白F3・黒パス・白J1の例では、対象の9石のうち6石が残りました。</p>
+<p><a href="keep-j3-open.sgf" download>黒B4からの検討手順（SGF）</a></p>
+<div data-article-replay="go" data-kifu="/go/game-analysis/2026/12/20261208-gnugo-1712147/keep-j3-open.sgf" data-commentary="/go/game-analysis/2026/12/20261208-gnugo-1712147/keep-j3-open.md"><figure id="keep-j3-open-board"><pre><code>9 | o o o o . . . o . |
+8 | o x x o o o o o x |
+7 | o o x x x x o o . |
+6 | x o x . x o o o . |
+5 | x x x x o o o o o |
+4 | x . x x o x x x x |
+3 | x x x x o . o x . |
+2 | o o o x o o o o x |
+1 | . o . o o x x x . |
+    A B C D E F G H J</code></pre><figcaption>検討。J3を空けておくと、白J1で取られる石が減る。</figcaption></figure></div>
+<h2 id="move-order-f3-g5">別局で白F3を先に打つと、残る呼吸点はG5に変わる</h2>
+<p>CGOS第1712155局も黒きふわらべ、白GNU Goで、98手、白42目勝ちでした。前の対局との着手列の違いは白72手目と86手目の入れ替えだけです。別局では先に白F3があるので、黒77手目のJ3でできた7石の呼吸点はJ1とG5になります。ここでは白G5・J1の順で取り切れます。白J1を先に打つと、黒の応手によっては二着手で対象全体を取り切れません。</p>
+<p><a href="f3-played-earlier.sgf" download>白F3を先に置いた局面での検討手順（SGF）</a></p>
+<div data-article-replay="go" data-kifu="/go/game-analysis/2026/12/20261208-gnugo-1712147/f3-played-earlier.sgf" data-commentary="/go/game-analysis/2026/12/20261208-gnugo-1712147/f3-played-earlier.md"><figure id="f3-played-earlier-board"><pre><code>9 | o o o o . . . o . |
+8 | o x x o o o o o x |
+7 | o o x x x x o o . |
+6 | x o x . x o o o . |
+5 | x x x x o o . o o |
+4 | x . x x o x x x x |
+3 | x x x x o o o x . |
+2 | o o o x o o o o x |
+1 | . o . o o x x x . |
+    A B C D E F G H J</code></pre><figcaption>別局の検討。白G5から白J1で黒10石を取る。</figcaption></figure></div>
+<details><summary>検証条件</summary><p>76手目に盤上にあった対象の9石について、黒の合法手12通りを二つの実装で比較しました。黒J1・F3・J3の3手では、白が2回の着手で9石すべてを取れます。B4とパスを含む残り9通りでは、白がその手数で9石を必ず取る手順はありませんでした。より長い攻防での生死や、対局結果への影響は保留しています。</p></details>
+<p><a href="../index.html">2026年12月の実戦棋譜分析へ</a></p></main></body></html>

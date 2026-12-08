@@ -49,7 +49,8 @@ public sealed partial class Board
             {
                 // 比較は実着手前のthisで行い、模擬着手済みの盤を実局面に戻さない。
                 var selection = ResearchChooseContinuation(color, ResearchContinuationKomi,
-                    ResearchContinuationBudget, ResearchContinuationMaxPlies, ResearchContinuationCheckpoint);
+                    ResearchContinuationBudget, ResearchContinuationMaxPlies, ResearchContinuationCheckpoint,
+                    includePreemptiveRescues: true);
                 LastResearchContinuationChoice = selection;
                 ResearchSelectionCheckpoint?.Invoke();
                 CheckGenerationDeadline();
@@ -140,6 +141,7 @@ public sealed partial class Board
         var invasionCaptures = SmallInvasionCapturePoints(color);
         var rescues = AtariRescuePoints(color);
         var twoLibRescues = TwoLibertyRescuePoints(color);
+        var largeCaptureThreats = FindLargeCaptureThreats(color);
         var splits = FindSmallInvasionAtariMoves(color).Concat(FindEdgePocketDefenses(color)).Distinct().ToArray();
         var singleRescues = FindSafeSingleStoneRescueMoves(color);
         // 戦術#23：9路の二眼完成を通常の形回避より優先。既存緊急手と除外検査は維持。
@@ -154,7 +156,7 @@ public sealed partial class Board
         var plannedCorners = FindPlannedCornerPoints(color);
         // 戦術#14: 通常候補は三/四線から。手数だけで解除せず、生きた壁の局所防御は従来順を守る。
         bool expandOpening = Size >= 9
-            && !Enumerable.Range(0, cells.Length).Any(q => cells[q] == color && HasTwoEyes(color, q));
+            && !Enumerable.Range(0, cells.Length).Any(q => cells[q] == color && HasRecognizedLife(color, q));
         int LinePenalty(int p)
         {
             int edge = Math.Min(Math.Min(p % Size, Size - 1 - p % Size),
@@ -173,9 +175,11 @@ public sealed partial class Board
                     -rescues.GetValueOrDefault(p), -Flag(invasionCaptures.Contains(p)),
                     splits.Contains(p) ? splits.ToList().IndexOf(p) : int.MaxValue,
                     -Flag(singleRescues.Contains(p)), -Flag(twoEyeCompletions.Contains(p)),
-                    -CaptureAndAtariPressure(color, p), -Flag(twoLibRescues.Contains(p)),
-                    -Flag(ShouldPrioritizeSinglePointEye(color, p)),
-                    Flag(ordinary && (ShouldDeferFutileExtension(color, p) || ShouldDeferImmediateReentry(color, p))),
+                    -Math.Max(CaptureAndAtariPressure(color, p), largeCaptureThreats.GetValueOrDefault(p)),
+                    -Flag(twoLibRescues.Contains(p)),
+                    -Flag(ShouldPrioritizeSinglePointEye(color, p, out bool trappedEye)),
+                    Flag(ordinary && ((!researchUseFixedContinuationPolicy && trappedEye)
+                        || ShouldDeferFutileExtension(color, p) || ShouldDeferImmediateReentry(color, p))),
                     Flag(ordinary && ShouldDeferEmptyTriangle(color, p)),
                     Flag(ordinary && ShouldDeferOneSpaceSplit(color, p)),
                     Flag(ordinary && ShouldDeferExposedSingle(color, p)),

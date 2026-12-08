@@ -26,7 +26,7 @@ public sealed partial class Board
                 foreach (int neighbor in Neighbors(q))
                     if (cells[neighbor] == color) wall.Add(neighbor);
                     else if (region.Add(neighbor)) pending.Push(neighbor);
-            if (region.Count != 3 || wall.Count == 0 || wall.Any(q => !HasTwoEyes(color, q))) continue;
+            if (region.Count != 3 || wall.Count == 0 || wall.Any(q => !HasRecognizedLife(color, q))) continue;
             bool horizontal = region.All(q => q / Size == p / Size) && (p < Size || p >= cells.Length - Size);
             bool vertical = region.All(q => q % Size == p % Size) && (p % Size == 0 || p % Size == Size - 1);
             if (!(horizontal || vertical) || liberties.Any(q => !region.Contains(q))) continue;
@@ -36,7 +36,7 @@ public sealed partial class Board
                 int capturePoint = liberties.Single(q => q != candidate);
                 var defended = Copy();
                 if (!defended.Play(color, candidate) || history.Contains(defended.PositionKey)
-                    || !defended.HasTwoEyes(color, candidate)
+                    || !defended.HasRecognizedLife(color, candidate)
                     || defended.StonesLostToImmediateReply(color, candidate) > 0) continue;
                 bool proven = true;
                 foreach (int? reply in Enumerable.Range(0, cells.Length).Select(q => (int?)q).Append(null))

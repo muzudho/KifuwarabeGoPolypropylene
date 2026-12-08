@@ -49,6 +49,30 @@ footer { border-top: 1px solid #d8ddd6; }
 .go-copy:hover { background: #ddebe0; }
 .go-copy:focus-visible { outline: 3px solid #b87712; outline-offset: 3px; }
 .go-copy:disabled { opacity: .65; cursor: wait; }
+.go-copy.go-copy--icon { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; }
+.go-copy-icon { position: relative; width: 16px; height: 19px; border: 2px solid currentColor; border-radius: 2px; }
+.go-copy-icon::before { content: ''; position: absolute; width: 8px; height: 5px; left: 2px; top: -4px; border-radius: 2px; background: currentColor; }
+.go-copy-icon::after { content: ''; position: absolute; width: 7px; height: 1.5px; left: 2.5px; top: 5px; background: currentColor; box-shadow: 0 4px currentColor, 0 8px currentColor; }
+.go-copy-hint {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  inset-inline-start: -1px;
+  top: 100%;
+  width: max-content;
+  max-width: min(20rem, calc(100vw - 3rem));
+  padding: 5px 9px;
+  border-radius: 5px;
+  background: #173c40;
+  color: #fff;
+  font-size: .85rem;
+  line-height: 1.5;
+  text-align: start;
+}
+.go-copy--icon:focus-visible:not(.go-copy--hint-dismissed) .go-copy-hint { display: block; }
+@media (hover: hover) and (pointer: fine) {
+  .go-copy--icon:hover:not(.go-copy--hint-dismissed) .go-copy-hint { display: block; }
+}
 .go-copy-status { font-size: .9rem; }
 @media print { .go-tools { display: none; } }
 
@@ -150,6 +174,21 @@ footer { border-top: 1px solid #d8ddd6; }
   background: linear-gradient(45deg, transparent 40%, currentColor 40% 60%, transparent 60%),
               linear-gradient(-45deg, transparent 40%, currentColor 40% 60%, transparent 60%);
 }
+
+/* 19路の部分図でも、縮尺に合わせて石の間隔を確保する。 */
+.go-board[data-board-size="19"] .go-stone { width: calc(var(--cell) * .76); height: calc(var(--cell) * .76); }
+.go-board[data-board-size="19"] .go-stone:is(.go-last, .go-dead)::after {
+  box-sizing: border-box;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.go-board[data-board-size="19"] .go-stone.go-last:not(.go-dead)::after {
+  width: 54%;
+  height: 54%;
+  border-width: clamp(1px, calc(var(--cell) * .08), 3px);
+}
+.go-board[data-board-size="19"] .go-stone.go-dead::after { width: 76%; height: 76%; }
 
 /* 長文の注釈は初期状態で閉じ、本文の読み始めを妨げない。 */
 details.article-note { margin: 12px 0; padding: 9px 13px; border: 1px solid #c9c5b8; border-radius: 5px; background: #f0eee6; }

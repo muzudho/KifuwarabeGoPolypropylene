@@ -1,7 +1,10 @@
 namespace KifuwarabeGoPolypropylene.ThinkEngine;
 
 internal sealed record ResearchMoveRank(int Point, int[] Rank, bool Ordinary);
-internal sealed record ResearchCandidateSet(int? Baseline, int[] Candidates, int[]? Rank, bool Ordinary);
+internal sealed record ResearchCandidateSet(int? Baseline, int[] Candidates, int[]? Rank, bool Ordinary)
+{
+    internal int[] PreemptiveRescues { get; init; } = [];
+}
 
 /// <summary>
 ///     <pre>
@@ -27,17 +30,17 @@ public sealed partial class Board
     }
 
     // 親の期限があれば維持する。単独の抽出だけに上限を設け、例外でも必ず復元する。
-    internal ResearchCandidateSet ResearchTiedCandidates(int color)
+    internal ResearchCandidateSet ResearchTiedCandidates(int color, bool includePreemptiveRescues = false)
     {
         var prior = generationDeadline;
         long limit = System.Diagnostics.Stopwatch.GetTimestamp()
             + (long)(7.5 * System.Diagnostics.Stopwatch.Frequency);
         generationDeadline = prior is long parent ? Math.Min(parent, limit) : limit;
-        try { return ResearchTiedCandidatesCore(color); }
+        try { return ResearchTiedCandidatesCore(color, includePreemptiveRescues); }
         finally { generationDeadline = prior; }
     }
 
-    private ResearchCandidateSet ResearchTiedCandidatesCore(int color)
+    private ResearchCandidateSet ResearchTiedCandidatesCore(int color, bool includePreemptiveRescues)
     {
         if(Size!=9 || IsFinished)return new(null,Array.Empty<int>(),null,false);
         var probe=ResearchClone();probe.ResearchRanks=new();
@@ -48,12 +51,18 @@ public sealed partial class Board
         var best=probe.ResearchRanks.Single(r=>r.Point==selected.Value);
         if(!best.Ordinary)return new(selected,new[]{selected.Value},best.Rank,false);
         var owners=ProtectedTerritoryOwners();var planned=FindPlannedCornerPoints(color);
+        // 線の順位だけを緩め、地・眼・反復・直後の取り返しの検査は同じものを通す。
+        int[] preemptiveRescues = includePreemptiveRescues
+            ? ResearchPreemptiveRescuePoints(color, selected.Value, TimeSpan.FromMilliseconds(35)) : [];
         var candidates=new List<int>();
         foreach(var entry in probe.ResearchRanks.OrderBy(r=>r.Point))
         {
             CheckGenerationDeadline();
             int p=entry.Point;
-            if(!entry.Ordinary || !entry.Rank.Take(entry.Rank.Length-1).SequenceEqual(best.Rank.Take(best.Rank.Length-1)))continue;
+            bool sameRank = entry.Rank.Take(entry.Rank.Length - 1).SequenceEqual(best.Rank.Take(best.Rank.Length - 1));
+            bool differsOnlyInLine = preemptiveRescues.Contains(p) && entry.Rank[17] == best.Rank[17]
+                && entry.Rank.Take(16).SequenceEqual(best.Rank.Take(16));
+            if (!entry.Ordinary || !sameRank && !differsOnlyInLine) continue;
             if(ShouldSkipRememberedReentry(color,p,entry.Rank))continue;
             if(owners[p]==color || planned.Contains(p))continue;
             var trial=ResearchClone();
@@ -66,6 +75,9 @@ public sealed partial class Board
             candidates.Add(p);
         }
         if(!candidates.Contains(selected.Value))throw new InvalidOperationException("baseline missing from research tie group");
-        return new(selected,new[]{selected.Value}.Concat(candidates.Where(p=>p!=selected.Value)).ToArray(),best.Rank,true);
+        return new(selected, new[] { selected.Value }.Concat(candidates.Where(p => p != selected.Value)).ToArray(), best.Rank, true)
+        {
+            PreemptiveRescues = candidates.Intersect(preemptiveRescues).ToArray()
+        };
     }
 }

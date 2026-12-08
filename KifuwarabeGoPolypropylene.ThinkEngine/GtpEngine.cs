@@ -4,7 +4,7 @@ namespace KifuwarabeGoPolypropylene.ThinkEngine;
 public sealed class GtpEngine
 {
     private const string Columns = "ABCDEFGHJKLMNOPQRST";
-    private static readonly string[] Commands = ["protocol_version", "name", "version", "known_command", "list_commands", "boardsize", "clear_board", "komi", "play", "genmove", "cgos-genmove_analyze", "showboard", "final_score", "kfw-adjudicate", "kfw-final-review", "kfw-lessons", "kfw-options", "kfw-get-option", "kfw-set-option", "quit"];
+    private static readonly string[] Commands = ["protocol_version", "name", "version", "known_command", "list_commands", "boardsize", "clear_board", "komi", "play", "genmove", "cgos-genmove_analyze", "showboard", "final_score", "kfw-adjudicate", "kfw-final-review", "kfw-research-final-review", "kfw-lessons", "kfw-options", "kfw-get-option", "kfw-set-option", "quit"];
     private const string MoveTimeOption = ResearchSettings.MoveTimeId;
     private readonly double maxThinkingTimePerMoveSeconds;
     private readonly BattleLessons lessons = new();
@@ -52,7 +52,7 @@ public sealed class GtpEngine
     }
     private string Execute(string command, string[] args)
     {
-        int expected = command switch { "boardsize" or "komi" or "genmove" or "cgos-genmove_analyze" or "kfw-adjudicate" or "kfw-final-review" or "known_command" or "kfw-get-option" => 1, "play" or "kfw-set-option" => 2, _ => 0 };
+        int expected = command switch { "boardsize" or "komi" or "genmove" or "cgos-genmove_analyze" or "kfw-adjudicate" or "kfw-final-review" or "kfw-research-final-review" or "known_command" or "kfw-get-option" => 1, "play" or "kfw-set-option" => 2, _ => 0 };
         if (!Commands.Contains(command)) throw new ArgumentException("unknown command");
         if (args.Length != expected) throw new ArgumentException("invalid arguments");
         switch (command)
@@ -61,6 +61,7 @@ public sealed class GtpEngine
             case "name": return "KifuwarabeGoPolypropylene";
             case "version": return "0.3.0";
             case "kfw-lessons": return System.Text.Json.JsonSerializer.Serialize(board.Lessons.Reports);
+            case "kfw-research-final-review":
             case "kfw-final-review":
             case "kfw-adjudicate":
                 if (board.ConsecutivePasses < 2) throw new ArgumentException("game not finished; pass twice");
@@ -70,6 +71,9 @@ public sealed class GtpEngine
                     "chinese" => AdjudicationRules.Chinese,
                     _ => throw new ArgumentException("use japanese or chinese")
                 };
+                if (command == "kfw-research-final-review")
+                    return System.Text.Json.JsonSerializer.Serialize(board.ResearchReviewFinalScoreWithCountercaptures(
+                        komi, adjudicationRules, TimeSpan.FromMilliseconds(750)));
                 return command == "kfw-final-review"
                     ? System.Text.Json.JsonSerializer.Serialize(board.ReviewFinalScore(komi, adjudicationRules, TimeSpan.FromSeconds(1)))
                     : System.Text.Json.JsonSerializer.Serialize(board.Adjudicate(TimeSpan.FromSeconds(1), rules: adjudicationRules));

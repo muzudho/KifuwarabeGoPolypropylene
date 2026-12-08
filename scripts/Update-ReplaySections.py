@@ -12,6 +12,8 @@ for slug, figures in sections.items():
     text = path.read_text(encoding="utf-8")
     def replace(match):
         global count
+        if 'data-replay-source="' in match[0]:
+            return match[0]
         ply = int(re.search(r'data-origin="(\d+)"', match[0])[1])
         start, end, marks = figures[str(ply)]
         count += 1

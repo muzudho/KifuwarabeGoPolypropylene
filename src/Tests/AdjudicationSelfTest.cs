@@ -2,8 +2,165 @@ namespace KifuwarabeGoPolypropylene.ThinkEngine;
 
 internal static class AdjudicationSelfTest
 {
+    // 日本棋院第八条の参考図。この検査では公式のセキ指定を採点の入力とする。
+    private static void CheckArticleEightTerritory(Action<bool, string> check)
+    {
+        static Board Setup(string[] rows)
+        {
+            var board = new Board(19);
+            for (int row = 0; row < rows.Length; row++)
+            for (int col = 0; col < rows[row].Length; col++)
+            {
+                char stone = rows[row][col];
+                if (stone != '.' && !board.Play(stone == 'x' ? 1 : 2, (18 - row) * 19 + col))
+                    throw new InvalidOperationException("invalid Article 8 fixture");
+            }
+            return board;
+        }
+
+        var thirteen = Setup(["o.oxxxo", "ooox.xo", ".xxxxoo", "xxxooo.", "oooo..."]);
+        var original = thirteen.PositionKey;
+        var local = thirteen.ResearchLocalMutualCapture(345, 342);
+        check(local is { BlackEye: 327, WhiteEye: 343, SharedLiberty: 304, Replies.Length: 4 }
+              && local.Value.Replies.Select(reply => (reply.FirstColor, reply.FirstPoint, reply.ReplyPoint))
+                .SequenceEqual(new[] { (1, 327, 304), (1, 304, 327), (2, 343, 304), (2, 304, 343) }),
+            "Article 8 diagram 13 proves four local captures while outside white stones are present");
+        check(thirteen.PositionKey == original && thirteen.ResearchLocalMutualCapture(342, 345) is null,
+            "local capture checks keep the original board and reject anchors of the wrong color");
+        var beforeThirteen = thirteen.ScoreTerritory(0);
+        var afterThirteen = thirteen.ResearchScoreTerritoryWithSeki(0, [342, 345]);
+        check(beforeThirteen.BlackTerritory - afterThirteen.BlackTerritory == 1
+              && beforeThirteen.WhiteTerritory - afterThirteen.WhiteTerritory == 1,
+            "Article 8 diagram 13 excludes one seki eye each");
+
+        var fifteen = Setup(["ooxx..xo", "oxx.xxxo", "ooxxoooo", "oo.xo...", ".oxxo...",
+            "oooox...", ".oxxx...", "oox.....", "xxx....."]);
+        check(fifteen.ResearchLocalMutualCapture(344, 342) is null,
+            "a shared dame alone does not establish four local mutual captures");
+        var provisional = fifteen.ScoreTerritory(0);
+        var beforeFilling = fifteen.ResearchScoreTerritoryWithSeki(0, [342, 344]);
+        check(provisional.BlackTerritory - beforeFilling.BlackTerritory == 3
+              && provisional.WhiteTerritory - beforeFilling.WhiteTerritory == 2,
+            "Article 8 diagram 15 excludes three black and two white points before dame filling");
+
+        foreach (int color in new[] { 1, 2 })
+        {
+            var afterFilling = fifteen.ResearchClone();
+            check(afterFilling.Play(color, 287) && afterFilling.BlackPrisoners == 0 && afterFilling.WhitePrisoners == 0,
+                "the shared dame C16 is legal for either side without capture");
+            var scored = afterFilling.ResearchScoreTerritoryWithSeki(0, []);
+            check(scored.BlackTerritory - beforeFilling.BlackTerritory == 3
+                  && scored.WhiteTerritory - beforeFilling.WhiteTerritory == 2,
+                "with the dame filled and the seki marks cleared, both sets of eyes count");
+        }
+    }
+
+    // CGOS 1711397。左上５石の有限捕獲が、盤の向きで保留になった実戦終局図。
+    private static void CheckFuegoAdjacentEdgeLiberties(Action<bool, string> check)
+    {
+        int[] moves =
+        [
+            40, 29, 47, 33, 22, 51, 59, 21, 12, 20, 31, 32,
+            37, 38, 60, 48, 56, 42, 39, 57, 66, 10, 15, 25,
+            52, 67, 58, 34, 16, 19, 14, 70, 61, 64, 65, 55,
+            46, 0, 69, 68, 79, 1, 76, 18, 77, 4, 13, 3,
+            5, 2, 71, 54, 45, 73, 27, 74, 75, 8, 17, 26,
+            7, -1, -1,
+        ];
+        for (int transform = 0; transform < 8; transform++)
+        {
+            var board = new Board(9);
+            for (int ply = 0; ply < moves.Length; ply++)
+            {
+                int? move = moves[ply] < 0 ? null : Transform(moves[ply], transform);
+                if (!board.Play(1 + ply % 2, move))
+                    throw new InvalidOperationException($"invalid Fuego game fixture at ply {ply + 1}");
+            }
+            string original = board.PositionKey;
+            int anchor = Transform(54, transform);
+            foreach (var rules in new[] { AdjudicationRules.Japanese, AdjudicationRules.Chinese })
+            {
+                var review = board.ReviewFinalScore(7, rules, TimeSpan.FromSeconds(2));
+                var target = review.LifeAndDeath.Groups.Single(group => group.Stones.Contains(anchor));
+                check(target is { Color: 2, Status: "CapturableUnderSimpleKo", Stones.Length: 5, OneAttackCapture: null },
+                    $"Fuego five-stone finite capture {rules} symmetry {transform}");
+                var wideChain = review.LifeAndDeath.Groups.Single(group => group.Stones.Contains(Transform(25, transform)));
+                check(wideChain is { Color: 2, Stones.Length: 7, Status: "Unknown", Nodes: 0 }
+                      && !review.LifeAndDeath.BudgetExhausted,
+                    $"Fuego wide chain stays unresolved without consuming the capture budget {rules} symmetry {transform}");
+                check(review.ProvisionalBlackDifference == (rules == AdjudicationRules.Japanese ? 2 : 3)
+                      && review.OfficialResult is null && review.ConfirmedDeadStones == 0 && !review.DeadStonesRemoved,
+                    $"Fuego provisional scoring {rules} symmetry {transform}");
+            }
+            check(board.PositionKey == original, $"Fuego adjudication does not change board symmetry {transform}");
+        }
+
+        static int Transform(int point, int transform)
+        {
+            int x = point % 9;
+            int y = point / 9;
+            if ((transform & 4) != 0) x = 8 - x;
+            for (int turn = 0; turn < (transform & 3); turn++) (x, y) = (8 - y, x);
+            return y * 9 + x;
+        }
+    }
+
+    private static void CheckResearchCountercapture(Action<bool, string> check)
+    {
+        // マヨイ碁戦の終局図。白J19に黒G17と別連を取ってからF12の白連を攻める。
+        int[] moves =
+        [
+            300, 59, 72, 287, 289, 41, 66, 42, 111, 43, 231, 44, 51, 45,
+            263, 46, 155, 47, 294, 48, 184, 49, 308, 50, 32, 53, 71, 52,
+            33, 54, 34, 73, 92, 78, 249, 97, 318, 110, 129, 91, 89, 116,
+            181, 130, 131, 149, 150, 135, 109, 148, 128, 154, 192, 173, 193, 174,
+            175, 186, 147, 187, 93, 224, 222, 225, 262, 230, 248, 211, 210, 212,
+            213, 250, 229, 268, 305, 281, 280, 282, 283, 301, 320, 302, 303, 321,
+            340, 290, 270, 291, 312, 292, 255, 293, 313, 296, 274, 295, 276, 297,
+            259, 298, 322, 282, 140, 299, 337, 301, 281, 306, 324, 35, 17, 80,
+            123, 81, 138, 82, 172, 83, 152, 84, 105, 85, 31, 86, 106, 87,
+            88, 118, 137, 166, 165, 169, 245, 204, 203, 207, 136, 242, 241, 251,
+            269, 232, 252, 233, 234, 214, 253, 261, 260, 325, 326, 327, 328, 329,
+            346, 330, 331, 333, 332, 334, 335, 336, 317, 339, 30, 338, 319, 4,
+            185, 5, 114, 6, 95, 7, 57, 20, 39, 21, 19, 3, 1, 8,
+            10, 9, 29, 13, 28, 12, 16, 14, 151, 37, 121, 18, 36, 56,
+            153, 75, 223, 243, 205, 94, 113, 107, 126, 119, 120, 170, 189, 176,
+            195, 215, 196, 216, 236, 157, 156, 190, 76, 191, 267, 286, 285, 208,
+            227, 188, 244, 209, 133, 228, 344, 247, 101, 254, 235, 257, 277, 256,
+            275, 258, 239, 265, 226, 206, 204, 264, 68, 67, 69, 65, 103, 102,
+            104, 342, 347, 323, 77, 58, 0, 355, 316, 354, 314, 315, 162, 356,
+            115, 96, 353, 352, 351, 134, 38, 360, 359, 145, 144, 146, 167, 127,
+            125, 164, 2, 108, 266, 183, 163, 202, 198, 221, 79, 240, 27, 141,
+            26, 122, 160, 142, -1, 143, -1, 159, 161, 178, 197, 218, 217, 232,
+            201, 220, 98, 117, -1, 251, 99, 100, 139, 60, -1, 22, -1, 24,
+            -1, 179, -1, 180, 199, 215, -1, 214, -1, 219, -1, 182, -1, 200,
+            177, 124, -1, 158, -1, 104, -1, 106, -1, 125, -1, 161, -1, 194,
+            175, 120, 238, 237, 138, 121, 156, 137, -1, 139, -1, 233, -1, 25,
+            -1, 40, -1, 171, -1, 76, -1, 95, -1, 114, -1, 133, -1, 152,
+            64, 63, 155, 136, 98, 194, -1, 156, 175, 79, 163, 99, 162, 194,
+            212, 181, -1, 144, -1, 175, 61, 62, 39, 38, -1, 353, -1, 271,
+            -1, 273, -1, 272, -1, 278, -1, 309, -1, 311, -1, 348, -1, 349,
+            -1, 357, -1, -1,
+        ];
+        var board = new Board(19) { EnforceResearchMoveLimit = false };
+        for (int ply = 0; ply < moves.Length; ply++)
+            if (!board.Play(1 + ply % 2, moves[ply] < 0 ? null : moves[ply]))
+                throw new InvalidOperationException($"illegal MayoiGo fixture at ply {ply + 1}");
+
+        string before = board.PositionKey;
+        var replies = board.ResearchCountercapture(214, TimeSpan.FromSeconds(3));
+        check(replies is { Length: 1 } && replies[0] == new CountercaptureReply(350, 310),
+            "MayoiGo F12 capture requires G17 after White J19");
+        check(board.PositionKey == before && board.ConsecutivePasses == 2,
+            "countercapture research keeps the original finished board");
+    }
+
     public static void Run(Action<bool, string> check)
     {
+        CheckArticleEightTerritory(check);
+        CheckFuegoAdjacentEdgeLiberties(check);
+        SharedLibertiesAdjudicationSelfTest.Run(check);
+        CheckResearchCountercapture(check);
         foreach (int own in new[] { 1, 2 })
         {
             // 下辺に二眼。A1とC1が眼、同じ連が両方を囲む。
@@ -48,6 +205,148 @@ internal static class AdjudicationSelfTest
         check(dead.ConsecutivePasses == 2 && dead.PositionKey == before, "review preserves final board");
         var chineseReview = dead.ReviewFinalScore(0.5, AdjudicationRules.Chinese, TimeSpan.Zero);
         check(chineseReview.ProvisionalBlackDifference == dead.Score(0.5).Difference, "review distinguishes area scoring");
+        // ４路全盤の一眼ずつと共有点。色別の仮得点は差だけでなく内訳も比較する。
+        foreach (bool swap in new[] { false, true })
+        {
+            var sharedEye = new Board(4);
+            for (int p = 0; p < 16; p++)
+            {
+                if (p is 0 or 2 or 10) continue;
+                int side = p is 1 or 4 or 5 ? 1 : 2;
+                check(sharedEye.Play(swap ? 3 - side : side, p), "closed mutual capture fixture legal");
+            }
+            string boardBefore = sharedEye.PositionKey;
+            check(sharedEye.Play(1, null) && sharedEye.Play(2, null), "closed mutual capture fixture ends");
+            var japanese = sharedEye.ReviewFinalScore(0, AdjudicationRules.Japanese, TimeSpan.FromSeconds(1));
+            var area = sharedEye.ReviewFinalScore(0, AdjudicationRules.Chinese, TimeSpan.FromSeconds(1));
+            check(japanese.LifeAndDeath.ClosedMutualCapture is { SharedLiberty: 2, Replies.Length: 4 },
+                "closed mutual capture has four immediate reply proofs");
+            check(japanese.ScoreIfBothGroupsAreInMutualLife is { BlackPoints: 0, WhitePoints: 0,
+                    BlackEyePoints: 0, WhiteEyePoints: 0, SharedPointsEach: 0 },
+                "Japanese hypothesis excludes both seki eyes");
+            check(area.ScoreIfBothGroupsAreInMutualLife is { BlackEyePoints: 1, WhiteEyePoints: 1, SharedPointsEach: 0.5 }
+                  && area.ScoreIfBothGroupsAreInMutualLife.BlackPoints == (swap ? 11.5 : 4.5)
+                  && area.ScoreIfBothGroupsAreInMutualLife.WhitePoints == (swap ? 4.5 : 11.5),
+                "Chinese hypothesis counts each eye and splits the shared point");
+            check(japanese.OfficialResult is null && area.OfficialResult is null && sharedEye.PositionKey == boardBefore
+                  && sharedEye.ConsecutivePasses == 2 && sharedEye.BlackPrisoners == 0 && sharedEye.WhitePrisoners == 0,
+                "mutual capture observations do not change the final board or declare a result");
+        }
+        check(review.ScoreIfBothGroupsAreInMutualLife is null && review.LifeAndDeath.ClosedMutualCapture is null,
+            "ordinary capture proof does not imply mutual life");
+        // セキの仮指定が離れた連の目を消したり、共有の空点を二重に減算したりしない。
+        var mixed = new Board(9);
+        foreach (int p in new[] { 1, 9, 10, 11, 3, 12, 7, 16, 17 })
+            check(mixed.Play(1, p), "marked seki black setup");
+        foreach (int p in new[] { 79, 71, 70, 69, 77, 68 })
+            check(mixed.Play(2, p), "marked seki white setup");
+        var mixedKey = mixed.PositionKey;
+        var baseline = mixed.ScoreTerritory(6.5);
+        check(baseline is { BlackTerritory: 3, WhiteTerritory: 2 }, "local eyes coexist with a neutral region");
+        check(mixed.ResearchScoreTerritoryWithSeki(6.5, []) == baseline, "no seki marks preserve provisional territory");
+        check(mixed.ResearchScoreTerritoryWithSeki(6.5, [1, 9]) is
+              { BlackTerritory: 1, WhiteTerritory: 2, Komi: 6.5 }, "multiple anchors in one seki group exclude its eyes only once");
+        check(mixed.ResearchScoreTerritoryWithSeki(6.5, [1, 79]) is
+              { BlackTerritory: 1, WhiteTerritory: 0, Komi: 6.5 }, "both marked seki groups exclude their eyes");
+        check(mixed.PositionKey == mixedKey && mixed.Score(6.5) is { Black: 12, White: 8 },
+              "Japanese seki hypothesis leaves the board and the Chinese area score untouched");
+        var rejected = false;
+        try
+        {
+            mixed.ResearchScoreTerritoryWithSeki(6.5, [0]);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            rejected = true;
+        }
+        check(rejected, "seki anchor must be an occupied point");
+        // 日本棋院参考図7-1を上辺から下辺に移した局所形。白A1、黒B1の打って返し。
+        // 7-2は黒二石を失った直後に取り返せず、今回の一往復の検査には当てはまらない。
+        foreach (bool twoStones in new[] { false, true })
+        {
+            var replacementBoard = new Board(9);
+            foreach (int p in new[] { 1, 18, 19, 20, 11 })
+                check(replacementBoard.Play(1, p), "snapback replacement black setup");
+            if (twoStones) check(replacementBoard.Play(1, 0), "two-stone reference setup");
+            foreach (int p in new[] { 2, 3, 9, 12 })
+                check(replacementBoard.Play(2, p), "snapback replacement white setup");
+            if (!twoStones) check(replacementBoard.Play(2, 10), "one-stone reference setup");
+            check(replacementBoard.Play(1, null) && replacementBoard.Play(2, null), "snapback reference ends");
+            string originalReplacement = replacementBoard.PositionKey;
+            var result = replacementBoard.ReviewFinalScore(0, AdjudicationRules.Japanese, TimeSpan.FromSeconds(1));
+            var replacement = result.LifeAndDeath.Groups.Single(group => group.Stones.Contains(1)).ImmediateReplacement;
+            if (twoStones)
+            {
+                check(replacement is null, "later snapback is outside immediate observation");
+                var offer = result.LifeAndDeath.Groups.Single(group => group.Stones.Contains(1)).ReplacementAfterOffer;
+                check(offer is { OpponentCapture: 10, OfferedStone: 1, LegalOpponentReplies: 72 }
+                      && offer.IfOfferIsCaptured is { OpponentReply: 0, Response: 1 }
+                      && offer.IfOfferIsCaptured.RecapturedOpponents.SequenceEqual(new[] { 0, 9, 10 })
+                      && offer.IfOpponentPasses is { OpponentReply: null, Response: 0 }
+                      && offer.IfOpponentPasses.RecapturedOpponents.SequenceEqual(new[] { 9, 10 }),
+                    "B1 handles all legal replies to the offer including capture and pass");
+            }
+            else
+            {
+                check(replacement is { OpponentCapture: 0, ReplacementMove: 1, VitalRegions: null }
+                      && replacement.RecapturedOpponents.SequenceEqual(new[] { 0, 9, 10 })
+                      && replacement.ReplacementLiberties.SequenceEqual(new[] { 0, 10 }),
+                    "snapback evidence records the replacement without claiming static life");
+                var defenses = replacement?.CertifiedDirectAtariDefenses;
+                check(defenses is { Length: 2 }
+                      && defenses.Select(defense => defense.OpponentAtari).SequenceEqual(new[] { 0, 10 })
+                      && defenses.All(defense => defense.Response == 9 && defense.VitalRegions.Length == 2
+                          && defense.VitalRegions[0].SequenceEqual(new[] { 0 })
+                          && defense.VitalRegions[1].SequenceEqual(new[] { 10 })),
+                    "A2 after either direct atari certifies the replacement through shared eyes");
+                var areaReplacement = replacementBoard.ReviewFinalScore(0, AdjudicationRules.Chinese, TimeSpan.FromSeconds(1));
+                check(areaReplacement.LifeAndDeath.Groups.All(group => group.ImmediateReplacement is null),
+                    "Japanese replacement evidence leaves the Chinese review untouched");
+            }
+            check(result.OfficialResult is null && replacementBoard.PositionKey == originalReplacement
+                  && replacementBoard.ConsecutivePasses == 2 && replacementBoard.BlackPrisoners == 0
+                  && replacementBoard.WhitePrisoners == 0, "replacement research preserves the original game");
+        }
+        // 参考図7-3では５石を取り返すが、直接アタリへの限定応手に静的生存の証拠はない。
+        var interior = new Board(9);
+        foreach (int p in new[] { 11, 12, 13, 14, 19, 23, 28, 31, 37, 38, 39 })
+            check(interior.Play(1, p), "interior replacement black setup");
+        foreach (int p in new[] { 15, 20, 21, 24, 29, 30, 32, 40, 41 })
+            check(interior.Play(2, p), "interior replacement white setup");
+        check(interior.Play(1, null) && interior.Play(2, null), "interior replacement fixture ends");
+        var interiorReview = interior.ReviewFinalScore(0, AdjudicationRules.Japanese, TimeSpan.FromSeconds(1));
+        var interiorEvidence = interiorReview.LifeAndDeath.Groups.Single(group => group.Stones.Contains(31)).ImmediateReplacement;
+        check(interiorEvidence is { OpponentCapture: 22, ReplacementMove: 31, VitalRegions: null,
+                    CertifiedDirectAtariDefenses: null }
+              && interiorEvidence.RecapturedOpponents.SequenceEqual(new[] { 20, 21, 22, 29, 30 }),
+            "interior snapback records capture while direct-atari survival remains unproven");
+        var cappedInterior = interior.Adjudicate(TimeSpan.FromSeconds(1), maxNodes: 1);
+        check(cappedInterior.BudgetExhausted && cappedInterior.Groups.Single(group => group.Stones.Contains(31))
+                  .ImmediateReplacement?.OpponentCapture == 22,
+            "a deep-search node cap does not suppress the separate immediate replacement observation");
+        // 日本棋院参考図9。下辺へ写した盤で白A2が黒A1を取り、コウ形となる。
+        var referenceKo = new Board(9);
+        foreach (int p in new[] { 0, 3, 10, 11, 12, 18, 19 })
+            check(referenceKo.Play(1, p), "reference nine black setup");
+        foreach (int p in new[] { 1, 4, 13, 20, 21, 22, 27, 28, 29 })
+            check(referenceKo.Play(2, p), "reference nine white setup");
+        var initialKo = referenceKo.Adjudicate(TimeSpan.FromSeconds(1), maxNodes: 1).JapaneseRootKo;
+        check(initialKo is { Pairs.Length: 1, RecapturePermissionsKnown: false }
+              && initialKo.Pairs[0] == new CurrentKoPair(0, 9), "reference nine reports original occupied and empty points");
+        check(referenceKo.Play(2, 9) && referenceKo.WhitePrisoners == 1,
+            "reference nine white A2 captures black A1");
+        check(referenceKo.Play(1, null) && referenceKo.Play(2, null), "reference nine review ends by two passes");
+        string afterKoCapture = referenceKo.PositionKey;
+        var jpKoReview = referenceKo.ReviewFinalScore(0, AdjudicationRules.Japanese, TimeSpan.FromSeconds(1));
+        var jpKo = jpKoReview.LifeAndDeath.JapaneseRootKo;
+        var cnKo = referenceKo.ReviewFinalScore(0, AdjudicationRules.Chinese, TimeSpan.FromSeconds(1)).LifeAndDeath.JapaneseRootKo;
+        check(jpKo is { Pairs.Length: 1, RecapturePermissionsKnown: false }
+              && jpKo.Pairs[0] == new CurrentKoPair(9, 0), "reference nine reports the reversed pair without claiming recapture history");
+        check(cnKo is null && referenceKo.Adjudicate(TimeSpan.Zero).JapaneseRootKo is null,
+            "root ko observation respects rule and time budget");
+        check(jpKoReview.OfficialResult is null && !jpKoReview.DeadStonesRemoved
+              && referenceKo.PositionKey == afterKoCapture && referenceKo.WhitePrisoners == 1
+              && referenceKo.ConsecutivePasses == 2, "root ko observation preserves the position and scoring");
         var empty = new Board(5).Adjudicate(TimeSpan.FromMilliseconds(1));
         check(empty.Groups.Length == 0 && empty.OfficialResult is null, "adjudication empty board not a winner");
     }

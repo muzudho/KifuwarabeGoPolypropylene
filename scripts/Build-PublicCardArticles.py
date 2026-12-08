@@ -17,7 +17,7 @@ def save(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes((text.rstrip() + "\n").replace("\r\n", "\n").replace("\n", "\r\n").encode("utf-8"))
 
-def page(title, body, prefix):
+def page(title, body, prefix, updated=None):
     return f'''<!doctype html>
 <html lang="ja">
 <head>
@@ -30,7 +30,7 @@ def page(title, body, prefix):
 </head>
 <body><header><a href="{prefix}index.html">きふわらべの囲碁研究</a></header>
 <main>{body}</main>
-<footer>更新：{DATA["updated"]} ／ きふわらべポリプロピレンの研究記録</footer></body>
+<footer>更新：{updated or DATA["updated"]} ／ きふわらべポリプロピレンの研究記録</footer></body>
 </html>'''
 
 def link(card, prefix=""):
@@ -45,7 +45,7 @@ body += '<nav class="collections" aria-label="記事の種類">' + ''.join(f'<a 
 body += '<h2>図の読み方</h2>' + LEGEND
 body += '<h2>このカード集の使い方</h2><p>形は手掛かりであり、絶対的な着手命令ではありません。取り、救出、連絡、コウなどの事情で例外が生じます。二眼を確認できないことは死石の証明ではなく、一眼や呼吸点の多さだけで生存も保証できません。</p><p>「採用」「実装」は記載日の研究ソースでの状況を指します。配布版や、対局中に選択されているエンジンへの反映とは別です。短い読み・自己対局・固定局面の検証だけで、棋力向上や正式な勝敗を証明したとは扱いません。</p>'
 save(ROOT / "index.html", page("公開カード集", body, ""))
-related = {1:[8,11,23],2:[3,13,46],3:[7,29],4:[25,31],5:[15,42,47],6:[1,23],7:[3,32],8:[1,11],9:[42,45],10:[36,46],11:[1,8],12:[13,24],13:[12,14,24],14:[13,37],15:[5,36],16:[20,27],17:[19,38,44],18:[16,19,44],19:[17,18],20:[16,34,43],21:[9,35],22:[1,31,39],23:[1,28],24:[12,13],25:[26,41],26:[25,41],27:[16,42],28:[1,23],29:[3,22],30:[22,23],31:[22,39],32:[17,44],33:[9,44],34:[20,40],35:[18,21],36:[5,10,15],37:[14,22],38:[17,44],39:[22,31],40:[34,42],41:[25,26],42:[9,45],43:[18,20,27],44:[17,18,38],45:[5,42,47],46:[2,34],47:[5,45],48:[5,42,47]}
+related = {1:[8,11,23],2:[3,13,46],3:[7,29],4:[25,31],5:[15,42,47],6:[1,23],7:[3,32],8:[1,11],9:[42,45],10:[36,46],11:[1,8],12:[13,24],13:[12,14,24],14:[13,37],15:[5,36],16:[20,27],17:[19,38,44],18:[16,19,44],19:[17,18],20:[16,34,43],21:[9,35],22:[1,31,39],23:[1,28],24:[12,13],25:[26,41],26:[25,41],27:[16,42],28:[1,23],29:[3,22],30:[22,23],31:[22,39],32:[17,44],33:[9,44],34:[20,40],35:[18,21],36:[5,10,15],37:[14,22],38:[17,44],39:[22,31],40:[34,42],41:[25,26],42:[9,45],43:[18,20,27],44:[17,18,38],45:[5,42,47],46:[2,34],47:[5,45],48:[5,42,47],49:[25,47],50:[45,47,48]}
 lesson_related={1:[4],2:[2,46],3:[15,36],4:[25,47],5:[1,22,31],6:[42,45,47],7:[2,3,29],8:[47,48]}
 for kind, label in LABELS.items():
     subset = [c for c in cards if c["kind"] == kind]
@@ -63,7 +63,7 @@ for kind, label in LABELS.items():
             body += render_definition_notice(c["definitionVersion"], "../../")
         body = body.replace('</h1>', '</h1>' + render_scoring_notice(), 1)
         body += render_card_figures(c, ROOT)
-        body += f'<h2>考え方と使い方</h2><p>{html.escape(c["procedure"])}</p><h2>例外と注意点</h2><p>{html.escape(c["exception"])}</p><aside><h2>検証・実装の状況</h2><p>{html.escape(c["status"])}</p><p class="small">{DATA["updated"]}時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside>'
+        body += f'<h2>考え方と使い方</h2><p>{html.escape(c["procedure"])}</p><h2>例外と注意点</h2><p>{html.escape(c["exception"])}</p><aside><h2>検証・実装の状況</h2><p>{html.escape(c["status"])}</p><p class="small">{c.get("updated", DATA["updated"])}時点の研究記録です。実装の適用範囲と、実際の配布版への反映は区別してください。</p></aside>'
         nums = lesson_related[n] if kind == "lessons" else related.get(n, [])
         body += '<h2>関連する戦術</h2><ul>'
         for rn in nums:
@@ -74,5 +74,5 @@ for kind, label in LABELS.items():
         body += '<a href="../index.html">一覧</a>'
         if n < len(subset): body += f'<a rel="next" href="../{n+1}/index.html">{label}#{n+1} →</a>'
         body += '</nav>'
-        save(ROOT / kind / str(n) / "index.html", page(title, body, "../../"))
+        save(ROOT / kind / str(n) / "index.html", page(title, body, "../../", c.get("updated")))
 print(f"Generated {len(cards)} articles and 3 indexes.")

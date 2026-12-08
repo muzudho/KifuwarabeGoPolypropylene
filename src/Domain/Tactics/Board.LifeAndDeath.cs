@@ -6,13 +6,23 @@ namespace KifuwarabeGoPolypropylene.ThinkEngine;
 ///         
 ///             - 個々の戦術番号・条件・例外は、各メソッドの日本語コメントを参照。
 ///             - 説明と研究根拠は docs-internal/開発/カード台帳.md に記録する。
-///             - 同じBoardクラスのファイル分割であり、判定の順番や計算は変更しない。
+///             - 同じBoardクラスの部分クラスに、死活認識と着手評価の役割を分けて置く。
 ///     </pre>
 /// </summary>
 public sealed partial class Board
 {
     // 戦術#1: 同じ連で囲む独立領域が二つあり、各空点がその連の呼吸点である保守的な生き判定。
     // false は死石を意味しない。この条件を満たさない広い眼やセキはこの判定の対象外。
+    // 既存の生存形は空点領域と連の静的証明でも保護する。
+    private bool HasRecognizedLife(int color, int stone)
+    {
+        if (color is not (1 or 2)) throw new ArgumentException("invalid color");
+        if (stone < 0 || stone >= cells.Length || cells[stone] != color) return false;
+        return !researchSuppressStaticLifePolicy && CertifyStaticLife().Any(c => c.Color == color && Array.IndexOf(c.Stones, stone) >= 0)
+            || HasTwoEyes(color, stone);
+    }
+
+    // 仮想的な二眼完成への高い加点は、別実戦で悪化したため従来条件を維持する。
     public bool HasTwoEyes(int color, int stone)
     {
         if (color is not (1 or 2)) throw new ArgumentException("invalid color");
@@ -120,7 +130,7 @@ public sealed partial class Board
         {
             if (cells[p] != 0) continue;
             // 既に生きている連を延ばしただけの手は「完成」に数えない。
-            if (Neighbors(p).Any(n => cells[n] == color && HasTwoEyes(color, n))) continue;
+            if (Neighbors(p).Any(n => cells[n] == color && HasRecognizedLife(color, n))) continue;
             var trial = Copy();
             if (trial.Play(color, p) && !history.Contains(trial.PositionKey) && trial.HasTwoEyes(color, p))
                 result.Add(p);
@@ -173,9 +183,9 @@ public sealed partial class Board
                 else if (region.Add(n)) pending.Push(n);
         // 外側や既に生きた敵を攻める候補は、この限定形の対象外。
         if (region.Any(p => p % Size == 0 || p % Size == Size - 1 || p < Size || p >= cells.Length - Size)
-            || wall.Count == 0 || wall.Any(p => !HasTwoEyes(color, p))
+            || wall.Count == 0 || wall.Any(p => !HasRecognizedLife(color, p))
             || !region.Any(p => cells[p] == 3 - color)
-            || region.Any(p => cells[p] == 3 - color && HasTwoEyes(3 - color, p)))
+            || region.Any(p => cells[p] == 3 - color && HasRecognizedLife(3 - color, p)))
             return Array.Empty<int>();
         var trial = Copy();
         if (!trial.Play(color, point) || history.Contains(trial.PositionKey)
@@ -196,7 +206,7 @@ public sealed partial class Board
         {
             if (!alive.TryGetValue(p, out bool value))
             {
-                value = HasTwoEyes(cells[p], p);
+                value = HasRecognizedLife(cells[p], p);
                 foreach (int stone in Group(cells, p).stones) alive[stone] = value;
             }
             return value;
@@ -248,7 +258,7 @@ public sealed partial class Board
     internal bool FormsSinglePointEye(int color, int point)
     {
         if (Size != 9 || (uint)point >= (uint)cells.Length || cells[point] != 0) return false;
-        if (Neighbors(point).Any(q => cells[q] == color && HasTwoEyes(color, q))) return false;
+        if (Neighbors(point).Any(q => cells[q] == color && HasRecognizedLife(color, q))) return false;
         bool LocalEye(Board board, int eye)
         {
             if (board.cells[eye] != 0) return false;
@@ -270,16 +280,20 @@ public sealed partial class Board
         if (!after.Play(color, point)) return false;
         return Neighbors(point).Any(q => !LocalEye(this, q) && LocalEye(after, q));
     }
-    // 戦術#31/#39：二呼吸点は三手、三呼吸点は五手以内の捕獲証明で一眼優先だけ外す。
+    // 戦術#31/#39：二呼吸点は三手、三呼吸点は五手以内の捕獲証明で一眼の優先を外し、捕獲が確定したことを返す。
     // 4096ノード打切り/未検出は不明として元の優先を維持。通常候補自体は除外しない。
     internal bool ShouldPrioritizeSinglePointEye(int color, int point)
+        => ShouldPrioritizeSinglePointEye(color, point, out _);
+
+    private bool ShouldPrioritizeSinglePointEye(int color, int point, out bool trapped)
     {
+        trapped = false;
         if (!FormsSinglePointEye(color, point)) return false;
         Board Clone(Board b) { var c = b.Copy(); c.history.UnionWith(b.history); return c; }
         var after = Clone(this);
         if (!after.Play(color, point)) return true;
         if (after.cells.Count(c => c == 3-color) != cells.Count(c => c == 3-color)
-            || after.HasTwoEyes(color, point)) return true;
+            || after.HasRecognizedLife(color, point)) return true;
         var original = after.Group(after.cells, point).stones;
         int liberties = after.NeighborsOfGroup(point).Take(4).Count();
         if (liberties is not (2 or 3)) return true;
@@ -304,6 +318,7 @@ public sealed partial class Board
             }
             return side == color && any;
         }
-        return !Captured(after,3-color,liberties == 3 ? 5 : 3);
+        trapped = Captured(after, 3 - color, liberties == 3 ? 5 : 3);
+        return !trapped;
     }
 }

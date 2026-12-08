@@ -40,6 +40,29 @@ internal static class StaticLifeSelfTest
         check(review.Groups.All(g=>g.Status!="Unknown"),"real final all static certificates");
         check(review.Groups.Where(g=>g.Status=="AliveByStaticRegions").All(g=>g.VitalRegions?.Length>=2),"reported static evidence");
         check(review.OfficialResult is null && !review.RuleSpecificLifeAndSekiComplete,"static proof is not complete adjudication");
+        foreach(int color in new[]{1,2})
+        {
+            var cells=new int[25];foreach(int p in new[]{1,5,6,7,3,8})cells[p]=color;
+            var cached=Diagram(5,cells);var proof=cached.CertifyStaticLife();
+            check(ReferenceEquals(proof,cached.CertifyStaticLife()),"same cells reuse static proof");
+            check(!cached.Play(color,1),"occupied move rejected before cache check");
+            check(ReferenceEquals(proof,cached.CertifyStaticLife()),"illegal move keeps cache");
+            check(cached.Play(3-color,null),"pass accepted before cache check");
+            check(ReferenceEquals(proof,cached.CertifyStaticLife()),"pass preserves board proof");
+            check(cached.Play(color,0),"own eye fill accepted");
+            check(!ReferenceEquals(proof,cached.CertifyStaticLife()) && cached.CertifyStaticLife().Length==0,"legal move invalidates proof");
+        }
+        var exposed = final.Adjudicate(TimeSpan.FromSeconds(1));
+        string expectedProof = System.Text.Json.JsonSerializer.Serialize(exposed.Groups);
+        foreach(var group in exposed.Groups.Where(g=>g.VitalRegions is not null))
+        {
+            group.VitalRegions![0][0] = 999;
+            group.VitalRegions[0] = Array.Empty<int>();
+            group.Stones[0] = 999;
+        }
+        var isolated = final.Adjudicate(TimeSpan.FromSeconds(1));
+        check(System.Text.Json.JsonSerializer.Serialize(isolated.Groups)==expectedProof,"public evidence mutation cannot poison cached proof");
+        check(final.CertifyStaticLife().SelectMany(c=>c.VitalRegions).All(a=>a.Length>0 && a.All(p=>p>=0 && p<81)),"internal cached evidence remains intact");
         var broken=(int[])original.Clone();broken[12]=0;
         check(Diagram(9,broken).CertifyStaticLife().All(c=>c.Color!=1),"support removal cascades through black chains");
     }

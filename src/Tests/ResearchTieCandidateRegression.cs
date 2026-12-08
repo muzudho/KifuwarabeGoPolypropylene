@@ -4,6 +4,7 @@ internal static class ResearchTieCandidateRegression
     public static void Run(Action<bool,string> check)
     {
         ResearchGtpScoringRegression.Run(check);
+        PreemptiveRescueRegression.Run(check);
         var deadline = typeof(Board).GetField("generationDeadline", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
         var prior = deadline.GetValue(null);
         try

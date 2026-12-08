@@ -54,7 +54,7 @@ public sealed partial class Board
         {
             if (cells[p] != 3 - color || seen.Contains(p)) continue;
             var group = Group(cells, p).stones; seen.UnionWith(group);
-            if (group.Count > 3 || HasTwoEyes(3 - color, p)) continue;
+            if (group.Count > 3 || HasRecognizedLife(3 - color, p)) continue;
             var liberties = NeighborsOfGroup(p).Take(3).ToArray();
             if (liberties.Length != 2) continue;
             var region = new HashSet<int> { p };
@@ -65,7 +65,7 @@ public sealed partial class Board
                     if (cells[n] == color) wall.Add(n);
                     else if (region.Add(n)) pending.Push(n);
             if (region.Count > 9 || wall.Count == 0
-                || wall.Any(n => !HasTwoEyes(color, n))
+                || wall.Any(n => !HasRecognizedLife(color, n))
                 || region.Any(n => n % Size == 0 || n % Size == Size - 1 || n < Size || n >= cells.Length - Size))
                 continue;
             int before = region.Count(n => protectedOwners[n] == color);
@@ -75,7 +75,7 @@ public sealed partial class Board
                 var trial = Copy();
                 if (!trial.Play(color, candidate) || history.Contains(trial.PositionKey)
                     || trial.cells[p] != 3 - color || trial.NeighborsOfGroup(p).Take(2).Count() != 1
-                    || !trial.HasTwoEyes(color, candidate)
+                    || !trial.HasRecognizedLife(color, candidate)
                     || trial.StonesLostToImmediateReply(color, candidate) > 0) continue;
                 var after = trial.ProtectedTerritoryOwners();
                 int gain = region.Count(n => after[n] == color) - before;
@@ -98,7 +98,7 @@ public sealed partial class Board
             var liberties = boundary.Where(n => cells[n] == 0).ToArray();
             if (liberties.Length != 1) continue;
             var wall = boundary.Where(n => cells[n] == color).ToArray();
-            if (wall.Length > 0 && wall.All(n => HasTwoEyes(color, n))) result.Add(liberties[0]);
+            if (wall.Length > 0 && wall.All(n => HasRecognizedLife(color, n))) result.Add(liberties[0]);
         }
         return result;
     }

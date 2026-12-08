@@ -18,8 +18,18 @@ internal static class SelfTest
             count++;
         }
         AdjudicationSelfTest.Run(Check);
+        OutsideFirstCaptureReviewSelfTest.Run(Check);
+        ConnectionRaceReviewSelfTest.Run(Check);
+        CgosKoReviewSelfTest.Run(Check);
         ConfirmationKoSelfTest.Run(Check);
+        ConfirmationKoObservationSelfTest.Run(Check);
+        ConfirmationApproachSelfTest.Run(Check);
+        ConfirmationAttackingConnectionSelfTest.Run(Check);
+        LargeCaptureFollowupSelfTest.Run(Check);
         StaticLifeSelfTest.Run(Check);
+        StaticLifePolicyRegression.Run(Check);
+        ExposedPassRegression.Run(Check);
+        ShortExtensionRegression.Run(Check);
         LargeChainRescueRegression.Run(Check);
         AtariRescuePriorityRegression.Run(Check);
         GtpMoveLimitRegression.Run(Check);

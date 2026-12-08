@@ -88,7 +88,7 @@ public sealed partial class Board
         if (!KifuwarabeGoPolypropylene.Domain.LocalPatterns.EmptyTriangle.EmptyTrianglePattern.Matches(cells, Size, color, point)) return false;
         if (IsLibertyImprovingConnection(color, point) || IsLibertyImprovingKosumiConnection(color, point)) return false;
         // 二眼の生き壁に接する局所防御は、従来の侵入対処を維持する。
-        if (Neighbors(point).Any(p => cells[p] == color && HasTwoEyes(color, p))) return false;
+        if (Neighbors(point).Any(p => cells[p] == color && HasRecognizedLife(color, p))) return false;
         var trial = Copy();
         if (!trial.Play(color, point)
             || trial.cells.Count(c => c == 3 - color) < cells.Count(c => c == 3 - color)) return false;
@@ -148,7 +148,7 @@ public sealed partial class Board
         }
         if (!openSplit && !blockedSplit && !blockedDiagonal) return false;
         if (HasRecoverableSplitWithKosumi(color, point)) return false;
-        if (Neighbors(point).Any(p => cells[p] == color && HasTwoEyes(color, p))) return false;
+        if (Neighbors(point).Any(p => cells[p] == color && HasRecognizedLife(color, p))) return false;
         var trial = Copy();
         if (!trial.Play(color, point)
             || trial.cells.Count(c => c == 3 - color) < cells.Count(c => c == 3 - color)) return false;

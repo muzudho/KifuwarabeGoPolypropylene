@@ -17,6 +17,8 @@ internal sealed record ResearchContinuationChoice(int? Baseline, int? Chosen, bo
 /// </summary>
 public sealed partial class Board
 {
+    [ThreadStatic] private static bool researchSuppressStaticLifePolicy;
+
     // 試験導入の任意機能。模擬盤へ設定を継承しない。
     public bool EnableResearchContinuation { get; set; }
     internal TimeSpan ResearchContinuationBudget = TimeSpan.FromMilliseconds(1500);
@@ -26,15 +28,17 @@ public sealed partial class Board
     internal Action? ResearchSelectionCheckpoint;
     internal ResearchContinuationChoice? LastResearchContinuationChoice;
     private int? researchPreferredMove;
+    private bool researchUseFixedContinuationPolicy;
     internal ResearchContinuationChoice ResearchChooseContinuation(int color, double komi,
-        TimeSpan comparisonBudget, int maxFollowupPlies = 60, Action<int>? completedCheckpoint = null)
+        TimeSpan comparisonBudget, int maxFollowupPlies = 60, Action<int>? completedCheckpoint = null,
+        bool includePreemptiveRescues = false)
     {
         if (comparisonBudget < TimeSpan.Zero || comparisonBudget > TimeSpan.FromMilliseconds(1500))
             throw new ArgumentOutOfRangeException(nameof(comparisonBudget));
         if (maxFollowupPlies < 0 || maxFollowupPlies > 120)
             throw new ArgumentOutOfRangeException(nameof(maxFollowupPlies));
-        var ties = ResearchTiedCandidates(color);
-        bool comparePass = ties.Ordinary && ties.Rank is int[] rank && rank[15] == 1
+        var ties = ResearchTiedCandidates(color, includePreemptiveRescues && comparisonBudget > TimeSpan.Zero);
+        bool comparePass = ties.Ordinary && ties.Rank is int[] rank && (rank[15] == 1 || rank[11] == 1 || (ties.Baseline is int baselinePoint && HasShortExtensionCaptureEvidence(color,baselinePoint)))
             && rank[2] == int.MaxValue && rank.Take(8).All(value => value >= 0);
         if (!ties.Ordinary || ties.Candidates.Length > 8 || ties.Candidates.Length < (comparePass ? 1 : 2))
             return new(ties.Baseline, ties.Baseline, false, false, []);
@@ -46,6 +50,7 @@ public sealed partial class Board
         var completed = new List<ResearchContinuationBranch>();
         int? chosen = ties.Baseline;
         double best = double.NegativeInfinity;
+        bool bestFinished = false;
         bool timedOut = false;
         try
         {
@@ -55,6 +60,7 @@ public sealed partial class Board
                 var trial = ResearchClone();
                 // 実着手の局所例外だけで、既存の固定継続方針まで変更しない。
                 trial.researchSuppressReentryPolicy = true;
+                trial.researchUseFixedContinuationPolicy = true;
                 if (!trial.Play(color, first)) throw new InvalidOperationException("research first move became illegal");
                 int side = 3 - color, count = 0;
                 for (; count < maxFollowupPlies && !trial.IsFinished; count++)
@@ -62,13 +68,25 @@ public sealed partial class Board
                     CheckGenerationDeadline();
                     trial.bestTimedMove = null;
                     trial.bestTimedRank = null;
-                    trial.GenerateCore(side);
+                    // 根の候補と模擬相手の強さを同時に変えない。固定継続は従来認識を使う。
+                    bool priorLifePolicy=researchSuppressStaticLifePolicy;
+                    researchSuppressStaticLifePolicy=true;
+                    try { trial.GenerateCore(side); }
+                    finally { researchSuppressStaticLifePolicy=priorLifePolicy; }
                     side = 3 - side;
                 }
                 double score = trial.ScoreTerritory(komi).Difference * (color == 1 ? 1 : -1);
                 CheckGenerationDeadline();
                 completed.Add(new(first ?? -1, score, count, trial.IsFinished));
-                if (score > best) { best = score; chosen = first; }
+                bool preferRescue = score == best && trial.IsFinished && bestFinished && first is int rescue
+                    && ties.PreemptiveRescues.Contains(rescue)
+                    && (chosen is not int priorBest || !ties.PreemptiveRescues.Contains(priorBest));
+                if (score > best || preferRescue)
+                {
+                    best = score;
+                    bestFinished = trial.IsFinished;
+                    chosen = first;
+                }
                 completedCheckpoint?.Invoke(completed.Count);
                 CheckGenerationDeadline();
             }

@@ -46,7 +46,7 @@ public sealed partial class Board
         var result = new List<int>();
         foreach (int candidate in FindPreAtariEscapeMoves(color))
         {
-            if (!Neighbors(candidate).Any(n => cells[n] == color && HasTwoEyes(color, n))) continue;
+            if (!Neighbors(candidate).Any(n => cells[n] == color && HasRecognizedLife(color, n))) continue;
             var trial = Copy();
             if (trial.Play(color, candidate) && trial.HasTwoEyesWithSupport(color, candidate)) result.Add(candidate);
         }
@@ -95,7 +95,7 @@ public sealed partial class Board
             var group = Group(cells, anchor).stones; seen.UnionWith(group);
             // 19路は大連7～32石、または同じ二呼吸点を共有する複数小連の合計7～32石。
             // 別々の連の眼を足さず、二呼吸点の一致と実際の連絡を後段で確認する。
-            if (group.Count > (Size == 19 ? 32 : 6) || HasTwoEyes(color, anchor)) continue;
+            if (group.Count > (Size == 19 ? 32 : 6) || HasRecognizedLife(color, anchor)) continue;
             var liberties = NeighborsOfGroup(anchor).Distinct().Take(3).ToArray();
             if (liberties.Length != 2) continue;
             bool sharedSmallChains = Size == 19 && group.Count < 7;
@@ -106,7 +106,7 @@ public sealed partial class Board
                 {
                     if (cells[other] != color || aggregate.Contains(other)) continue;
                     var otherGroup = Group(cells, other).stones;
-                    if (otherGroup.Count >= 7 || HasTwoEyes(color, other)) continue;
+                    if (otherGroup.Count >= 7 || HasRecognizedLife(color, other)) continue;
                     if (NeighborsOfGroup(other).Distinct().ToHashSet().SetEquals(liberties)) aggregate.UnionWith(otherGroup);
                 }
                 if (aggregate.Count < 7 || aggregate.Count > 32) continue;
@@ -116,7 +116,27 @@ public sealed partial class Board
             else if (group.Count < (Size == 19 ? 7 : 2)) continue;
             var threat = Read(this, anchor, group);
             if (!threat.forced || threat.cutoff) continue;
-            foreach (int candidate in liberties)
+            var candidates = liberties.AsEnumerable();
+            if (Size == 9)
+            {
+                // 隣接する相手石のアタリを利用して、新しい呼吸点を作る。
+                var opponentChains = new HashSet<int>();
+                var countercapturePoints = new HashSet<int>();
+                foreach (int opponent in group.SelectMany(Neighbors))
+                {
+                    if (cells[opponent] != 3 - color || opponentChains.Contains(opponent)) continue;
+                    var chain = Group(cells, opponent).stones;
+                    opponentChains.UnionWith(chain);
+                    var opponentLiberties = NeighborsOfGroup(opponent).Distinct().Take(3).ToArray();
+                    if (opponentLiberties.Length != 2) continue;
+                    int shared = opponentLiberties.Count(liberties.Contains);
+                    if (shared == 1) countercapturePoints.Add(opponentLiberties.Single(p => !liberties.Contains(p)));
+                    // 呼吸点を共有しない場合は隣接する一石だけを候補にし、下の読みで確認する。
+                    if (shared == 0 && chain.Count == 1) countercapturePoints.UnionWith(opponentLiberties);
+                }
+                candidates = candidates.Concat(countercapturePoints.Order());
+            }
+            foreach (int candidate in candidates)
             {
                 var after = Clone(this);
                 if (!after.Play(color, candidate) || after.cells[anchor] != color
@@ -185,7 +205,7 @@ public sealed partial class Board
                 if (Size == 19 && group.Count is >= 7 and <= 32
                     && trial.NeighborsOfGroup(p).Distinct().Take(3).Count() == 2
                     && trial.cells.Count(c => c == 3 - color) == cells.Count(c => c == 3 - color)
-                    && !trial.HasTwoEyes(color, p) && RescueStillCaptured(trial, p, group)) continue;
+                    && !trial.HasRecognizedLife(color, p) && RescueStillCaptured(trial, p, group)) continue;
                 result[candidate] = Math.Max(result.GetValueOrDefault(candidate), group.Count);
             }
         }
@@ -244,16 +264,21 @@ public sealed partial class Board
     // 捕獲・アタリ・眼形成・連絡を除外し、打切りは不明として元の順位を保つ。
     internal bool ShouldDeferFutileExtension(int color, int point)
     {
-        if (Size != 9 || cells[point] != 0 || Neighbors(point).Any(p => cells[p] == 0)) return false;
+        if (Size != 9 || cells[point] != 0) return false;
         var adjacent = Neighbors(point).Where(p => cells[p] == color).ToArray();
         if (adjacent.Length == 0) return false;
         var group = Group(cells, adjacent[0]).stones;
+        var liberties = NeighborsOfGroup(adjacent[0]).ToArray();
+        if (!researchUseFixedContinuationPolicy && group.Count >= 7 && liberties.Length == 5)
+            return adjacent.All(group.Contains) && ShouldDeferLargeLibertyReduction(color, point, liberties);
         if (group.Count < 2 || adjacent.Any(p => !group.Contains(p))
-            || NeighborsOfGroup(adjacent[0]).Count() != 3 || FormsSinglePointEye(color, point)) return false;
+            || liberties.Length != 3 || FormsSinglePointEye(color, point)
+            || Neighbors(point).Any(p => cells[p] == 0
+                && (researchUseFixedContinuationPolicy || !liberties.Contains(p)))) return false;
         Board Clone(Board b) { var copy = b.Copy(); copy.history.UnionWith(b.history); return copy; }
         var after = Clone(this);
         if (!after.Play(color, point) || after.cells.Count(c => c == 3 - color) != cells.Count(c => c == 3 - color)
-            || after.NeighborsOfGroup(point).Count() != 2 || after.HasTwoEyes(color, point)
+            || after.NeighborsOfGroup(point).Count() != 2 || after.HasRecognizedLife(color, point)
             || after.Neighbors(point).Any(p => after.cells[p] == 3 - color && after.NeighborsOfGroup(p).Count() == 1)) return false;
         var original = after.Group(after.cells, point).stones;
         int nodes = 0;
@@ -278,6 +303,57 @@ public sealed partial class Board
         }
         return Captured(after, 3 - color, 3);
     }
+    // 五呼吸点の大連の呼吸点を自分で一つ減らす手を、相手の最大四着手まで読む。
+    // 攻めは呼吸点、防御はパスを含む全合法手。読み切れない場合は評価を変更しない。
+    private bool ShouldDeferLargeLibertyReduction(int color, int point, int[] liberties)
+    {
+        if (FormsSinglePointEye(color, point)) return false;
+        var after = Copy();
+        if (!after.Play(color, point)
+            || after.cells.Count(c => c == 3 - color) != cells.Count(c => c == 3 - color)
+            || !after.NeighborsOfGroup(point).ToHashSet().SetEquals(liberties.Where(p => p != point))
+            || after.HasRecognizedLife(color, point)
+            || after.Neighbors(point).Any(p => after.cells[p] == 3 - color && after.NeighborsOfGroup(p).Count() == 1))
+            return false;
+
+        int nodes = 0;
+        bool incomplete = false;
+        bool ForcedCapture(Board board, int side, int remaining)
+        {
+            CheckGenerationDeadline();
+            if (++nodes > 4096)
+            {
+                incomplete = true;
+                return false;
+            }
+            if (board.cells[point] != color) return true;
+            if (remaining == 0 || board.IsFinished) return false;
+            if (side != color)
+            {
+                var attacks = board.NeighborsOfGroup(point).Distinct().ToArray();
+                if (attacks.Length > (remaining + 1) / 2) return false;
+                foreach (int attack in attacks)
+                {
+                    var next = board.Copy();
+                    if (next.Play(side, attack) && ForcedCapture(next, color, remaining - 1)) return true;
+                    if (incomplete) return false;
+                }
+                return false;
+            }
+
+            // 呼吸点が足りる局面では、パスで先に捕獲を否定できる。
+            foreach (int? defense in Enumerable.Range(0, cells.Length).Select(p => (int?)p).Prepend(null))
+            {
+                var next = board.Copy();
+                if (next.Play(color, defense) && !ForcedCapture(next, 3 - color, remaining - 1)) return false;
+                if (incomplete) return false;
+            }
+            return true;
+        }
+
+        return ForcedCapture(after, 3 - color, 7) && !incomplete;
+    }
+
     // 戦術#4の限定読み: 1石を取らせ、同じ点で2石以上を安全に取り返す。
     internal bool HasSafeSnapback(int color, int point, IReadOnlySet<string> seen)
     {

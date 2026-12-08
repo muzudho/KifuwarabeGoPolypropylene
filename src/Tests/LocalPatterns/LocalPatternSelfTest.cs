@@ -202,6 +202,23 @@ internal static class LocalPatternSelfTest
             var preparation = Replay(eyePreparationHistory);
             check(!preparation.ShouldDeferFutileExtension(color, Map(12)), "two-eye preparation D2 retained");
         }
+        // CGOS 1710760の白66手。D4で大連の呼吸点を一つ減らすと、黒D5・B5から取られる。
+        int[] libertyReductionHistory =
+        [
+            50, 29, 31, 33, 48, 21, 22, 32, 43, 58, 57, 38, 34,
+            47, 59, 56, 13, 49, 66, 64, 1, 20, 65, 10, 2, 15,
+            25, 24, 40, 67, 42, 70, 68, 76, 61, 69, 60, 77, 73,
+            16, 55, 46, 63, 19, 12, 5, 17, 4, 14, 6, 41, 9,
+            27, 0, 45, 3, 11, 53, 62, 52, 44, 71, 75, 78, 36
+        ];
+        var libertyReduction = new Board(9) { EnforceResearchMoveLimit = false, EnableResearchContinuation = true };
+        for (int i = 0; i < libertyReductionHistory.Length; i++)
+            check(libertyReduction.Play(i % 2 + 1, libertyReductionHistory[i]), "large liberty reduction history legal");
+        string libertyReductionRoot = libertyReduction.PositionKey;
+        check(libertyReduction.ShouldDeferFutileExtension(2, 30), "captured D4 liberty reduction deferred");
+        check(libertyReduction.PositionKey == libertyReductionRoot, "large liberty reading preserves root");
+        check(libertyReduction.Generate(2) == 7, "H1 preserves the fifth liberty instead of D4");
+
         (int color, int? point)[] twoLibRescueHistory = [(1, 29), (2, 50), (1, 33), (2, 32), (1, 47), (2, 24), (1, 21), (2, 23), (1, 39), (2, 58), (1, 22), (2, 42), (1, 34), (2, 66), (1, 56), (2, 43), (1, 60), (2, 68), (1, 51), (2, 13), (1, 64), (2, 69), (1, 15), (2, 14), (1, 25), (2, 16), (1, 37), (2, 12), (1, 10), (2, 11), (1, 70), (2, 52), (1, 61), (2, 79), (1, 0), (2, 40), (1, 6), (2, 17), (1, 5), (2, 19), (1, 4), (2, 20), (1, 30), (2, 28), (1, 3), (2, 2), (1, 36), (2, 7), (1, 27), (2, 18), (1, 54), (2, 65), (1, 72), (2, 74), (1, 76), (2, 59), (1, 75), (2, 67), (1, 31), (2, 48), (1, 38), (2, 73), (1, 57), (2, 55), (1, 49), (2, 63)];
         (int color, int? point)[] competingAtariHistory = [(1, 48), (2, 29), (1, 33), (2, 51), (1, 41), (2, 21), (1, 50), (2, 31), (1, 60), (2, 23), (1, 24), (2, 38), (1, 47), (2, 42), (1, 43), (2, 52), (1, 61), (2, 53), (1, 46), (2, 57), (1, 32), (2, 22), (1, 58), (2, 56), (1, 64), (2, 15), (1, 16), (2, 14), (1, 55), (2, 67), (1, 68), (2, 4), (1, 25), (2, 8), (1, 37), (2, 7), (1, 28), (2, 10), (1, 6), (2, 5), (1, 44), (2, 12), (1, 19), (2, 0), (1, 39), (2, 20), (1, 40), (2, 2), (1, 17)];
         // 二呼吸点救出の正例と、別のアタリ救出を先に残す競合例を検証する。

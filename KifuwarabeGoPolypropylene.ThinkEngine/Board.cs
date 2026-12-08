@@ -17,7 +17,11 @@ public sealed partial class Board(int size)
     private readonly List<TacticApplication> tacticApplications = new();
     public IReadOnlyList<TacticApplication> TacticApplications => tacticApplications.AsReadOnly();
     private readonly Dictionary<string, string> failedCandidates = new();
-    private static string Key(int[] position) => string.Concat(position.Select(c => (char)('0' + c)));
+    private static string Key(int[] position) => string.Create(position.Length, position, static (key, cells) =>
+    {
+        for (int point = 0; point < key.Length; point++)
+            key[point] = (char)('0' + cells[point]);
+    });
     [ThreadStatic] private static long? generationDeadline;
     private int? bestTimedMove;
     private int[]? bestTimedRank;
@@ -63,7 +67,9 @@ public sealed partial class Board(int size)
             }
         return (stones, liberty);
     }
-    public bool Play(int color, int? point)
+    public bool Play(int color, int? point) => Play(color, point, recordResearchHistory: true);
+
+    private bool Play(int color, int? point, bool recordResearchHistory)
     {
         if (color is not (1 or 2) || ReachedMoveLimit) return false;
         if (point is null) { previous = (int[])cells.Clone(); ConsecutivePasses++; MoveCount++; return true; }
@@ -81,7 +87,7 @@ public sealed partial class Board(int size)
         if (!Group(next, p).liberty || (previous is not null && next.SequenceEqual(previous))) return false;
         int capturedCount = cells.Count(c => c == 3 - color) - next.Count(c => c == 3 - color);
         if (color == 1) BlackPrisoners += capturedCount; else WhitePrisoners += capturedCount;
-        if (Size == 9 && capturedCount > 0)
+        if (recordResearchHistory && Size == 9 && capturedCount > 0)
         {
             var marks = researchCapturedOwners is null ? new sbyte[cells.Length] : (sbyte[])researchCapturedOwners.Clone();
             for (int q = 0; q < cells.Length; q++)
@@ -93,7 +99,7 @@ public sealed partial class Board(int size)
         cells = next;
         ConsecutivePasses = 0;
         MoveCount++;
-        history.Add(Key(cells));
+        if (recordResearchHistory) history.Add(Key(cells));
         return true;
     }
 

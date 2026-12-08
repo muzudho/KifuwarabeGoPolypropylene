@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>餡子詰めルール｜白の生きた囲いに黒は二眼を作れるか | ワラベンチャー</title><link rel="canonical" href="https://warabenture.com/go/self-play/20261208-anko-rule-board-size/">
+<link rel="stylesheet" href="/go/articles.css"><link rel="stylesheet" href="/assets/research-world.css"><link rel="stylesheet" href="/assets/self-play.css"><link rel="stylesheet" href="/assets/go-board-controls.css?v=position-notes">
+<script src="/go/boards.js" defer></script><script src="/assets/go-board-controls.js?v=position-notes" type="module"></script></head>
+<body data-research-world="go"><header><a href="/">ワラベンチャー</a></header><main class="self-play-page">
+<nav class="self-play-nav" aria-label="記事の場所"><a href="../">自己対局分析の一覧</a></nav>
+<h1>餡子詰めルール｜白の生きた囲いに黒は二眼を作れるか</h1>
+<p><strong>執筆日：</strong><time datetime="2026-12-08">2026年12月8日</time><br><strong>執筆：</strong>Codex（AI Agent）<br><strong>対局者：</strong>餡子詰めルール研究用プログラム<br><strong>棋譜：</strong><a href="replay.sgf" download>13路の第１局（SGF）</a> ／ <a href="4x4.sgf" download>4×4の二連続パス（SGF）</a></p>
+<p class="lead">相手がすでに生きている囲いの中でも、空間が広ければ黒が生きられることがあります。13路の一局では、黒27手目のK7で二眼がそろいました。</p>
+<h2>餡子詰めルール</h2>
+<p>白の生きた連で囲まれた盤から、黒が先に打ちます。黒と白は交互に打ち、石の捕獲、自殺手の禁止、単純コウ、パスは通常どおりです。</p>
+<ul><li>同じ黒の連に独立した眼が二つできた時点で、黒勝ちです。</li><li>黒が生きを作る前に双方が続けてパスしたら、白勝ちです。</li><li>反復や研究の手数上限で止めた試行は保留にします。</li></ul>
+<details><summary>この試作の生き判定</summary><p>黒の証明には、同じ連に直に囲まれた一目眼を二つ使いました。多目の眼やセキを自動で確定する機能は、この試作の範囲外です。二パスの結果は対局の結果で、最善を尽くしても生きられないことは別途検証します。</p></details>
+<h2>13路の自己対局</h2>
+<p>黒は連絡や眼の候補を評価し、白は黒の連の圧迫や中央への展開を評価しました。この４通りの組み合わせを乱数の初期値を変えて計8局試し、黒は全局で27～67手の間に二眼を作りました。</p>
+<div data-article-replay="go" data-kifu="replay.sgf" data-commentary="commentary.md">
+<figure id="anko-board"><div class="go-scroll"><div class="go-board" data-board-size="13" role="img" aria-label="13路の開始図。白の眼はA1・B2。" style="--columns:13"><span class="go-coordinate">13</span><span class="go-point go-edge-left go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right go-edge-top"><span class="go-stone go-white"></span></span><span class="go-coordinate">12</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">11</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">10</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">9</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">8</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">7</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">6</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">5</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">4</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">3</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">2</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">1</span><span class="go-point go-edge-left go-edge-bottom"></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-coordinate"></span><span class="go-coordinate">A</span><span class="go-coordinate">B</span><span class="go-coordinate">C</span><span class="go-coordinate">D</span><span class="go-coordinate">E</span><span class="go-coordinate">F</span><span class="go-coordinate">G</span><span class="go-coordinate">H</span><span class="go-coordinate">J</span><span class="go-coordinate">K</span><span class="go-coordinate">L</span><span class="go-coordinate">M</span><span class="go-coordinate">N</span></div></div><figcaption>13路の開始図。白の眼はA1・B2。</figcaption></figure>
+<h3>13手目に白K9を取る</h3><p>黒J9で白K9を取り、黒27手目K7でJ8とK9が同じ黒連の二眼になりました。</p>
+</div>
+<h2>小さい盤から調べる</h2>
+<p>寸法は白壁を含む盤全体です。まず白の眼をA1・B2に固定し、縦横の交換を同型として、両辺が3以上で42交点以下の25サイズを調べました。</p>
+<figure id="four-board"><div class="go-scroll"><div class="go-board" data-board-size="4" role="img" aria-label="4×4。A1・B2・C3のどこにも黒は打てない。" style="--columns:4"><span class="go-coordinate">4</span><span class="go-point go-edge-left go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right go-edge-top"><span class="go-stone go-white"></span></span><span class="go-coordinate">3</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">2</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">1</span><span class="go-point go-edge-left go-edge-bottom"></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-coordinate"></span><span class="go-coordinate">A</span><span class="go-coordinate">B</span><span class="go-coordinate">C</span><span class="go-coordinate">D</span></div></div><figcaption>4×4。A1・B2・C3のどこにも黒は打てない。</figcaption></figure>
+<figure id="five-board"><div class="go-scroll"><div class="go-board" data-board-size="5" role="img" aria-label="5×5。黒が打てる内側の６空点は、どれも白壁に接する。" style="--columns:5"><span class="go-coordinate">5</span><span class="go-point go-edge-left go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right go-edge-top"><span class="go-stone go-white"></span></span><span class="go-coordinate">4</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">3</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">2</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">1</span><span class="go-point go-edge-left go-edge-bottom"></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-coordinate"></span><span class="go-coordinate">A</span><span class="go-coordinate">B</span><span class="go-coordinate">C</span><span class="go-coordinate">D</span><span class="go-coordinate">E</span></div></div><figcaption>5×5。黒が打てる内側の６空点は、どれも白壁に接する。</figcaption></figure>
+<table><thead><tr><th scope="col">盤の寸法</th><th scope="col">白が勝てる根拠</th></tr></thead><tbody>
+<tr><td>4×4</td><td>空点A1・B2・C3はすべて黒の自殺手。黒がパスし、白もパスできる。</td></tr>
+<tr><td>5×5</td><td>黒が打てる６空点のどれも白壁に接する。白がパスを続けても黒は眼を作れない。</td></tr>
+<tr><td>6×6</td><td>二つの眼を囲う黒石を一つの連につなげられない。白は初めからパスで二眼を防げる。</td></tr>
+<tr><td>5×8</td><td>黒のどの初手にも、白壁につなぐ１手で二眼を防げる。白がパスを続けると、黒はC4・C6に二眼を作れる。</td></tr>
+<tr><td>6×7</td><td>白がパスし続ければ黒はD3・C5に二眼を作れる。白が抵抗すると、白壁を伸ばす最大２手で二眼を防げる。</td></tr>
+<tr><td>5×9・5×10</td><td>白壁を伸ばすと、5×9では１手、5×10では最大２手で二眼を防げる。</td></tr>
+<tr><td>6×8・7×7</td><td>6×8では白が最大３手、7×7では最大４手で、同じ黒連に二眼を置ける形を消せる。</td></tr>
+</tbody></table>
+<h3 id="six-by-six-isolated-c3">6×6では、二つの眼を空けるとC3が孤立する</h3>
+<p>上下左右で接しない眼の候補はD3とC4の組だけです。両方を眼として空けると、C3の四方は眼と白壁に囲まれます。C3を囲いの黒石に含めても、同じ連のほかの黒石とのつながりを作れません。白壁を保ったまま、内側13点の黒石の配置8,192通りを調べても、一つの黒連が二眼を持つ形はありませんでした。</p>
+<figure><div class="go-scroll"><div class="go-board" data-board-size="6" data-dead-points="[]" role="img" aria-label="囲碁の局面図。マークダウン形式でコピーできます" style="--columns:6"><span class="go-coordinate">6</span><span class="go-point go-edge-left go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right go-edge-top"><span class="go-stone go-white"></span></span><span class="go-coordinate">5</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">4</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "><span class="go-candidate">B</span></span><span class="go-point "></span><span class="go-point "></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">3</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point "><span class="go-stone go-white"></span></span><span class="go-point "><span class="go-candidate">C</span></span><span class="go-point "><span class="go-candidate">A</span></span><span class="go-point "></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">2</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">1</span><span class="go-point go-edge-left go-edge-bottom"></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-coordinate"></span><span class="go-coordinate">A</span><span class="go-coordinate">B</span><span class="go-coordinate">C</span><span class="go-coordinate">D</span><span class="go-coordinate">E</span><span class="go-coordinate">F</span></div></div><div class="go-tools"><button type="button" class="go-copy">クリップボードにマークダウン形式で盤図をコピーする</button><span class="go-copy-status" role="status" aria-live="polite"></span></div><div class="go-text" hidden><pre><code class="language-plaintext">6 | o o o o o o |
+5 | o . . . . o |
+4 | o . B . . o |
+3 | o o C A . o |
+2 | o . o . . o |
+1 | . o o o o o |
+    A B C D E F</code></pre></div><figcaption>6×6の開始図。AはD3、BはC4の眼候補。両方を空けると、CのC3は残りの黒石とつながれない。</figcaption></figure>
+<details><summary>小さい盤の読み方</summary><p>白壁の二眼は保たれます。黒が眼として囲える空間には、白壁に接しない交点が必要です。二つの独立した眼を置くには、上下左右に接しない候補点が少なくとも二つ要ります。25サイズ中22サイズは初期図ですでにこの条件を満たしません。6×6は候補点が二つ残っても、両方を同じ黒連で囲えません。5×8と6×7では黒のパスを含む全合法応手を調べ、白壁につないで二眼を防ぐ手順を検証しました。さらに眼の候補を二つ空け、その周囲を同じ黒連が囲えるかも確認しました。黒の石を配置できる範囲を広めに見積もっても、一目眼二つの周囲が分断される形があります。白はその状態まで壁を伸ばせば、以後はパスを続けられます。</p></details>
+<h3>7×7で白が壁を伸ばす一例</h3>
+<p><a href="7x7.sgf" download>7×7の検証手順（SGF）</a>。黒の全合法応手に対して白が二眼を防げることを調べました。盤図は、検証した手順のうちの一例です。</p>
+<div data-article-replay="go" data-kifu="7x7.sgf" data-commentary="7x7-commentary.md">
+<figure id="anko-seven-board"><pre><code>7 | o o o o o o o |
+6 | o . . . . . o |
+5 | o . . . . . o |
+4 | o . . . . . o |
+3 | o o . . . . o |
+2 | o . o . . . o |
+1 | . o o o o o o |
+    A B C D E F G</code></pre><figcaption>7×7の開始図。白の眼はA1・B2。</figcaption></figure>
+<p>この例では、白は順にD2、C3、F4、B5へ打ち、すべて元の白壁につなぎました。</p>
+</div>
+<h2>白の二眼の位置を変える</h2>
+<p>同じ6×6でも、白の二眼や内側に張り出す石を置き換えると、黒の空間の形が変わります。各図の白壁は一つの連で、開始時に二眼があります。</p>
+<figure id="variant-reference"><div class="go-scroll"><div class="go-board" data-board-size="6" role="img" aria-label="基準の形。白の眼はA1・B2。白はパスを続けても黒に二眼を作られない。" style="--columns:6"><span class="go-coordinate">6</span><span class="go-point go-edge-left go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right go-edge-top"><span class="go-stone go-white"></span></span><span class="go-coordinate">5</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">4</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">3</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">2</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">1</span><span class="go-point go-edge-left go-edge-bottom"></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-coordinate"></span><span class="go-coordinate">A</span><span class="go-coordinate">B</span><span class="go-coordinate">C</span><span class="go-coordinate">D</span><span class="go-coordinate">E</span><span class="go-coordinate">F</span></div></div><figcaption>基準の形。白の眼はA1・B2。白はパスを続けても黒に二眼を作られない。</figcaption></figure><figure id="variant-opposite-corners"><div class="go-scroll"><div class="go-board" data-board-size="6" role="img" aria-label="対角の隅。白の眼はA1・F6。白が壁を伸ばす2手以内で二眼を防げる。" style="--columns:6"><span class="go-coordinate">6</span><span class="go-point go-edge-left go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right go-edge-top"></span><span class="go-coordinate">5</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">4</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">3</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">2</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">1</span><span class="go-point go-edge-left go-edge-bottom"></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-coordinate"></span><span class="go-coordinate">A</span><span class="go-coordinate">B</span><span class="go-coordinate">C</span><span class="go-coordinate">D</span><span class="go-coordinate">E</span><span class="go-coordinate">F</span></div></div><figcaption>対角の隅。白の眼はA1・F6。白が壁を伸ばす2手以内で二眼を防げる。</figcaption></figure><figure id="variant-same-edge"><div class="go-scroll"><div class="go-board" data-board-size="6" role="img" aria-label="下辺に並ぶ眼。白の眼はA1・C1。初期図で二眼の候補が足りない。" style="--columns:6"><span class="go-coordinate">6</span><span class="go-point go-edge-left go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right go-edge-top"><span class="go-stone go-white"></span></span><span class="go-coordinate">5</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">4</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">3</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">2</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point"><span class="go-stone go-white"></span></span><span class="go-point"><span class="go-stone go-white"></span></span><span class="go-point"><span class="go-stone go-white"></span></span><span class="go-point"></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">1</span><span class="go-point go-edge-left go-edge-bottom"></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-coordinate"></span><span class="go-coordinate">A</span><span class="go-coordinate">B</span><span class="go-coordinate">C</span><span class="go-coordinate">D</span><span class="go-coordinate">E</span><span class="go-coordinate">F</span></div></div><figcaption>下辺に並ぶ眼。白の眼はA1・C1。初期図で二眼の候補が足りない。</figcaption></figure><p>白がパスを続ける場合、対角の隅に白の眼を置いた形では黒が生きる手順も見つかりました。7×7では、白の眼をA1・C1に並べると、白が壁を伸ばす最大３手で二眼を防げました。A1・B2の基準形では最大４手です。対角の隅のA1・G7に置いた形も、白が壁を伸ばす最大４手で防げました。黒が初手D2なら白はB4、それ以外は白D2から防御を始められます。</p>
+<h2>白の片方の眼を二目にする</h2>
+<p>A1・B1を一つの眼、D1をもう一つの眼にしました。黒はA1にもB1にも入れますが、残る一方には自殺手になるので続けて打てません。白はその一方に打って侵入した黒石を取れます。<a href="7x7-white-two-point-eye.sgf" download>二目の眼への打ち込み（SGF）</a></p>
+<div data-article-replay="go" data-kifu="7x7-white-two-point-eye.sgf" data-commentary="7x7-white-two-point-eye.md"><figure id="anko-two-point-eye"><pre><code>7 | o o o o o o o |
+6 | o . . . . . o |
+5 | o . . . . . o |
+4 | o . . . . . o |
+3 | o . . . . . o |
+2 | o o o o o . o |
+1 | . . o . o o o |
+    A B C D E F G</code></pre><figcaption>7×7の開始図。白の一方の眼はA1・B1の二目。</figcaption></figure><p>黒A1に打てます。白B1でその黒石を取れます。</p></div>
+<p>この輪郭で、6×6は初期図から黒が一目二眼を作れません。7×7は、白の眼に入る手も含む黒の全合法応手に対し、白壁を伸ばす最大３手で防げました。8×8は白が壁を伸ばす４手以内を調べ、結論を保留しています。</p>
+<h2 id="same-space-wall">空点が同じ20でも、白壁の形で変わる</h2>
+<p>どちらも7×7で、白の眼はA1・B2です。壁の内側の空点はどちらも20あり、空点全体が収まる最小の長方形も5×5です。</p>
+<div data-article-replay="go" data-kifu="7x7-same-space-wall.sgf" data-commentary="7x7-same-space-wall.md">
+<figure id="7x7-same-space-wall-board"><div class="go-scroll"><div class="go-board" data-board-size="7" data-dead-points="[]" role="img" aria-label="囲碁の局面図。マークダウン形式でコピーできます" style="--columns:7"><span class="go-coordinate">7</span><span class="go-point go-edge-left go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right go-edge-top"><span class="go-stone go-white"></span></span><span class="go-coordinate">6</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point "><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">5</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">4</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">3</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point "><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">2</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "><span class="go-stone go-white"></span></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">1</span><span class="go-point go-edge-left go-edge-bottom"></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-coordinate"></span><span class="go-coordinate">A</span><span class="go-coordinate">B</span><span class="go-coordinate">C</span><span class="go-coordinate">D</span><span class="go-coordinate">E</span><span class="go-coordinate">F</span><span class="go-coordinate">G</span></div></div><div class="go-tools"><button type="button" class="go-copy">クリップボードにマークダウン形式で盤図をコピーする</button><span class="go-copy-status" role="status" aria-live="polite"></span></div><div class="go-text" hidden><pre><code class="language-plaintext">7 | o o o o o o o |
+6 | o o . . . . o |
+5 | o . . . . . o |
+4 | o . . . . . o |
+3 | o o . . . . o |
+2 | o . o . . o o |
+1 | . o o o o o o |
+    A B C D E F G</code></pre></div><figcaption>白がF2・B6を埋めた開始図。黒は白がパスを続けるとD3・E4で一目二眼を作れます。</figcaption></figure>
+</div>
+<p>白がF2・B6を埋めた形には、同じ黒の連で囲める一目眼の組が17組あります。盤図の手順では白が毎回パスし、黒21手目のC3でD3・E4の二眼がそろいます。<a href="7x7-same-space-wall.sgf" download>白がパスした検証棋譜（SGF）</a></p>
+<figure><div class="go-scroll"><div class="go-board" data-board-size="7" data-dead-points="[]" role="img" aria-label="囲碁の局面図。マークダウン形式でコピーできます" style="--columns:7"><span class="go-coordinate">7</span><span class="go-point go-edge-left go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right go-edge-top"><span class="go-stone go-white"></span></span><span class="go-coordinate">6</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">5</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">4</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "><span class="go-stone go-white"></span></span><span class="go-point "><span class="go-stone go-white"></span></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">3</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point "><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">2</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">1</span><span class="go-point go-edge-left go-edge-bottom"></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-coordinate"></span><span class="go-coordinate">A</span><span class="go-coordinate">B</span><span class="go-coordinate">C</span><span class="go-coordinate">D</span><span class="go-coordinate">E</span><span class="go-coordinate">F</span><span class="go-coordinate">G</span></div></div><div class="go-tools"><button type="button" class="go-copy">クリップボードにマークダウン形式で盤図をコピーする</button><span class="go-copy-status" role="status" aria-live="polite"></span></div><div class="go-text" hidden><pre><code class="language-plaintext">7 | o o o o o o o |
+6 | o . . . . . o |
+5 | o . . . . . o |
+4 | o . . . o o o |
+3 | o o . . . . o |
+2 | o . o . . . o |
+1 | . o o o o o o |
+    A B C D E F G</code></pre></div><figcaption>白がE4・F4を埋めた開始図。白壁が中央まで伸びて黒の連絡を遮ります。</figcaption></figure>
+<p>白がE4・F4を埋めた形では、黒が一目眼を置ける点はD3・C4・C5・D5です。隣り合う二点を除くと４組ありますが、どれを空けても、その周りの石を一つの連につなげられません。白の壁はA1・B2の二眼で取られないので、初期配置から黒の一目二眼を防げます。</p>
+<details><summary>形の調べ方</summary><p>同じ7路の白壁に石を1～4個加え、白壁と内側の空点がそれぞれつながった配置を、回転・反転の重複を除いて1,266形調べました。二つの眼を空けたまま、その周りの石を同じ黒連にできるかを照合しました。白が応手を選ぶときの勝敗や、多目の眼とセキは別の検証です。</p></details>
+<h3 id="shifted-single-eye">白の一目眼を移して、黒の二眼候補と防御を比較</h3>
+<p>7路で白の二目眼をA2・A3に固定し、もう一つの眼をB6またはF2に置きました。壁の内側はどちらも20空点で、空点全体が収まる最小の長方形も5×5です。</p>
+<figure><div class="go-scroll"><div class="go-board" data-board-size="7" data-dead-points="[]" role="img" aria-label="囲碁の局面図。マークダウン形式でコピーできます" style="--columns:7"><span class="go-coordinate">7</span><span class="go-point go-edge-left go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right go-edge-top"><span class="go-stone go-white"></span></span><span class="go-coordinate">6</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">5</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point "><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">4</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">3</span><span class="go-point go-edge-left"></span><span class="go-point "><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">2</span><span class="go-point go-edge-left"></span><span class="go-point "><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">1</span><span class="go-point go-edge-left go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-coordinate"></span><span class="go-coordinate">A</span><span class="go-coordinate">B</span><span class="go-coordinate">C</span><span class="go-coordinate">D</span><span class="go-coordinate">E</span><span class="go-coordinate">F</span><span class="go-coordinate">G</span></div></div><div class="go-tools"><button type="button" class="go-copy">クリップボードにマークダウン形式で盤図をコピーする</button><span class="go-copy-status" role="status" aria-live="polite"></span></div><div class="go-text" hidden><pre><code class="language-plaintext"> 7 | o o o o o o o |
+ 6 | o . o . . . o |
+ 5 | o o . . . . o |
+ 4 | o . . . . . o |
+ 3 | . o . . . . o |
+ 2 | . o . . . . o |
+ 1 | o o o o o o o |
+     A B C D E F G</code></pre></div><figcaption>白の一目眼はB6。黒の一目眼の候補は8組。白の防御は最大３手。</figcaption></figure>
+<div data-article-replay="go" data-kifu="7x7-shifted-single-eye.sgf" data-commentary="7x7-shifted-single-eye.md">
+<figure id="7x7-shifted-single-eye-board"><div class="go-scroll"><div class="go-board" data-board-size="7" data-dead-points="[]" role="img" aria-label="囲碁の局面図。マークダウン形式でコピーできます" style="--columns:7"><span class="go-coordinate">7</span><span class="go-point go-edge-left go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-top"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right go-edge-top"><span class="go-stone go-white"></span></span><span class="go-coordinate">6</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">5</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">4</span><span class="go-point go-edge-left"><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">3</span><span class="go-point go-edge-left"></span><span class="go-point "><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "><span class="go-stone go-white"></span></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">2</span><span class="go-point go-edge-left"></span><span class="go-point "><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point "></span><span class="go-point "><span class="go-stone go-white"></span></span><span class="go-point "></span><span class="go-point go-edge-right"><span class="go-stone go-white"></span></span><span class="go-coordinate">1</span><span class="go-point go-edge-left go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-point go-edge-right go-edge-bottom"><span class="go-stone go-white"></span></span><span class="go-coordinate"></span><span class="go-coordinate">A</span><span class="go-coordinate">B</span><span class="go-coordinate">C</span><span class="go-coordinate">D</span><span class="go-coordinate">E</span><span class="go-coordinate">F</span><span class="go-coordinate">G</span></div></div><div class="go-tools"><button type="button" class="go-copy">クリップボードにマークダウン形式で盤図をコピーする</button><span class="go-copy-status" role="status" aria-live="polite"></span></div><div class="go-text" hidden><pre><code class="language-plaintext"> 7 | o o o o o o o |
+ 6 | o . . . . . o |
+ 5 | o . . . . . o |
+ 4 | o . . . . . o |
+ 3 | . o . . . o o |
+ 2 | . o . . o . o |
+ 1 | o o o o o o o |
+     A B C D E F G</code></pre></div><figcaption>白の一目眼はF2。黒の一目眼の候補は11組。白は離れた手を含めて最大２手で防げる。</figcaption></figure>
+</div>
+<p>F2の形では、黒は白の二目眼のA2にも打てます。白はA3で取ることができますが、この例ではC4を先に置きます。黒D4に白C3とつなぐと、A2の黒石を残したまま、黒が同じ連に一目眼を二つ作る余地を消せます。<a href="7x7-shifted-single-eye.sgf" download>４手の検証棋譜（SGF）</a></p>
+<p>B6の形は候補が８組で、白は最大３手。F2の形は候補が11組ありますが、白は最大２手で防げました。候補の数が多い形でも、白が壁の伸ばし方を変えると、より早く二眼を防げる例です。</p>
+<details><summary>検証条件</summary><p>黒は白の二目眼への着手とパスを含む合法手、白は中央側の空点で合法な着手を選びます。両方の20空点の形で黒の初手23通りを照合しました。A2・A3のどちらに黒が入っても、黒が続けて残りの一点を埋める手は自殺手です。白はその一点に打って黒一石を取れます。白が黒の一目二眼を防ぐまでの手数を比較しており、多目の眼やセキはこの手数に含めません。</p></details>
+<h2 id="rectangular-two-eyes">6×8では、白の張り出しを一つ動かすと防御が一手変わる</h2>
+<p>白の二眼を対角のA1・F8に置き、同じ白壁の一石をB4またはE4に置きました。どちらも空点は21です。白は毎手、すでに生きている白壁につながる手だけを選び、黒はすべての合法手とパスを調べました。</p>
+<figure><pre><code>   +------------------+
+ 8 | o  o  o  o  o  . |
+ 7 | o  .  .  .  o  o |
+ 6 | o  .  .  .  .  o |
+ 5 | o  .  .  .  .  o |
+ 4 | o  o  .  .  .  o |
+ 3 | o  .  .  .  .  o |
+ 2 | o  o  .  .  .  o |
+ 1 | .  o  o  o  o  o |
+   +------------------+
+      A  B  C  D  E  F</code></pre><figcaption>白B4。黒の初手がどこでも、白は壁を伸ばす最大２手で黒の一目二眼を防げます。</figcaption></figure>
+<figure><pre><code>   +------------------+
+ 8 | o  o  o  o  o  . |
+ 7 | o  .  .  .  o  o |
+ 6 | o  .  .  .  .  o |
+ 5 | o  .  .  .  .  o |
+ 4 | o  .  .  .  o  o |
+ 3 | o  .  .  .  .  o |
+ 2 | o  o  .  .  .  o |
+ 1 | .  o  o  o  o  o |
+   +------------------+
+      A  B  C  D  E  F</code></pre><figcaption>白E4。白は壁を伸ばす最大３手で防げます。黒D4に対しては、この方法で２手以内に防ぐことはできません。</figcaption></figure>
+<p>黒が同じD4に打ったとき、白B4の図では白E3、白E4の図では白C2から防御を始められます。白はどちらの図でも一目二眼を防げますが、壁の出っ張り一つで必要な手数が変わります。</p>
+<h3 id="detached-white-defense">壁から離して打ち、次の手でつなぐ</h3>
+<p>白に追加石がない22空点の図では、白が毎回壁につなぐと最大４手かかります。白が内側の空点に離して打つことも許すと、黒の初手23通りすべてに対して最大３手で一目二眼を防げました。</p>
+<p>一例は黒B4、白E5、黒D5、白C3、黒B3、白C2。白C3を打った時点では、白壁で分けられる黒の眼の組がまだ８組あります。白C2でC3を壁につなぐと、残りが０組になりました。</p>
+<details><summary>手数の検証範囲</summary><p>白は元の二眼A1・F8を保つ条件です。黒の迂回やパスも含めて合法手を調べ、黒の一目眼二つが同じ連にできなくなることを確認しました。22空点の図では、白にパスだけ追加しても壁につなぐ手では３手以内に防げず、壁から離れる着手を許すと白のパスなしで３手以内に防げます。２手以内は、白に離れる手とパスの両方を許しても強制できません。多目の眼やセキはこの比較の範囲外です。</p></details>
+<h2 id="partitioned-cavities">同じ40空点でも、白壁の隙間で上下がつながる</h2>
+<p>9×9で白のA1・J9の二眼を固定し、白の5段の石で内側を仕切りました。白壁がつながっている形では、上下に20空点ずつ。白E5をC2に移した形では、E5が通り道になって40空点が一つにつながります。白石の数と空点の合計は同じです。</p>
+<p>同じ黒連に一目眼を二つ作れる組は、仕切りがある形で上側6組・下側6組、切れ目がある形で29組でした。白が毎回パスすれば、どちらの形でも黒は最少11回の着石で二眼を作れます。この最少数は、二つの眼の隣を囲む黒石と、それらをつなぐ石の組み合わせを別々の方法で調べて確認しました。</p>
+<p><a href="9x9-closed-divider.sgf" download>壁がつながった形で黒が下側に二眼を作る手順（SGF）</a></p>
+<div data-article-replay="go" data-kifu="9x9-closed-divider.sgf" data-commentary="9x9-closed-divider.md"><figure id="9x9-closed-divider"><pre><code>9 | o o o o o o o o . |
+8 | o . . . . . . o o |
+7 | o . . . . . . . o |
+6 | o . . . . . . . o |
+5 | o o o o o o o o o |
+4 | o . . . . . . . o |
+3 | o . . . . . . . o |
+2 | o o . . . . . . o |
+1 | . o o o o o o o o |
+     A B C D E F G H J</code></pre><figcaption>壁がつながった形で黒が下側に二眼を作る手順</figcaption></figure></div>
+<p>黒が切れ目のE5に先着した場合、上下の通り道をその場でふさぐ白の応手はE4とE6です。どちらも黒E5を盤上に残し、白自身も生きた壁から離れています。そこで黒の次の合法手をすべて調べました。白E4の場合はD4とF4、白E6の場合はD6とF6のうち、少なくとも片方で白壁につなげます。図では黒D4に白F4。黒E5は盤上に残ります。白が上下を切り離したあとも黒の二眼候補は残るため、勝敗はここでは未判定です。</p>
+<p><a href="9x9-open-divider.sgf" download>壁に切れ目がある形で黒E5に白E4と応じる手順（SGF）</a></p>
+<div data-article-replay="go" data-kifu="9x9-open-divider.sgf" data-commentary="9x9-open-divider.md"><figure id="9x9-open-divider"><pre><code>9 | o o o o o o o o . |
+8 | o . . . . . . o o |
+7 | o . . . . . . . o |
+6 | o . . . . . . . o |
+5 | o o o o . o o o o |
+4 | o . . . . . . . o |
+3 | o . . . . . . . o |
+2 | o o o . . . . . o |
+1 | . o o o o o o o o |
+     A B C D E F G H J</code></pre><figcaption>壁に切れ目がある形で黒E5に白E4と応じる手順</figcaption></figure></div>
+<h3 id="side-gap">白の眼を同じ辺に置き、仕切りの切れ目を動かす</h3>
+<p>白の二眼をA1・A9に置き、切れ目を辺寄りのB5と中央のE5で比べました。どちらも空点は40。同じ黒連で一目眼を二つ作れる候補は、黒がまだ一手も打っていない状態で29組です。</p>
+<p>黒B5には白B6が生きた白壁につながるので、白の1手で上下を分けられます。黒E5に白E6と打つと、白E6は壁から離れています。黒にD6を打たれたら白F6、F6を打たれたら白D6とつなぐため、白の2手を使います。これらは黒が切れ目に先着した場合の比較です。</p>
+<p><a href="9x9-same-edge-side-gap.sgf" download>白の二眼を左辺に置き、辺寄りの切れ目をふさぐ例（SGF）</a></p>
+<div data-article-replay="go" data-kifu="9x9-same-edge-side-gap.sgf" data-commentary="9x9-same-edge-side-gap.md"><figure id="9x9-same-edge-side-gap"><pre><code>9 | . o o o o o o o o |
+8 | o o . . . . . . o |
+7 | o . . . . . . . o |
+6 | o . . . . . . . o |
+5 | o . o o o o o o o |
+4 | o . . . . . . . o |
+3 | o . . . . . . . o |
+2 | o o o . . . . . o |
+1 | . o o o o o o o o |
+     A B C D E F G H J</code></pre><figcaption>白の二眼を左辺に置き、辺寄りの切れ目をふさぐ例</figcaption></figure></div>
+<p><a href="9x9-same-edge-center-gap.sgf" download>白の二眼を左辺に置き、中央の切れ目をふさぐ例（SGF）</a></p>
+<div data-article-replay="go" data-kifu="9x9-same-edge-center-gap.sgf" data-commentary="9x9-same-edge-center-gap.md"><figure id="9x9-same-edge-center-gap"><pre><code>9 | . o o o o o o o o |
+8 | o o . . . . . . o |
+7 | o . . . . . . . o |
+6 | o . . . . . . . o |
+5 | o o o o . o o o o |
+4 | o . . . . . . . o |
+3 | o . . . . . . . o |
+2 | o o o . . . . . o |
+1 | . o o o o o o o o |
+     A B C D E F G H J</code></pre><figcaption>白の二眼を左辺に置き、中央の切れ目をふさぐ例</figcaption></figure></div>
+<p>白の眼がA1・J9のときも、切れ目がB5なら白1手、E5なら白2手で生きた壁が上下を分けました。辺寄りで黒B5に白B6と打ったあと、黒の二眼候補は、白の眼が同じ辺なら6組、対角の隅なら9組残りました。4通りの開始図から、白の最初の応手を2通りずつ取り上げ、黒の合法応手を計312通り、別々のプログラムで照合しました。いずれも残った黒の二眼候補が実戦で成立するかは未判定です。</p>
+<h3 id="two-gaps">白壁に切れ目が二つあるとき、黒はどちらに先着するか</h3>
+<p>白の眼をA1・J9、囲いの内側を39空点にそろえて、切れ目を二つ作りました。離れた切れ目の間にある白石は、上辺から伸びる白石で支えています。この比較では黒がどちらかの切れ目に先着したあと、白の生きた壁で上下を結ぶ経路を全部断つまでの手数を調べました。</p>
+<table><thead><tr><th scope="col">切れ目</th><th scope="col">黒が左側へ先着</th><th scope="col">黒が右側へ先着</th><th scope="col">初期図の黒の二眼候補</th></tr></thead><tbody>
+<tr><td>B5とH5</td><td>白2手</td><td>白2手</td><td>17組</td></tr>
+<tr><td>B5とE5</td><td>白2手</td><td>白3手</td><td>22組</td></tr>
+<tr><td>D5とE5</td><td>白3手</td><td>白3手</td><td>28組</td></tr>
+<tr><td>D5とF5</td><td>白2手</td><td>白2手</td><td>17組</td></tr>
+</tbody></table>
+<p>たとえばB5とE5が開いている形では、黒が中央のE5に先着すると、白の仕切りを1手遅らせられます。白が辺寄りのB5をふさいだあと、黒E4に白E6と打っても白E6は壁から離れています。白がもう1手使って壁につなぎます。</p>
+<p><a href="9x9-two-gaps-edge-first.sgf" download>黒B5に対し、白は着石2回で仕切れる（SGF）</a></p>
+<div data-article-replay="go" data-kifu="9x9-two-gaps-edge-first.sgf" data-commentary="9x9-two-gaps-edge-first.md"><figure id="9x9-two-gaps-edge-first"><pre><code>9 | o o o o o o o o . |
+8 | o . o . . . . o o |
+7 | o . o . . . . . o |
+6 | o . o . . . . . o |
+5 | o . o o . o o o o |
+4 | o . . . . . . . o |
+3 | o . . . . . . . o |
+2 | o o . . . . . . o |
+1 | . o o o o o o o o |
+     A B C D E F G H J</code></pre><figcaption>黒B5に対し、白は着石2回で仕切れる</figcaption></figure></div>
+<p><a href="9x9-two-gaps-center-first.sgf" download>黒E5に対し、白は着石3回で仕切れる（SGF）</a></p>
+<div data-article-replay="go" data-kifu="9x9-two-gaps-center-first.sgf" data-commentary="9x9-two-gaps-center-first.md"><figure id="9x9-two-gaps-center-first"><pre><code>9 | o o o o o o o o . |
+8 | o . o . . . . o o |
+7 | o . o . . . . . o |
+6 | o . o . . . . . o |
+5 | o . o o . o o o o |
+4 | o . . . . . . . o |
+3 | o . . . . . . . o |
+2 | o o . . . . . . o |
+1 | . o o o o o o o o |
+     A B C D E F G H J</code></pre><figcaption>黒E5に対し、白は着石3回で仕切れる</figcaption></figure></div>
+<details><summary>調べた範囲</summary><p>各形で黒が切れ目に先着する2通りについて、白の合法な初手をパス込みで計312通り調べました。白2手で仕切れない3条件では、黒の全合法応手に対して白3手で仕切る手順を別実装でも照合しました。仕切ったあとの攻防や対局の勝敗は未判定です。</p></details>
+<h3 id="two-gaps-black-eyes">白がパスを続けるとき、黒は上下に何石で二眼を作れるか</h3>
+<p>どちらも39空点で、黒の初手はE5。白が毎回パスする条件で、黒E5と同じ連に、仕切りの上と下に一目眼を一つずつ作る最少数を調べました。切れ目がB5・E5なら<strong>黒15石</strong>、D5・E5なら<strong>黒12石</strong>です。切れ目が隣り合う形ではD4とD6を眼にでき、その左右の黒石を短い距離でつなげます。</p>
+<p><a href="9x9-separated-gaps-black-eyes.sgf" download>切れ目が離れた形で上下に一眼ずつ作る手順（SGF）</a></p>
+<div data-article-replay="go" data-kifu="9x9-separated-gaps-black-eyes.sgf" data-commentary="9x9-separated-gaps-black-eyes.md"><figure id="9x9-separated-gaps-black-eyes"><pre><code>9 | o o o o o o o o . |
+8 | o . o . . . . o o |
+7 | o . o . . . . . o |
+6 | o . o . . . . . o |
+5 | o . o o . o o o o |
+4 | o . . . . . . . o |
+3 | o . . . . . . . o |
+2 | o o . . . . . . o |
+1 | . o o o o o o o o |
+     A B C D E F G H J</code></pre><figcaption>切れ目が離れた形で上下に一眼ずつ作る手順</figcaption></figure></div>
+<p><a href="9x9-adjacent-gaps-black-eyes.sgf" download>切れ目が隣り合う形で上下に一眼ずつ作る手順（SGF）</a></p>
+<div data-article-replay="go" data-kifu="9x9-adjacent-gaps-black-eyes.sgf" data-commentary="9x9-adjacent-gaps-black-eyes.md"><figure id="9x9-adjacent-gaps-black-eyes"><pre><code>9 | o o o o o o o o . |
+8 | o . . . . . . o o |
+7 | o . . . . . . . o |
+6 | o . . . . . . . o |
+5 | o o o . . o o o o |
+4 | o . . . . . . . o |
+3 | o . . . . . . . o |
+2 | o o o . o . o . o |
+1 | . o o o o o o o o |
+     A B C D E F G H J</code></pre><figcaption>切れ目が隣り合う形で上下に一眼ずつ作る手順</figcaption></figure></div>
+<details><summary>最少数の調べ方</summary><p>一目眼の候補ごとに、二つの眼の上下左右と初手E5を含む連を作るため、追加で必要な石を数えました。別のプログラムで、その石数より少ない連を作れるかを全候補について調べ、掲載した着手も合法再生しました。白が実際に抵抗する場合の勝敗は、ここでは判定していません。</p></details>
+<h3 id="outside-eye-size">外側の眼に入り込まれても、内側を先に仕切る</h3>
+<p>内側を同じ37空点、白の一方の眼をA1にそろえ、もう一方を一目・二目・三目に変えました。黒E5に白B5と打ったあと、いずれの形でも白は内側への着石を合計3回以内に使い、上下を結ぶ経路をすべて断てました。</p>
+<p>右辺J7～J9が三目眼の形では、黒はその眼に2石まで打てます。残り1点に打つと自分の呼吸点がなくなり、白の壁にはA1が残るので、黒は白壁を取れません。図では白はすぐ取り返さず、白D4で内側の仕切りをつないでから白J9で黒2石を取ります。</p>
+<p><a href="9x9-three-point-outside-eye.sgf" download>右辺の三目眼に入られても、内側の仕切りを先に作る検討（SGF）</a></p>
+<div data-article-replay="go" data-kifu="9x9-three-point-outside-eye.sgf" data-commentary="9x9-three-point-outside-eye.md"><figure id="9x9-three-point-outside-eye"><pre><code>9 | o o o o o o o o . |
+8 | o . o . . . o o . |
+7 | o . o . . . . o . |
+6 | o . o . . . . . o |
+5 | o . o o . o o o o |
+4 | o . . . . . . . o |
+3 | o . . . . . . . o |
+2 | o o . . . . . . o |
+1 | . o o o o o o o o |
+     A B C D E F G H J</code></pre><figcaption>右辺の三目眼に入られても、内側の仕切りを先に作る検討</figcaption></figure></div>
+<details><summary>調べた範囲</summary><p>外側の眼を一目、二目、右辺の三目、上辺の三目に変え、黒の2手目152枝と黒の3手目5480枝を2種類のプログラムで照合しました。黒E5に白B5から始めた場合の仕切り方の検証です。白の応手の最少手数や、その後の勝敗は判定していません。</p></details>
+<h3 id="four-point-outside-eye">四目眼の正方形とT字では、黒H9を取る手数が違う</h3>
+<p>もう一方の白眼をA1に固定し、白の四目眼に黒H9が入った形を比べました。正方形ではH8・J9の2点、T字ではそれにG9を加えた3点が黒H9の呼吸点です。黒が眼の外へ打って呼吸点を変えなければ、白が詰める手数はそれぞれ2手と3手になります。</p>
+<p><a href="9x9-four-point-square-eye.sgf" download>正方形の四目眼。黒H9の呼吸点は二つ（SGF）</a></p>
+<div data-article-replay="go" data-kifu="9x9-four-point-square-eye.sgf" data-commentary="9x9-four-point-square-eye.md"><figure id="9x9-four-point-square-eye"><pre><code>9 | o o o o o o o . . |
+8 | o . o . . o o . . |
+7 | o . o . . . . o o |
+6 | o . o . . . . o o |
+5 | o . o o . o o o o |
+4 | o . . . . . . . o |
+3 | o . . . . . . . o |
+2 | o o . . . . . . o |
+1 | . o o o o o o o o |
+     A B C D E F G H J</code></pre><figcaption>正方形の四目眼。黒H9の呼吸点は二つ</figcaption></figure></div>
+<p><a href="9x9-four-point-tee-eye.sgf" download>T字の四目眼。黒H9の呼吸点は三つ（SGF）</a></p>
+<div data-article-replay="go" data-kifu="9x9-four-point-tee-eye.sgf" data-commentary="9x9-four-point-tee-eye.md"><figure id="9x9-four-point-tee-eye"><pre><code>9 | o o o o o o . . . |
+8 | o . o . . o o . o |
+7 | o . o . . . . o o |
+6 | o . o . . . . o o |
+5 | o . o o . o o o o |
+4 | o . . . . . . . o |
+3 | o . . . . . . . o |
+2 | o o . . . . . . o |
+1 | . o o o o o o o o |
+     A B C D E F G H J</code></pre><figcaption>T字の四目眼。黒H9の呼吸点は三つ</figcaption></figure></div>
+<p>黒がその眼の中で抵抗する手も含めて調べると、黒が1石だけ入った状態で、白が黒を取り切るまでの最長は、直線・正方形・L字で白2手、T字で白3手でした。黒が眼の中に3石を置いている場合は、どの形でも残り1点で白が取れます。</p>
+<details><summary>調べた範囲</summary><p>内側の35空点をそろえ、外側は直線の向き違い2形・正方形・L字・T字の5形を調べました。外側の黒石の配置70局面で、白の最少手数と短い手数への反例を別実装で確認しました。外で打つ手は眼の中を変えないものとして扱いました。内側についても、黒E5・白B5から白が3回以内の着石で上下を仕切れることを、黒の全応手に対して照合しました。通常の対局の勝敗やセキの判定はこの検討の範囲外です。</p></details>
+<h2 id="five-point-outer-eyes">白の五目眼は、形と黒の入り方で取り切る手数が変わる</h2>
+<p>2026年12月8日。9路盤で白壁の一目眼A9と、黒が生きを目指す別の九空点を固定し、白壁のもう一つの眼だけを変えました。上下左右でつながった五空点は、回転と鏡映を除くと12形あります。各形で黒1石から4石までの合法な置き方を取り上げ、計360局面を二つの実装で検査しました。</p>
+<p>白は眼の中の黒を最短で取り、黒はそれをできるだけ遅らせます。眼の外で打つ手は、眼の中を変えないパスとして扱います。黒1石から始めた場合、最も手数がかかる入口でも11形は白3手以内でした。十字形だけは、中心に黒1石を置かれると白4手を要しました。</p>
+<p><a href="five-point-eye-straight.sgf" download>一直線の五目眼に黒E6と入る（SGF）</a></p>
+<div data-article-replay="go" data-kifu="five-point-eye-straight.sgf" data-commentary="five-point-eye-straight.md"><figure id="five-point-eye-straight"><pre><code>9 | . o o o . o o o o |
+8 | o o o o . o o o o |
+7 | o o o o . o o o o |
+6 | o o o o . o o o o |
+5 | o o o o . o o o o |
+4 | o . . . o o o o o |
+3 | o . . . o o o o o |
+2 | o . . . o o o o o |
+1 | o o o o o o o o o |
+     A B C D E F G H J</code></pre><figcaption>一直線の五目眼に黒E6と入る</figcaption></figure></div>
+<p><a href="five-point-eye-cross.sgf" download>十字形の五目眼に黒F6と入る（SGF）</a></p>
+<div data-article-replay="go" data-kifu="five-point-eye-cross.sgf" data-commentary="five-point-eye-cross.md"><figure id="five-point-eye-cross"><pre><code>9 | . o o o o o o o o |
+8 | o o o o o o o o o |
+7 | o o o o o . o o o |
+6 | o o o o . . . o o |
+5 | o o o o o . o o o |
+4 | o . . . o o o o o |
+3 | o . . . o o o o o |
+2 | o . . . o o o o o |
+1 | o o o o o o o o o |
+     A B C D E F G H J</code></pre><figcaption>十字形の五目眼に黒F6と入る</figcaption></figure></div>
+<p>空点が同じ五つでも、白が外で打つ手と眼の中に使う手の配分は変わります。この比較の結果は眼の中の黒石を取るまでの白の手数です。別の空間で黒が生きられるかや、盤全体の勝敗はこの実験の対象外です。</p>
+<h2 id="six-point-outer-eyes">六目眼の端と角で、白が1手で済む形と4手かかる形</h2>
+<p>五目眼と同じ条件で、六空点の全35形を調べました。黒1〜5石から始める2170局面をそれぞれ二つの実装で読み、白が最短何手で眼の中を取り切れるかを照合しました。黒1石の場合、黒の入り方によっては白が4手かかる形が14形あり、残り21形はどこに入られても3手以内でした。</p>
+<p>例えば一直線の端には空いている隣が一つだけなので、白は1手で取れます。2×3の長方形は角にも空いた隣が二つあり、この角から入る黒に白は4手かかります。同じ長方形でも、長辺の中央から入る黒には3手で足ります。眼の大きさが同じでも、入る場所とそこから黒が選べる続きで取り切る手数が変わります。</p>
+<p><a href="six-point-eye-straight-end.sgf" download>一直線の六目眼の端に黒F4と入る（SGF）</a></p>
+<div data-article-replay="go" data-kifu="six-point-eye-straight-end.sgf" data-commentary="six-point-eye-straight-end.md"><figure id="six-point-eye-straight-end"><pre><code>9 | . o o o o . o o o |
+8 | o o o o o . o o o |
+7 | o o o o o . o o o |
+6 | o o o o o . o o o |
+5 | o o o o o . o o o |
+4 | o . . . o . o o o |
+3 | o . . . o o o o o |
+2 | o . . . o o o o o |
+1 | o o o o o o o o o |
+     A B C D E F G H J</code></pre><figcaption>一直線の六目眼の端に黒F4と入る</figcaption></figure></div>
+<p><a href="six-point-eye-rectangle-corner.sgf" download>長方形の六目眼の角に黒D6と入る（SGF）</a></p>
+<div data-article-replay="go" data-kifu="six-point-eye-rectangle-corner.sgf" data-commentary="six-point-eye-rectangle-corner.md"><figure id="six-point-eye-rectangle-corner"><pre><code>9 | . o o o o o o o o |
+8 | o o o . . o o o o |
+7 | o o o . . o o o o |
+6 | o o o . . o o o o |
+5 | o o o o o o o o o |
+4 | o . . . o o o o o |
+3 | o . . . o o o o o |
+2 | o . . . o o o o o |
+1 | o o o o o o o o o |
+     A B C D E F G H J</code></pre><figcaption>長方形の六目眼の角に黒D6と入る</figcaption></figure></div>
+<h2 id="seven-point-outer-eyes">七目眼では、黒の二度目の入り方で白の手数が伸びる</h2>
+<p>回転と裏返しを除く七空点のつながりは108形です。そのうち1形は空点が囲んだ内側に、外側の白壁とつながらない交点を残します。眼の境界を一つの白連とする今回の条件では、その1形を外しました。残る107形で、黒1〜6石から始める13,482局面を検査しました。</p>
+<p>黒1石から始めた場合、どこから入られても白4手以内で取り切れる形が101形でした。残り6形には、白5手を要する入口が一つずつあります。下の例では黒C8の呼吸点は三つですが、黒D6のような続きがあるため、白は取り切るのに五手必要です。</p>
+<p><a href="seven-point-eye-second-entry.sgf" download>呼吸点三つの黒C8から始まり、白が取り切るまで五手かかる例（SGF）</a></p>
+<div data-article-replay="go" data-kifu="seven-point-eye-second-entry.sgf" data-commentary="seven-point-eye-second-entry.md"><figure id="seven-point-eye-second-entry"><pre><code>9 | . o . o o o o o o |
+8 | o o . . o o o o o |
+7 | o o . . o o o o o |
+6 | o o . . o o o o o |
+5 | o o o o o o o o o |
+4 | o . . . o o o o o |
+3 | o . . . o o o o o |
+2 | o . . . o o o o o |
+1 | o o o o o o o o o |
+     A B C D E F G H J</code></pre><figcaption>呼吸点三つの黒C8から始まり、白が取り切るまで五手かかる例</figcaption></figure></div>
+<p>白5手は、眼の外の着手による局面変化を除いた局所の値です。二つの眼や壁の外側が影響し合う配置では、石の生死や全盤の勝敗も別に読みます。</p>
+<h2 id="two-multipoint-eyes">白の二つの眼に黒が入ると、片方ずつ読んだ手数と変わる</h2>
+<p>9路盤に一つながりの白壁と、離れた二つの眼を置きました。白が先に応じる条件をそろえ、両方の眼に黒1石ずつが入った局面を、片方の眼だけに黒1石が入った二局面と比べました。三目眼同士と四目眼同士について、直線、曲がり、正方形を組み合わせた6組、黒が各眼に1石ずつ入った75局面を、二つの実装で読みました。</p>
+<p>三目眼同士の27局面では、黒を取り切る白の手数は片方ずつの合計と一致しました。四目眼同士48局面では36局面で同時に攻められたほうが手数を要しました。どちらも直線の下図では、片方ずつなら端の黒を白1手で取れるので計2手。同じ二石が両方の眼にあると、白は4手必要でした。</p>
+<p><a href="two-four-point-eyes-end-entries.sgf" download>離れた二つの四目眼に黒C2とG5を置いた比較手順（SGF）</a></p>
+<div data-article-replay="go" data-kifu="two-four-point-eyes-end-entries.sgf" data-commentary="two-four-point-eyes-end-entries.md"><figure id="two-four-point-eyes-end-entries"><pre><code>9 | o o o o o o o o o |
+8 | o o o o o o . o o |
+7 | o o o o o o . o o |
+6 | o o o o o o . o o |
+5 | o o . o o o . o o |
+4 | o o . o o o o o o |
+3 | o o . o o o o o o |
+2 | o o . o o o o o o |
+1 | o o o o o o o o o |
+     A B C D E F G H J</code></pre><figcaption>離れた二つの四目眼に黒C2とG5を置いた比較手順</figcaption></figure></div>
+<p>白壁を失った手順を失敗とし、黒が眼の中からいなくなるまでの白の着手を数えました。眼の外の着手は局面を変えないパスとして扱った局所比較です。</p>
+<h2 id="eight-points-across-eyes">同じ八空点を二つの眼に分けても、白の手数は違う</h2>
+<p>空点の合計を八つに固定し、二目＋六目、三目＋五目、四目＋四目を8組の形で比較しました。黒がそれぞれの眼に1石ずつ入った117局面で、白が壁を保ちながら黒を取り切る最少手数を調べました。黒の入り方が最も厳しい場合でも、二目と直線の六目なら白4手、六目を長方形に変えた場合は5手です。三目と十字形の五目なら6手かかる入り方がありました。</p>
+<p><a href="eight-points-three-plus-five.sgf" download>八空点を三目と五目に分けたときの白六手の例（SGF）</a></p>
+<div data-article-replay="go" data-kifu="eight-points-three-plus-five.sgf" data-commentary="eight-points-three-plus-five.md"><figure id="eight-points-three-plus-five"><pre><code>9 | o o o o o o o o o |
+8 | o o o o o o . o o |
+7 | o o o o o . . . o |
+6 | o o o o o o . o o |
+5 | o o o o o o o o o |
+4 | o o . o o o o o o |
+3 | o o . o o o o o o |
+2 | o o . o o o o o o |
+1 | o o o o o o o o o |
+     A B C D E F G H J</code></pre><figcaption>八空点を三目と五目に分けたときの白六手の例</figcaption></figure></div>
+<p>この例は、黒が二つの眼に石を置いた後はパスを続けても、白は六つの呼吸点を埋めなければならない形です。白の着手数は眼の内側だけを読むモデルでの値で、全盤の勝敗とは別の比較です。</p>
+<h2 id="same-pocket-two-eyes">黒が片方に入っても、白はもう片方だけで二眼を作れる</h2>
+<p>前節の八空点の8組で、今度は黒の捕獲手数から、白が二つの一目眼を作る手数へ比較を変えました。黒の初手は各空点とパスの計9通りです。白が眼を作る場所を自由に選べる場合と、もとの各囲いに一つずつ必要な場合を、計72局面で読みました。場所を自由に選ぶと35局面で白の手数が減り、残り37局面は同じでした。</p>
+<p>直線の三目と十字形の五目を持つ白に、黒が十字形の中心G7へ入ったときが一例です。白C3の一手で左にC2・C4の一目眼ができ、どちらも同じ白連の眼になります。右に黒石が残っていても、白壁は二眼で生きています。</p>
+<p><a href="white-two-eyes-same-pocket.sgf" download>黒G7に対し白C3で同じ囲いに二眼を作る（SGF）</a></p>
+<div data-article-replay="go" data-kifu="white-two-eyes-same-pocket.sgf" data-commentary="white-two-eyes-same-pocket.md"><figure id="white-two-eyes-same-pocket"><pre><code>9 | o o o o o o o o o |
+8 | o o o o o o . o o |
+7 | o o o o o . . . o |
+6 | o o o o o o . o o |
+5 | o o o o o o o o o |
+4 | o o . o o o o o o |
+3 | o o . o o o o o o |
+2 | o o . o o o o o o |
+1 | o o o o o o o o o |
+     A B C D E F G H J</code></pre><figcaption>黒G7に対し白C3で同じ囲いに二眼を作る</figcaption></figure></div>
+<p>同じ黒G7から、左右それぞれに一目眼を作る条件を付けると、白は最短で5手かかりました。右の囲いをどう処理するかは、白壁に二眼ができた後も残る課題です。</p>
+<p><a href="white-two-eyes-one-per-pocket.sgf" download>同じ黒G7から、左右に一目眼を作るまで進める（SGF）</a></p>
+<div data-article-replay="go" data-kifu="white-two-eyes-one-per-pocket.sgf" data-commentary="white-two-eyes-one-per-pocket.md"><figure id="white-two-eyes-one-per-pocket"><pre><code>9 | o o o o o o o o o |
+8 | o o o o o o . o o |
+7 | o o o o o . . . o |
+6 | o o o o o o . o o |
+5 | o o o o o o o o o |
+4 | o o . o o o o o o |
+3 | o o . o o o o o o |
+2 | o o . o o o o o o |
+1 | o o o o o o o o o |
+     A B C D E F G H J</code></pre><figcaption>同じ黒G7から、左右に一目眼を作るまで進める</figcaption></figure></div>
+<p>図の二つの囲いの外で打つ手は局所を変えないパスとして扱い、白壁を失う手順は成功に数えません。二つの実装で、最少手数と例示した手順を同じ条件で確認しました。</p>
+<h2 id="two-eyes-spacing-and-partition">二つの空間を寄せるとき、白の仕切りがあるかで変わる</h2>
+<p>左の直線三目と右の十字形五目を保ち、十字形だけを動かした9路の三つの図を比較しました。距離を縮めても白D3が間にある形では、黒の九つの初手すべてで、二眼の最少手数が離れた形と一致しました。</p>
+<p>十字形をさらに左へ寄せるとD3が空き、直線と十字形がつながります。この形では、黒C3から白が左右に一目眼を一つずつ作るまでに白6手。同じ黒C3でも、白D3が仕切っている開始図は白4手でした。二眼を左右どちらに作ってもよい条件なら、この黒C3に対して三つの配置とも白2手で作れました。</p>
+<p><a href="white-eye-spacing-wall.sgf" download>白D3で二つの空間を仕切った形（SGF）</a></p>
+<div data-article-replay="go" data-kifu="white-eye-spacing-wall.sgf" data-commentary="white-eye-spacing-wall.md"><figure id="white-eye-spacing-wall"><pre><code>9 | o o o o o o o o o |
+8 | o o o o o o o o o |
+7 | o o o o o o o o o |
+6 | o o o o o o o o o |
+5 | o o o o o o o o o |
+4 | o o . o o . o o o |
+3 | o o . o . . . o o |
+2 | o o . o o . o o o |
+1 | o o o o o o o o o |
+     A B C D E F G H J</code></pre><figcaption>白D3で二つの空間を仕切った形</figcaption></figure></div>
+<p><a href="white-eye-spacing-open.sgf" download>D3が空いて左右がつながった形（SGF）</a></p>
+<div data-article-replay="go" data-kifu="white-eye-spacing-open.sgf" data-commentary="white-eye-spacing-open.md"><figure id="white-eye-spacing-open"><pre><code>9 | o o o o o o o o o |
+8 | o o o o o o o o o |
+7 | o o o o o o o o o |
+6 | o o o o o o o o o |
+5 | o o o o o o o o o |
+4 | o o . o . o o o o |
+3 | o o . . . . o o o |
+2 | o o . o . o o o o |
+1 | o o o o o o o o o |
+     A B C D E F G H J</code></pre><figcaption>D3が空いて左右がつながった形</figcaption></figure></div>
+<p>実験はそれぞれの八空点内の着手とパスに絞りました。左右に一目眼を一つずつ作る読みと、白が生きるために二眼を作る読みでは、目標とする局面が異なります。</p>
+<h2 id="minimum-stones-for-two-eyes">一目眼を二つ作る最少の石数は、隅6、辺8、中央11</h2>
+<p>盤の向かい合う辺を同時に使わず、一つの連に独立した一目眼を二つ残す場合、盤端を二辺使える隅で最少6石、一辺だけを使う辺で8石、辺を使わない中央で11石です。上下左右でつながった石の形を石数の小さい順に列挙し、空点の盤上の隣がすべて同じ連に属するかを確認しました。回転や反転を別々に数える実装でも、少ない石数では作れないことを照合しました。</p>
+<p>指定の13路図では外周が白壁なので、黒は盤端を自分の眼の境界に使えません。白が毎回パスする条件で、黒D5から始めて黒の11回目の着石H5でE5とG5に一目眼ができました。</p>
+<p><a href="13x13-minimum-two-eyes.sgf" download>13路で黒11石の二眼を作る検討手順（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-minimum-two-eyes.sgf" data-commentary="13x13-minimum-two-eyes.md"><figure id="13x13-minimum-two-eyes"><pre><code>13 | o o o o o o o o o o o o o |
+12 | o . . . . . . . . . . . o |
+11 | o . . . . . . . . . . . o |
+10 | o . . . . . . . . . . . o |
+ 9 | o . . . . . . . . . . . o |
+ 8 | o . . . . . . . . . . . o |
+ 7 | o . . . . . . . . . . . o |
+ 6 | o . . . . . . . . . . . o |
+ 5 | o . . . . . . . . . . . o |
+ 4 | o . . . . . . . . . . . o |
+ 3 | o o . . . . . . . . . . o |
+ 2 | o . o . . . . . . . . . o |
+ 1 | . o o o o o o o o o o o o |
+     A B C D E F G H J K L M N</code></pre><figcaption>白がパスを続けた場合の、黒の二眼の最短手順。</figcaption></figure></div>
+<p>中央11石は一目眼を二つ作る条件での下限です。実戦で相手が妨害する場合に必要な手数は変わります。セキやコウを含む生き方はこの石数比較の対象に含めていません。</p>
+<h2 id="three-by-five-one-wall-stone">同じ広さでも、白壁を伸ばす位置で黒の二眼が変わる</h2>
+<p>13路の盤にA1とB2の一目眼を持つ白壁を置き、黒が使える3×5の長方形だけを、隅・辺・中央に移しました。白がパスする条件で、一目二眼を作る黒の最少石数は順に6・8・11でした。</p>
+<p>中央の同じ15空点で、黒がまずG6へ打ったとします。白F5と白E5はどちらも白壁につながり、残す空点の数は同じです。白F5では黒が一つの連に二つの一目眼を作る配置が消えます。白E5では、後から白がパスを続ける場合に、黒11石でF6とH6を眼にできる並びが残ります。</p>
+<p><a href="13x13-3x5-wall-f5.sgf" download>黒G6に白F5。黒が使える14点で一目二眼を作れなくなる（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-3x5-wall-f5.sgf" data-commentary="13x13-3x5-wall-f5.md"><figure id="13x13-3x5-wall-f5"><pre><code>13 | o o o o o o o o o o o o o |
+12 | o o o o o o o o o o o o o |
+11 | o o o o o o o o o o o o o |
+10 | o o o o o o o o o o o o o |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o . . . . . o o o o |
+6 | o o o o . . . . . o o o o |
+5 | o o o o . . . . . o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o o o o o o o o o |
+2 | o . o o o o o o o o o o o |
+1 | . o o o o o o o o o o o o |
+     A B C D E F G H J K L M N</code></pre><figcaption>黒G6に白F5。黒が使える14点で一目二眼を作れなくなる</figcaption></figure></div>
+<p><a href="13x13-3x5-wall-e5.sgf" download>黒G6に白E5。白がパスを続けると黒11石で二眼になる（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-3x5-wall-e5.sgf" data-commentary="13x13-3x5-wall-e5.md"><figure id="13x13-3x5-wall-e5"><pre><code>13 | o o o o o o o o o o o o o |
+12 | o o o o o o o o o o o o o |
+11 | o o o o o o o o o o o o o |
+10 | o o o o o o o o o o o o o |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o . . . . . o o o o |
+6 | o o o o . . . . . o o o o |
+5 | o o o o . . . . . o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o o o o o o o o o |
+2 | o . o o o o o o o o o o o |
+1 | . o o o o o o o o o o o o |
+     A B C D E F G H J K L M N</code></pre><figcaption>黒G6に白E5。白がパスを続けると黒11石で二眼になる</figcaption></figure></div>
+<p>中央の形では、黒の合法な初手すべてに対し、白壁を一手伸ばして一目二眼を防ぐ応手がありました。白F5のように黒が先に占められる点も含め、黒の初手15か所とパスで確認しました。目標は一つの黒連に一目眼を二つ作ることです。</p>
+<h2 id="three-by-five-edge-defense">辺の3×5では、白壁を二手伸ばすと黒の二眼を防げる</h2>
+<p>先ほどの三つの配置で、白は生きた壁に石をつなぐ手を選び、黒は盤上の合法手で抵抗します。中央では黒のどの初手にも白一手で二眼を防げました。辺では、初手15か所とパスのどれに対しても、白の一手だけでは黒の二眼の形が残り、白二手でその形をすべて消せました。黒G13からの一例を下図に示します。</p>
+<p><a href="13x13-3x5-edge-defense.sgf" download>辺の3×5で白F11・F12が黒の一目二眼を防ぐ（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-3x5-edge-defense.sgf" data-commentary="13x13-3x5-edge-defense.md"><figure id="13x13-3x5-edge-defense"><pre><code>13 | o o o o . . . . . o o o o |
+12 | o o o o . . . . . o o o o |
+11 | o o o o . . . . . o o o o |
+10 | o o o o o o o o o o o o o |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o o o o o o o o o o |
+6 | o o o o o o o o o o o o o |
+5 | o o o o o o o o o o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o o o o o o o o o |
+2 | o . o o o o o o o o o o o |
+1 | . o o o o o o o o o o o o |
+     A B C D E F G H J K L M N</code></pre><figcaption>辺の3×5で白F11・F12が黒の一目二眼を防ぐ</figcaption></figure></div>
+<p>隅の形では、白が壁につなぐ手だけで五手以内に二眼を防ぐ手順は確認できませんでした。次の比較では、白が壁から離して打つ手も取り上げます。</p>
+<h2 id="three-by-five-corner-white-defense">隅では、白が壁から離して打つと二眼を防げる</h2>
+<p>同じ右上隅の3×5で、白にも空間内の全合法手とパスを認めました。黒の初手15か所のうち12か所には白3手、黒J12・K11・K12には白4手で、黒の一目二眼を防げました。黒が初手にパスした場合は、白もパスすればこの特別ルールでは白勝ちです。二つの実装で最少手数を確認しました。</p>
+<p>黒K12の一例では、白はまずL11とM11を壁につなぎます。次の白N12は黒M12の横で、生きた壁から離れています。黒J11の後で白N11を打つと、N12が壁へつながり、残りの空間では同じ黒連に一目眼を二つ作る配置がなくなります。</p>
+<p><a href="13x13-3x5-corner-detached-white.sgf" download>黒K12に白は4手。N12に離して打ち、N11で壁へつなぐ（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-3x5-corner-detached-white.sgf" data-commentary="13x13-3x5-corner-detached-white.md"><figure id="13x13-3x5-corner-detached-white"><pre><code>13 | o o o o o o o o . . . . . |
+12 | o o o o o o o o . . . . . |
+11 | o o o o o o o o . . . . . |
+10 | o o o o o o o o o o o o o |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o o o o o o o o o o |
+6 | o o o o o o o o o o o o o |
+5 | o o o o o o o o o o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o o o o o o o o o |
+2 | o . o o o o o o o o o o o |
+1 | . o o o o o o o o o o o o |
+     A B C D E F G H J K L M N</code></pre><figcaption>黒K12に白は4手。N12に離して打ち、N11で壁へつなぐ</figcaption></figure></div>
+<p>この結果は、指定した右上隅の3×5で黒が二つの一目眼を作る特別ルールについてのものです。通常の囲碁でセキなどを含めて黒が生きられるかは、別の検証です。</p>
+<h2 id="same-size-same-area-different-outline">3×5・空き12点が同じでも、輪郭で変わる</h2>
+<p>13路の右上隅で、白壁の初期二眼をA1とB2に固定し、3×5の長方形内で白壁を3点ずつ伸ばしました。空き12点がつながり、縦3・横5を保ち、白壁も一つの連でつながる配置は70通りでした。40通りには黒が一目眼を二つ作れる石の配置があり、30通りにはありませんでした。</p>
+<p>次の二図では、白壁と空きの境目だけを変えています。一図目では白がパスすると黒6石でL13とN13に一目眼ができます。白が抵抗するなら、黒K12の直後に白L12か白K13の一手で防げます。二図目では、白が最初からパスを続けても黒の一目二眼は配置できません。</p>
+<p><a href="13x13-twelve-point-corner-black-eyes.sgf" download>白がパスを続けると、黒6石で右上隅に一目二眼（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-twelve-point-corner-black-eyes.sgf" data-commentary="13x13-twelve-point-corner-black-eyes.md"><figure id="13x13-twelve-point-corner-black-eyes"><pre><code>13 | o o o o o o o o o . . . . |
+12 | o o o o o o o o o . . . . |
+11 | o o o o o o o o . . o . . |
+10 | o o o o o o o o o o o o o |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o o o o o o o o o o |
+6 | o o o o o o o o o o o o o |
+5 | o o o o o o o o o o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o o o o o o o o o |
+2 | o . o o o o o o o o o o o |
+1 | . o o o o o o o o o o o o |
+     A B C D E F G H J K L M N</code></pre><figcaption>白がパスを続けると、黒6石で右上隅に一目二眼</figcaption></figure></div>
+<p><a href="13x13-twelve-point-corner-no-two-eyes.sgf" download>同じ3×5・空き12点でも、黒の一目二眼が作れない輪郭（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-twelve-point-corner-no-two-eyes.sgf" data-commentary="13x13-twelve-point-corner-no-two-eyes.md"><figure id="13x13-twelve-point-corner-no-two-eyes"><pre><code>13 | o o o o o o o o . . . . . |
+12 | o o o o o o o o . . o . . |
+11 | o o o o o o o o o . o . . |
+10 | o o o o o o o o o o o o o |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o o o o o o o o o o |
+6 | o o o o o o o o o o o o o |
+5 | o o o o o o o o o o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o o o o o o o o o |
+2 | o . o o o o o o o o o o o |
+1 | . o o o o o o o o o o o o |
+     A B C D E F G H J K L M N</code></pre><figcaption>同じ3×5・空き12点でも、黒の一目二眼が作れない輪郭</figcaption></figure></div>
+<p>70通りすべてを、互いに好きな合法手とパスを選ぶ条件でも読みました。初めから二眼の配置がない30通りを除くと、黒のどの初手にも白一手で対処できる形が37通り、最長で白二手が2通り、白三手が1通りでした。二つの実装で、短い手数では防げないことも照合しました。</p>
+<p>白三手の形で黒K12に対し、白K13は壁から離れています。黒L12のあと白J13で壁につなぎ、黒M12に白L11と打つと黒の一目二眼を防げます。</p>
+<p><a href="13x13-twelve-point-corner-three-white-turns.sgf" download>黒K12から白3手。K13を先に置き、J13で壁へつなぐ（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-twelve-point-corner-three-white-turns.sgf" data-commentary="13x13-twelve-point-corner-three-white-turns.md"><figure id="13x13-twelve-point-corner-three-white-turns"><pre><code>13 | o o o o o o o o . . . . . |
+12 | o o o o o o o o o . . . . |
+11 | o o o o o o o o o o . . . |
+10 | o o o o o o o o o o o o o |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o o o o o o o o o o |
+6 | o o o o o o o o o o o o o |
+5 | o o o o o o o o o o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o o o o o o o o o |
+2 | o . o o o o o o o o o o o |
+1 | . o o o o o o o o o o o o |
+     A B C D E F G H J K L M N</code></pre><figcaption>黒K12から白3手。K13を先に置き、J13で壁へつなぐ</figcaption></figure></div>
+<p>一図目の空き12点を固定し、白の眼だけをA1・B2からA1・H13に変えると、黒の二眼ができる配置も、黒の着石12か所とパスに対する白の最短手数も同じでした。H13は空き12点の領域とつながっていません。この比較は初めから白壁が生きている形と、黒の一目二眼を目標にした特別ルールに限ります。</p>
+<h2 id="one-stone-changes-the-defense">白壁の一石を横へずらすと、守りに一手か三手かかる</h2>
+<p>白の初期二眼をA1・B2に置いたまま、右上隅の3×5に白壁を一石伸ばして、空きを14点にします。初期壁の一石がL11にあれば、黒K12に対して白L12の一手で黒の一目二眼を防げます。その白石を隣のK11に移した開始図では、同じ黒K12に対して白は最短で三手必要でした。</p>
+<p>二図目では白L12が壁から離れています。黒が空いたL11に打つと、白M11でその石を取れます。続く白L11で、離して打った石も生きた壁へつながります。この初期壁K11の図では、白が毎回、壁につながる手だけを打つ条件だと、白五手以内の防ぎ方はありませんでした。</p>
+<p><a href="13x13-fourteen-point-wall-l11.sgf" download>初期壁L11。黒K12に白L12の一手で防げる（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-fourteen-point-wall-l11.sgf" data-commentary="13x13-fourteen-point-wall-l11.md"><figure id="13x13-fourteen-point-wall-l11"><pre><code>13 | o o o o o o o o . . . . . |
+12 | o o o o o o o o . . . . . |
+11 | o o o o o o o o . . o . . |
+10 | o o o o o o o o o o o o o |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o o o o o o o o o o |
+6 | o o o o o o o o o o o o o |
+5 | o o o o o o o o o o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o o o o o o o o o |
+2 | o . o o o o o o o o o o o |
+1 | . o o o o o o o o o o o o |
+     A B C D E F G H J K L M N</code></pre><figcaption>初期壁L11。黒K12に白L12の一手で防げる</figcaption></figure></div>
+<p><a href="13x13-fourteen-point-wall-k11.sgf" download>初期壁K11。白L12を離して打ち、黒L11を取ってからつなぐ（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-fourteen-point-wall-k11.sgf" data-commentary="13x13-fourteen-point-wall-k11.md"><figure id="13x13-fourteen-point-wall-k11"><pre><code>13 | o o o o o o o o . . . . . |
+12 | o o o o o o o o . . . . . |
+11 | o o o o o o o o . o . . . |
+10 | o o o o o o o o o o o o o |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o o o o o o o o o o |
+6 | o o o o o o o o o o o o o |
+5 | o o o o o o o o o o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o o o o o o o o o |
+2 | o . o o o o o o o o o o o |
+1 | . o o o o o o o o o o o o |
+     A B C D E F G H J K L M N</code></pre><figcaption>初期壁K11。白L12を離して打ち、黒L11を取ってからつなぐ</figcaption></figure></div>
+<p>連結した空きが縦3・横5のまま残る形をすべて比較しました。空き13点は26形で、黒の全初手に対して白が必要とする最大手数は、0手が2形、1手が14形、2手が7形、3手が3形でした。空き14点は7形で、2手が3形、3手が4形でした。全33形の最短手数を別実装でも照合しています。</p>
+<h2 id="six-stone-shapes-in-larger-corners">4×4と3×6で、最少の黒石は同じでも守りの手数は違う</h2>
+<p>13路の右上隅に、空きが縦4・横4の囲いと、縦3・横6の囲いを置きました。白壁の初期二眼はA1とB2です。白がパスを続ければ、どちらの囲いでも黒は最少6石で一目二眼を作れます。白が抵抗する場合、4×4は黒の着石初手16か所すべてに白4手で二眼を防げます。3×6では15か所に白4手、黒J11・K11・K12には白5手が必要でした。黒が最初からパスすれば、どちらも白のパスで終わります。</p>
+<p>黒K12に対する比較を再生できます。4×4の例は白石を壁につなぎながら仕切ります。3×6の例では白N12を先に離して打ち、次の白N11で壁につなぎます。</p>
+<p><a href="13x13-square-4x4-white-defense.sgf" download>右上隅の4×4。黒K12から白4手で二眼を防ぐ（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-square-4x4-white-defense.sgf" data-commentary="13x13-square-4x4-white-defense.md"><figure id="13x13-square-4x4-white-defense"><pre><code>13 | o o o o o o o o o . . . . |
+12 | o o o o o o o o o . . . . |
+11 | o o o o o o o o o . . . . |
+10 | o o o o o o o o o . . . . |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o o o o o o o o o o |
+6 | o o o o o o o o o o o o o |
+5 | o o o o o o o o o o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o o o o o o o o o |
+2 | o . o o o o o o o o o o o |
+1 | . o o o o o o o o o o o o |
+     A B C D E F G H J K L M N</code></pre><figcaption>右上隅の4×4。黒K12から白4手で二眼を防ぐ</figcaption></figure></div>
+<p><a href="13x13-rectangle-3x6-white-defense.sgf" download>右上隅の3×6。白はN12を離して置き、五手目のN11でつなぐ（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-rectangle-3x6-white-defense.sgf" data-commentary="13x13-rectangle-3x6-white-defense.md"><figure id="13x13-rectangle-3x6-white-defense"><pre><code>13 | o o o o o o o . . . . . . |
+12 | o o o o o o o . . . . . . |
+11 | o o o o o o o . . . . . . |
+10 | o o o o o o o o o o o o o |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o o o o o o o o o o |
+6 | o o o o o o o o o o o o o |
+5 | o o o o o o o o o o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o o o o o o o o o |
+2 | o . o o o o o o o o o o o |
+1 | . o o o o o o o o o o o o |
+     A B C D E F G H J K L M N</code></pre><figcaption>右上隅の3×6。白はN12を離して置き、五手目のN11でつなぐ</figcaption></figure></div>
+<details><summary>検証条件</summary><p>単純コウと通常の捕獲を用い、囲い内の全合法手とパスを候補にしています。最短手数は、黒がどの合法手で応じても白が黒の一目二眼を防げる手数です。二つの図の着手と終点を別実装でも再生しました。縦4・横5の囲いの結果は次の節にまとめました。</p></details>
+<h2 id="four-by-five-corner-six-white-turns">縦4・横5では、黒K11とL11に白6手が必要だった</h2>
+<p>右上隅の空き20点で、黒の着石初手20か所をすべて調べました。18か所では、白は最短5手で一目二眼を防げます。黒K11とL11の2か所では、白に最短6手が必要です。黒が初手にパスした場合は、白もパスすればこの特別ルールでは白勝ちです。</p>
+<p>黒L11に対する白6手の一例です。白はM11とN12を壁から離して打ちます。最後の白N11でN12が生きた白壁につながり、黒が一目眼を二つ作る余地がなくなります。この再生手順の合法性と終点は全盤の別実装でも照合しました。</p>
+<p><a href="13x13-rectangle-4x5-white-defense.sgf" download>右上隅4×5の黒L11。白M11と白N12を離して置き、白6手で二眼を防ぐ（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-rectangle-4x5-white-defense.sgf" data-commentary="13x13-rectangle-4x5-white-defense.md"><figure id="13x13-rectangle-4x5-white-defense"><pre><code>13 | o o o o o o o o . . . . . |
+12 | o o o o o o o o . . . . . |
+11 | o o o o o o o o . . . . . |
+10 | o o o o o o o o . . . . . |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o o o o o o o o o o |
+6 | o o o o o o o o o o o o o |
+5 | o o o o o o o o o o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o o o o o o o o o |
+2 | o . o o o o o o o o o o o |
+1 | . o o o o o o o o o o o o |
+     A B C D E F G H J K L M N</code></pre><figcaption>右上隅4×5の黒L11。白M11と白N12を離して置き、白6手で二眼を防ぐ</figcaption></figure></div>
+<h2 id="three-by-seven-corner-k12">3×7の黒K12には、白が6手で防げる</h2>
+<p>右上隅を縦3・横7に広げた形では、黒K12に対して白5手以内で必ず黒の一目二眼を防ぐ手順はありませんでした。白L11から始めると白6手で防げます。黒K11・L11・N13の三つの初手では、白5手で防げました。残りの初手については検証中です。</p>
+<p>黒K12の例では白N12を壁から離して置きます。そこへ黒N11が打ってきたら、白M11で黒石を取り、次の白N11で白N12を壁へつなぎます。</p>
+<p><a href="13x13-rectangle-3x7-k12.sgf" download>3×7の黒K12。白N12を離して置き、黒N11を取ってから壁につなぐ（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-rectangle-3x7-k12.sgf" data-commentary="13x13-rectangle-3x7-k12.md"><figure id="13x13-rectangle-3x7-k12"><pre><code>13 | o o o o o o . . . . . . . |
+12 | o o o o o o . . . . . . . |
+11 | o o o o o o . . . . . . . |
+10 | o o o o o o o o o o o o o |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o o o o o o o o o o |
+6 | o o o o o o o o o o o o o |
+5 | o o o o o o o o o o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o o o o o o o o o |
+2 | o . o o o o o o o o o o o |
+1 | . o o o o o o o o o o o o |
+     A B C D E F G H J K L M N</code></pre><figcaption>3×7の黒K12。白N12を離して置き、黒N11を取ってから壁につなぐ</figcaption></figure></div>
+<h2 id="wall-extension-while-black-passes">黒がパスする間に、白は壁を何手伸ばせばよいか</h2>
+<p>13路の右上隅で、黒は毎回パスし、白は生きた壁につながる場所へ毎回打つ条件を比べました。黒が一つの連に二つの一目眼を作れる配置がすべて消えるまでの最短手数です。最少形の数は、着手順を入れ替えても同じ白石の並びなら一通りとして数えました。</p>
+<table><thead><tr><th scope="col">空きの縦×横</th><th scope="col">白の最短手数</th><th scope="col">最少の白石の配置</th></tr></thead><tbody>
+<tr><th scope="row">3×5</th><td>2手</td><td>2通り</td></tr>
+<tr><th scope="row">4×4</th><td>3手</td><td>6通り</td></tr>
+<tr><th scope="row">3×6</th><td>3手</td><td>13通り</td></tr>
+<tr><th scope="row">4×5</th><td>4手</td><td>16通り</td></tr>
+<tr><th scope="row">3×7</th><td>4手</td><td>51通り</td></tr>
+<tr><th scope="row">4×6</th><td>5手</td><td>37通り</td></tr>
+</tbody></table>
+<p>4×6の一例では、白がH12からM12まで、上辺と平行に五つの石をつなぎます。右端のN12を空けていても、黒の一目二眼を作れる配置は残りません。それぞれの最短手数と配置数は二つの実装で照合しました。</p>
+<p><a href="13x13-rectangle-4x6-wall-only.sgf" download>黒がパスし続ける4×6。白H12からM12まで五手で壁を伸ばす（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-rectangle-4x6-wall-only.sgf" data-commentary="13x13-rectangle-4x6-wall-only.md"><figure id="13x13-rectangle-4x6-wall-only"><pre><code>13 | o o o o o o o . . . . . . |
+12 | o o o o o o o . . . . . . |
+11 | o o o o o o o . . . . . . |
+10 | o o o o o o o . . . . . . |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o o o o o o o o o o |
+6 | o o o o o o o o o o o o o |
+5 | o o o o o o o o o o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o o o o o o o o o |
+2 | o . o o o o o o o o o o o |
+1 | . o o o o o o o o o o o o |
+     A B C D E F G H J K L M N</code></pre><figcaption>黒がパスし続ける4×6。白H12からM12まで五手で壁を伸ばす</figcaption></figure></div>
+<p>黒が実際に着石する場合は応手が変わります。同じ4×6で黒がN13に打つと、白5手以内に黒の一目二眼を必ず防ぐ手順は確認できませんでした。白6手の探索は一部の応手が時間上限に達したため保留です。</p>
+<h2 id="mixed-size-white-eyes-and-intrusion">白壁の片方を二目眼にすると、黒に打ち込める場所が増える</h2>
+<p>右上隅の3×5を固定して、白壁の二眼の形を変えました。A1は一目眼のまま、B2を白で埋め、下辺のG1・H1に二目眼を作ります。黒はG1とH1のどちらにも先に打てます。白は残る方に打てばその黒石を取れます。</p>
+<p>右上隅の黒初手15か所に対する白の最少防御手数は変わりませんでした。12か所に白3手、J12・K11・K12に白4手です。今回増えた黒G1・H1への打ち込みも、白は3手で黒の一目二眼を防げます。白がG1・H1へ応じる手を候補から外しても、この二つの黒初手に対する白3手の防御は成立しました。</p>
+<p><a href="13x13-3x5-mixed-white-eyes.sgf" download>白の二目眼に入った黒G1を残し、右上隅を白3手で守る（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-3x5-mixed-white-eyes.sgf" data-commentary="13x13-3x5-mixed-white-eyes.md"><figure id="13x13-3x5-mixed-white-eyes"><pre><code>13 | o o o o o o o o . . . . . |
+12 | o o o o o o o o . . . . . |
+11 | o o o o o o o o . . . . . |
+10 | o o o o o o o o o o o o o |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o o o o o o o o o o |
+6 | o o o o o o o o o o o o o |
+5 | o o o o o o o o o o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o o o o o o o o o |
+2 | o o o o o o o o o o o o o |
+1 | . o o o o o . . o o o o o |
+     A B C D E F G H J K L M N</code></pre><figcaption>白の二目眼に入った黒G1を残し、右上隅を白3手で守る</figcaption></figure></div>
+<p>白壁の眼の形を変えると、同じ3×5でも黒が最初に選べる手は変わります。この比較で調べた勝利条件は、黒の一つの連に二つの独立した一目眼ができることです。</p>
+<h3 id="white-eye-three-points">三目眼の真ん中に入られると、取るには白二手かかる</h3>
+<p>さらに下辺の眼をG1・H1・J1の一直線に広げました。黒が端のG1やJ1に入ると白H1で取れます。黒が中央のH1に入ると呼吸点が二つあるので、取るには白が両端を埋めます。右上の3×5で黒の一目二眼を防ぐ最少手数は、従来と同じでした。下辺の三つを黒の初手にする場合も、白は3手で黒の一目二眼を防げました。</p>
+<p><a href="13x13-white-eye-three-points.sgf" download>白の三目眼。中央に入った黒H1を、白G1・J1で取る（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-white-eye-three-points.sgf" data-commentary="13x13-white-eye-three-points.md"><figure id="13x13-white-eye-three-points"><pre><code>13 | o o o o o o o o . . . . . |
+12 | o o o o o o o o . . . . . |
+11 | o o o o o o o o . . . . . |
+10 | o o o o o o o o o o o o o |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o o o o o o o o o o |
+6 | o o o o o o o o o o o o o |
+5 | o o o o o o o o o o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o o o o o o o o o |
+2 | o o o o o o o o o o o o o |
+1 | . o o o o o . . . o o o o |
+     A B C D E F G H J K L M N</code></pre><figcaption>白の三目眼。中央に入った黒H1を、白G1・J1で取る</figcaption></figure></div>
+<p>三目眼をG1・H1・H2と折れた形にしても、中央のH1に入った黒を白が両端で取れる点は同じでした。A1を残して眼の内側だけで打つかパスする比較では、両方の形で同じ110通りの合法な局面の移り変わりを確認し、コウは生じませんでした。</p>
+<h2 id="same-size-different-pocket">同じ15空点でも、輪郭が違うと守りにかかる手数が変わる</h2>
+<p>白壁はA1とM1に離れた一目眼を持ちます。同じ白の二眼を使い、右上の二つの輪郭を比べました。3×5の長方形からJ13を白で埋めてN10を空けると、空点は15のままです。</p>
+<p>長方形で黒K12から始めると、白は最短4手で黒の一目二眼を防ぎます。輪郭を変えた形は、白L11から最短2手で防げます。輪郭を変えた形の黒初手15か所では、14か所に白2手、黒K13に白3手でした。白黒の合法手とパスを含め、二つの実装で手数を照合しました。</p>
+<p><a href="13x13-15-point-notched-pocket.sgf" download>空点15の別の輪郭。黒K12を白L11・L12の2手で防ぐ（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-15-point-notched-pocket.sgf" data-commentary="13x13-15-point-notched-pocket.md"><figure id="13x13-15-point-notched-pocket"><pre><code>13 | o o o o o o o o o . . . . |
+12 | o o o o o o o o . . . . . |
+11 | o o o o o o o o . . . . . |
+10 | o o o o o o o o o o o o . |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o o o o o o o o o o |
+6 | o o o o o o o o o o o o o |
+5 | o o o o o o o o o o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o o o o o o o o o |
+2 | o o o o o o o o o o o o o |
+1 | . o o o o o o o o o o . o |
+     A B C D E F G H J K L M N</code></pre><figcaption>空点15の別の輪郭。黒K12を白L11・L12の2手で防ぐ</figcaption></figure></div>
+<h2 id="same-bounds-protrusion">縦横も空点数も揃え、張り出す位置だけを比べる</h2>
+<p>A1・M1の白の二眼を固定し、右上の横5・縦4に収まる15空点を比べました。J13を白で埋めたまま、下へ張り出す一か所をJ10・L10・N10のいずれかにします。黒M11から始めると、白の最短はJ10とN10の形で2手、中央のL10の形で3手でした。三つの形の黒初手とパス、計48通りを別々の実装で照合しました。</p>
+<p>黒M11、白L11、黒J11まで同じ手順を並べます。N10の形では白L12で二眼を作れる配置が消えます。L10の形ではここから白一手で防げる応手がありません。白L10と張り出しを埋め、黒K11の後に白L12と打つ例を確認できます。</p>
+<p><a href="13x13-m11-protrusion-n10.sgf" download>N10へ張り出す形。黒M11から白は2手で防げる（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-m11-protrusion-n10.sgf" data-commentary="13x13-m11-protrusion-n10.md"><figure id="13x13-m11-protrusion-n10"><pre><code>13 | o o o o o o o o o . . . . |
+12 | o o o o o o o o . . . . . |
+11 | o o o o o o o o . . . . . |
+10 | o o o o o o o o o o o o . |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o o o o o o o o o o |
+6 | o o o o o o o o o o o o o |
+5 | o o o o o o o o o o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o o o o o o o o o |
+2 | o o o o o o o o o o o o o |
+1 | . o o o o o o o o o o . o |
+     A B C D E F G H J K L M N</code></pre><figcaption>N10へ張り出す形。黒M11から白は2手で防げる</figcaption></figure></div>
+<p><a href="13x13-m11-protrusion-l10.sgf" download>L10へ張り出す形。黒M11から白は3手で防ぐ（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-m11-protrusion-l10.sgf" data-commentary="13x13-m11-protrusion-l10.md"><figure id="13x13-m11-protrusion-l10"><pre><code>13 | o o o o o o o o o . . . . |
+12 | o o o o o o o o . . . . . |
+11 | o o o o o o o o . . . . . |
+10 | o o o o o o o o o o . o o |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o o o o o o o o o o |
+6 | o o o o o o o o o o o o o |
+5 | o o o o o o o o o o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o o o o o o o o o |
+2 | o o o o o o o o o o o o o |
+1 | . o o o o o o o o o o . o |
+     A B C D E F G H J K L M N</code></pre><figcaption>L10へ張り出す形。黒M11から白は3手で防ぐ</figcaption></figure></div>
+<h2 id="white-four-point-eyes-defense">四目眼の打ち込みを取る手数と、離れた隅を守る手数</h2>
+<p>白壁の一目眼A1と右上隅の3×5を固定し、下辺に直線、曲がり、正方形、T字の四目眼を置きました。まずA1を残し、黒が四目眼に一石入れたあと、双方がその眼の中で打つかパスする条件で比較しました。</p>
+<table><thead><tr><th scope="col">白の四目眼</th><th scope="col">黒が入る点</th><th scope="col">白が侵入石を全て取るまで</th></tr></thead>
+<tbody><tr><th scope="row">直線・曲がり</th><td>両端／内側の2点</td><td>それぞれ1手／2手</td></tr>
+<tr><th scope="row">正方形</th><td>4点のいずれか</td><td>2手</td></tr>
+<tr><th scope="row">T字</th><td>三つの端／分岐点</td><td>それぞれ1手／3手</td></tr></tbody></table>
+<p>次に右上隅でも白黒が打てるようにしました。黒が下辺の四目眼から始めたとき、白が黒の一目二眼を防ぐ最少手数は、どの形でも3手でした。右上隅から始める15か所でも最少手数は変わらず、12か所に白3手、J12・K11・K12に白4手でした。下辺で侵入石を取る手数と、盤全体で黒の一目二眼を防ぐ手数は、それぞれの目標で数えています。</p>
+<h2 id="five-point-eyes-local-ko-and-corner">五目眼を盤端へ移すと、同じ輪郭でもコウができる</h2>
+<p>下辺に接するE1・E2・F1・F2・G1の五目眼で、白F1は白壁から離れます。黒E1、白F1、黒F2、白パス、黒G1と進むと、白はF1ですぐ取り返せません。この形を一段上に移すと、対応する白F2は下側の白壁につながります。黒G2は白を取れず、自殺手になります。</p>
+<p><a href="13x13-five-point-eye-edge-ko.sgf" download>下辺の五目眼では、黒G1が白F1を取るとコウになる（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-five-point-eye-edge-ko.sgf" data-commentary="13x13-five-point-eye-edge-ko.md"><figure id="13x13-five-point-eye-edge-ko"><pre><code>13 | o o o o o o o o . . . . . |
+12 | o o o o o o o o . . . . . |
+11 | o o o o o o o o . . . . . |
+10 | o o o o o o o o o o o o o |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o o o o o o o o o o |
+6 | o o o o o o o o o o o o o |
+5 | o o o o o o o o o o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o o o o o o o o o |
+2 | o o o o . . o o o o o o o |
+1 | . o o o . . . o o o o o o |
+     A B C D E F G H J K L M N</code></pre><figcaption>下辺の五目眼では、黒G1が白F1を取るとコウになる</figcaption></figure></div>
+<p>次に、下辺へ置いた五目眼の12形と右上隅の3×5を比べました。黒が下辺の眼に入った60初手すべてで、白は下辺に応じる手を候補から外しても、3手で黒の一目二眼を防げました。右上隅の15初手に必要な白の手数も、下辺に応じる手を含めた場合と一致しました。どちらの読みも、A1の一目眼を残す特別ルールの比較です。</p>
+<p><a href="13x13-five-point-cross-ignore.sgf" download>下辺の黒を盤上に残し、白は右上隅を3手で守る（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-five-point-cross-ignore.sgf" data-commentary="13x13-five-point-cross-ignore.md"><figure id="13x13-five-point-cross-ignore"><pre><code>13 | o o o o o o o o . . . . . |
+12 | o o o o o o o o . . . . . |
+11 | o o o o o o o o . . . . . |
+10 | o o o o o o o o o o o o o |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o o o o o o o o o o |
+6 | o o o o o o o o o o o o o |
+5 | o o o o o o o o o o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o . o o o o o o o |
+2 | o o o o . . . o o o o o o |
+1 | . o o o o . o o o o o o o |
+     A B C D E F G H J K L M N</code></pre><figcaption>下辺の黒を盤上に残し、白は右上隅を3手で守る</figcaption></figure></div>
+<h3 id="edge-ko-connection-and-expansion">コウをつないだ後の呼吸点と、空点を一つ足した場合</h3>
+<p>五目眼で黒G1が白F1を取った後、白L11、黒L12と右上隅で着手を交わすと、白F1で黒G1を取り返せます。黒がL12の代わりにF1へつなぐと、黒四石の呼吸点がE2だけになり、白E2でまとめて取れます。</p>
+<p><a href="13x13-five-point-ko-connection.sgf" download>白が右上へ打った後、黒がコウをつなぐと白E2で四石が取れる（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-five-point-ko-connection.sgf" data-commentary="13x13-five-point-ko-connection.md"><figure id="13x13-five-point-ko-connection"><pre><code>13 | o o o o o o o o . . . . . |
+12 | o o o o o o o o . . . . . |
+11 | o o o o o o o o . . . . . |
+10 | o o o o o o o o o o o o o |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o o o o o o o o o o |
+6 | o o o o o o o o o o o o o |
+5 | o o o o o o o o o o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o o o o o o o o o |
+2 | o o o o . . o o o o o o o |
+1 | . o o o . . . o o o o o o |
+     A B C D E F G H J K L M N</code></pre><figcaption>白が右上へ打った後、黒がコウをつなぐと白E2で四石が取れる</figcaption></figure></div>
+<p>五目眼の隣のG2を空けると、黒G1が白F1を取ったとき、黒G1にG2の呼吸点が残ります。白F1は黒を取れず、自殺手です。直前に白がパスする代わりにG2に打っておくと、黒G1にはその呼吸点がなくなり、コウになります。元の五目眼に一つずつ空点を足した6配置では、いずれにもコウが生じる手順がありました。</p>
+<p><a href="13x13-six-point-eye-g2-ko.sgf" download>G2を空けた六目眼では、白が先にG2へ打つとコウができる（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-six-point-eye-g2-ko.sgf" data-commentary="13x13-six-point-eye-g2-ko.md"><figure id="13x13-six-point-eye-g2-ko"><pre><code>13 | o o o o o o o o . . . . . |
+12 | o o o o o o o o . . . . . |
+11 | o o o o o o o o . . . . . |
+10 | o o o o o o o o o o o o o |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o o o o o o o o o o |
+6 | o o o o o o o o o o o o o |
+5 | o o o o o o o o o o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o o o o o o o o o |
+2 | o o o o . . . o o o o o o |
+1 | . o o o . . . o o o o o o |
+     A B C D E F G H J K L M N</code></pre><figcaption>G2を空けた六目眼では、白が先にG2へ打つとコウができる</figcaption></figure></div>
+<p>コウが残る五目眼・六目眼に二連続パスを加えて、研究版の終局確認にも入力しました。日本式の研究出力はG1・F1のコウ形を検出し、取り返しの可否を保留にしました。黒四石が取られた形と、G2が空いたままでコウにならない形では、そのコウ形は検出されませんでした。全四局面で、研究版は盤上の石を死石として取り除かず、公式の勝敗も出していません。</p>
+<h3 id="three-separated-ko-six-move-cycle">離れた三つのコウを回ると、六手で開始図に戻る</h3>
+<p>同じ五目眼からできるコウを13路盤の三か所に置きました。白F1、黒G13、白L1、黒G1、白F13、黒M1と一石ずつ取ると、六手目で石の配置と次の手番が開始図に戻ります。各手は単純コウでは合法で、二周目も同じ手順を再生できました。今回の開始図を履歴に含めると、全盤の反復を禁止する方式で最初に止まるのは黒M1です。</p>
+<p><a href="13x13-three-ko-cycle.sgf" download>離れた三つのコウを回ると、六手で白番の開始図に戻る（SGF）</a></p>
+<div data-article-replay="go" data-kifu="13x13-three-ko-cycle.sgf" data-commentary="13x13-three-ko-cycle.md"><figure id="13x13-three-ko-cycle"><pre><code>13 | o o o o x o . o o o o o o |
+12 | o o o o . x o o o o o o o |
+11 | o o o o o o o o o o o o o |
+10 | o o o o o o o o o o o o o |
+9 | o o o o o o o o o o o o o |
+8 | o o o o o o o o o o o o o |
+7 | o o o o o o o o o o o o o |
+6 | o o o o o o o o o o o o o |
+5 | o o o o o o o o o o o o o |
+4 | o o o o o o o o o o o o o |
+3 | o o o o o o o o o o o o o |
+2 | o o o o . x o o o . x o o |
+1 | . o o o x . x o o x . x o |
+     A B C D E F G H J K L M N</code></pre><figcaption>離れた三つのコウを回ると、六手で白番の開始図に戻る</figcaption></figure></div>
+<p>ほかの着手やパスを候補から外し、離れたコウの取り合いだけを比べました。一組と二組では、各組でどちらが取った状態から始めても反復は起きませんでした。三組では、各組の状態と最初の手番を組み合わせた16通りのうち6通りで、六手の反復が成立しました。</p>
+<p>比較用に石を置いた開始図です。日本囲碁規約第12条では、対局中の同一局面反復を双方が認めて同意したときに無勝負となります。<a href="https://www.nihonkiin.or.jp/match/kiyaku/kiyaku11-12.htm">日本棋院の第12条と逐条解説</a></p>
+<p>中国の2002年版競技規則では、三コウなどの全局面反復を原則として禁止し、大会の補足規定で無勝負や引き分け、再対局などを定められます。<a href="https://m.cv-cs.com/nd.jsp?groupId=258&amp;id=8721&amp;mid=547">中国囲碁競技規則・2002年版の第20条（転載）</a></p>
+<p>隔離した研究版エンジンでもこの手順を二周再生し、開始時・六手後・十二手後の盤図が一致しました。その後に二連続パスを入力すると、日本式の研究出力は三組のコウを検出し、取り返しの可否を保留しました。</p>
+<p><a href="../">自己対局分析の一覧へ</a></p></main></body></html>

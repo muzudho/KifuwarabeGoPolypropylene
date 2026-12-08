@@ -44,6 +44,26 @@ const KfwBoardAppearance = (() => {
 // 元の文字盤図をMarkdownコードブロックとしてコピーする。外部通信は行わない。
 (() => {
   "use strict";
+  const copyHint = "クリップボードにマークダウン式で盤図をコピーする";
+  for (const button of document.querySelectorAll(".go-copy")) {
+    const icon = document.createElement("span");
+    icon.className = "go-copy-icon";
+    icon.setAttribute("aria-hidden", "true");
+    const hint = document.createElement("span");
+    hint.className = "go-copy-hint";
+    hint.setAttribute("aria-hidden", "true");
+    hint.textContent = copyHint;
+    button.setAttribute("aria-label", copyHint);
+    button.classList.add("go-copy--icon");
+    button.replaceChildren(icon, hint);
+    button.addEventListener("keydown", event => {
+      if (event.key === "Escape") button.classList.add("go-copy--hint-dismissed");
+    });
+    const resetHint = () => button.classList.remove("go-copy--hint-dismissed");
+    button.addEventListener("focus", resetHint);
+    button.addEventListener("pointerenter", resetHint);
+  }
+
   function fallbackCopy(text) {
     const previousFocus = document.activeElement;
     const selection = window.getSelection();
@@ -86,13 +106,23 @@ const KfwBoardAppearance = (() => {
   });
 })();
 
+// 同じ棋譜を使う盤図では、ページ内の元データを一度だけ読む。
+const goReplayRecords = new WeakMap();
+function goReplayRecord(controls) {
+  if (!controls) return null;
+  const source = document.getElementById(controls.dataset.replaySource || controls.dataset.replayId || 'go-replay-data');
+  if (!source) return null;
+  if (!goReplayRecords.has(source)) goReplayRecords.set(source, JSON.parse(source.textContent));
+  return goReplayRecords.get(source);
+}
+
 // 部分図の切断面を、実際の盤端とは異なる二重の波線で示す。
 document.querySelectorAll('.go-board').forEach(board => {
   const figure = board.closest('figure');
   const controls = figure?.querySelector('.go-replay');
-  const source = document.getElementById(controls?.dataset.replayId || 'go-replay-data');
-  const size = Number(board.dataset.boardSize) || (source ? JSON.parse(source.textContent).size : 0);
+  const size = Number(board.dataset.boardSize) || goReplayRecord(controls)?.size;
   if (!size) return;
+  board.dataset.boardSize ||= String(size);
   const coordinates = Array.from(board.querySelectorAll('.go-coordinate')).map(cell => cell.textContent.trim());
   const columns = 'ABCDEFGHJKLMNOPQRST';
   const labels = coordinates.filter(value => /^[A-HJ-T]$/.test(value));
@@ -122,9 +152,8 @@ document.querySelectorAll('.go-board').forEach(board => {
   "use strict";
   const columns = "ABCDEFGHJKLMNOPQRST";
   document.querySelectorAll(".go-replay").forEach(controls => {
-    const source = document.getElementById(controls.dataset.replayId || "go-replay-data");
-    if (!source) return;
-    const data = JSON.parse(source.textContent);
+    const data = goReplayRecord(controls);
+    if (!data) return;
     const figure = controls.closest("figure");
     const code = figure.querySelector(".go-text code");
     const board = figure.querySelector(".go-board");
@@ -136,9 +165,12 @@ document.querySelectorAll('.go-board').forEach(board => {
     const rows = lines.map(line => line.match(/^\s*(\d+)\s*\|/)).filter(Boolean).map(m => Number(m[1]));
     const points = rows.flatMap(row => labels.map(label => columns.indexOf(label) + data.size * (row - 1)));
     const origin = Number(controls.dataset.origin);
-    const start = Number(controls.dataset.start);
-    const end = Number(controls.dataset.end);
     const seek = controls.querySelector(".go-seek-input");
+    // 解説範囲の指定を優先し、省略した端だけ棋譜の端まで再生する。
+    const start = Number(controls.dataset.start ?? 0);
+    const end = Number(controls.dataset.end ?? data.moves.length);
+    seek.min = String(start);
+    seek.max = String(end);
     const marks = Array.from(controls.querySelectorAll(".go-keyframe"));
     const keyStatus = controls.querySelector(".go-keyframe-status");
     const previous = controls.querySelector('[data-step="-1"]');
@@ -146,6 +178,17 @@ document.querySelectorAll('.go-board').forEach(board => {
     const skipNotice = controls.querySelector(".go-skip-notice");
     const status = controls.querySelector(".go-replay-status");
     if (points.length !== cells.length) return;
+    const coordinates = new Map([...board.querySelectorAll(".go-coordinate")].map(cell => [cell.textContent.trim(), cell]));
+    let guideIndex = -1;
+    let markMove;
+    import('/assets/board-guide.js').then(({ createBoardGuide }) => {
+      markMove = createBoardGuide({
+        cells, columns: labels.length,
+        files: labels.map(label => coordinates.get(label)),
+        ranks: rows.map(row => coordinates.get(String(row))),
+      });
+      markMove(guideIndex);
+    });
     function show(ply, skipped = false) {
       ply = Math.max(start, Math.min(end, ply));
       const state = data.frames[ply];
@@ -174,7 +217,10 @@ document.querySelectorAll('.go-board').forEach(board => {
       // 死石認定は局面ごとの注記。次のフレームへ勝手に引き継がない。
       const deadPoints = data.deadStones?.[String(ply)] ?? (ply === origin ? JSON.parse(board.dataset.deadPoints || "[]") : []);
       KfwBoardAppearance.dead(board, deadPoints);
-      const outside = move && move.point !== null && !points.includes(move.point);
+      const moveIndex = points.indexOf(move?.point);
+      guideIndex = moveIndex;
+      markMove?.(moveIndex);
+      const outside = move && move.point !== null && moveIndex === -1;
       status.textContent = ply + "手目" + (move ? "：" + move.color + " " + move.vertex : "：開始局面") + (outside ? "（図の範囲外）" : "") + (ply === origin ? "（解説の局面）" : "") + (data.incomplete && ply === data.frames.length - 1 ? "（復元記録の末尾・未終局）" : "");
       if (skipped) status.textContent += " ／ 図の範囲外の手はスキップしました";
       board.setAttribute("aria-label", status.textContent + "。マークダウン形式でコピーできます");

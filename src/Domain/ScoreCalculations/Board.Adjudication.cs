@@ -16,6 +16,10 @@ public sealed partial class Board
     /// </summary>
     public AdjudicationReport Adjudicate(TimeSpan budget, int maxDepth = 5, int maxNodes = 20000,
         AdjudicationRules rules = AdjudicationRules.Japanese)
+        => AdjudicateCore(budget, maxDepth, maxNodes, rules, tryThreeAttackCapture: false);
+
+    private AdjudicationReport AdjudicateCore(TimeSpan budget, int maxDepth, int maxNodes,
+        AdjudicationRules rules, bool tryThreeAttackCapture)
     {
         if (!Enum.IsDefined(rules)) throw new ArgumentOutOfRangeException(nameof(rules));
         if (budget < TimeSpan.Zero || budget > TimeSpan.FromSeconds(30))
@@ -55,7 +59,7 @@ public sealed partial class Board
         }
         var staticLife = CertifyStaticLife().ToDictionary(c => c.Stones[0]);
         var shallowNodes = new Dictionary<int, int>();
-        var shallowCaptures = new Dictionary<int, int>();
+        var shallowCaptures = new Dictionary<int, OneAttackCaptureEvidence>();
         if (maxDepth > 2 && nodes < maxNodes / 5)
         {
             // アタリの連には浅い読みを先に配り、深い読みの節点を残す。
@@ -70,8 +74,19 @@ public sealed partial class Board
                 {
                     if (perChain < 4 || watch.Elapsed >= budget) break;
                     int start = nodes;
-                    if (Probe(color, target, 2, nodes + perChain).Captured)
-                        shallowCaptures.Add(target[0], liberties[0]);
+                    var replies = new List<OneAttackCaptureReply>();
+                    var proof = Probe(color, target, 2, nodes + perChain, replies);
+                    if (proof.Captured)
+                    {
+                        int attackFirstPoint = liberties[0];
+                        shallowCaptures.Add(target[0], new(attackFirstPoint)
+                        {
+                            AttackFirstKoRecapturePoint = proof.AttackFirstKoRecapturePoint,
+                            DefenderFirstLegalMoves = replies.Count,
+                            DefenderFirstExceptions = replies.Where(reply => reply.AttackerReply != attackFirstPoint
+                                || reply.KoRecapturePoint != proof.AttackFirstKoRecapturePoint).ToArray()
+                        });
+                    }
                     shallowNodes.Add(target[0], nodes - start);
                 }
             }
@@ -97,6 +112,24 @@ public sealed partial class Board
                 shallowNodes[target[0]] = nodes - start;
             }
         }
+        var threeAttackCaptures = new HashSet<int>();
+        if (tryThreeAttackCapture && Size == 9 && maxDepth >= 5)
+        {
+            // 攻撃三着手を、攻撃先手の五手と防御先手の六手で確認する。
+            int ceiling = Math.Min(maxNodes, nodes + maxNodes / 5);
+            foreach (var (color, target) in chains)
+            {
+                if (nodes >= ceiling || watch.Elapsed >= budget) break;
+                if (staticLife.ContainsKey(target[0])) continue;
+                int libertyCount = target.SelectMany(Neighbors).Where(point => cells[point] == 0)
+                    .Distinct().Take(4).Count();
+                if (libertyCount != 3) continue;
+                int start = nodes;
+                if (Probe(color, target, 5, ceiling, defenderDepthLimit: 6).Captured)
+                    threeAttackCaptures.Add(target[0]);
+                shallowNodes[target[0]] = nodes - start;
+            }
+        }
         foreach (var (color, target) in chains)
         {
             int startNodes = nodes;
@@ -117,19 +150,19 @@ public sealed partial class Board
             }
             else
             {
-                bool shallow = shallowCaptures.TryGetValue(target[0], out int attackFirstPoint);
+                bool shallow = shallowCaptures.TryGetValue(target[0], out var shallowEvidence);
                 // 防御側がパスを続けると、攻撃の１着手で対象連の呼吸点を減らせるのは最大１つ。
                 // 深さ５の攻撃は最大３着手なので、４呼吸点以上の連はこの段階では保留する。
                 bool tooManyLiberties = Size == 9 && maxDepth == 5
                     && watch.Elapsed < budget && nodes < maxNodes
                     && target.SelectMany(Neighbors).Where(point => cells[point] == 0).Distinct()
                         .Take(4).Count() == 4;
-                var proof = shallow || adjacentLibertyCaptures.Contains(target[0]) ? (Captured: true, KoOrCycle: false)
-                    : tooManyLiberties ? (Captured: false, KoOrCycle: false) : Probe(color, target, maxDepth, maxNodes);
+                var proof = shallow || adjacentLibertyCaptures.Contains(target[0]) || threeAttackCaptures.Contains(target[0]) ? (Captured: true, KoOrCycle: false, AttackFirstKoRecapturePoint: (int?)null)
+                    : tooManyLiberties ? (Captured: false, KoOrCycle: false, AttackFirstKoRecapturePoint: (int?)null) : Probe(color, target, maxDepth, maxNodes);
                 if (proof.Captured)
                 {
                     status = "CapturableUnderSimpleKo";
-                    if (shallow) oneAttackCapture = new(attackFirstPoint);
+                    oneAttackCapture = shallowEvidence;
                     reason = "攻撃先手・防御先手の双方で有限捕獲を確認。公式の死石認定ではない";
                 }
                 else reason = exhausted ? "時間または節点上限"
@@ -152,26 +185,53 @@ public sealed partial class Board
             JapaneseRootKo = rootKo
         };
 
-        (bool Captured, bool KoOrCycle) Probe(int color, int[] target, int depthLimit, int nodeCeiling)
+        (bool Captured, bool KoOrCycle, int? AttackFirstKoRecapturePoint) Probe(int color, int[] target, int depthLimit, int nodeCeiling,
+            List<OneAttackCaptureReply>? oneAttackReplies = null, int? defenderDepthLimit = null)
         {
             bool koOrCycle = false;
+            int? attackFirstKoRecapturePoint = null;
+            (int Point, int? KoRecapturePoint)? lastOnePlyCapture = null;
             var path = new HashSet<string>();
+            var provedPositions = defenderDepthLimit.HasValue ? new Dictionary<(string Board, string Previous, int Turn, int Depth), HashSet<string>>() : null;
+            HashSet<string>? lastProofPositions = null;
             bool captured = Capture(AdjudicationCopy(sharePosition: true), 3 - color, depthLimit) == true
-                && Capture(AdjudicationCopy(sharePosition: true), color, depthLimit) == true;
-            return (captured, koOrCycle);
+                && Capture(AdjudicationCopy(sharePosition: true), color, defenderDepthLimit ?? depthLimit) == true;
+            return (captured, koOrCycle, attackFirstKoRecapturePoint);
 
             bool? Capture(Board position, int side, int depth)
             {
                 if (watch.Elapsed >= budget || nodes >= maxNodes)
                 { exhausted = true; return null; }
                 if (nodes >= nodeCeiling) return null;
-                nodes++;
                 int survivor = Array.FindIndex(target, point => position.cells[point] == color);
-                if (survivor < 0) return true;
+                if (survivor < 0)
+                {
+                    nodes++;
+                    lastProofPositions = null;
+                    return true;
+                }
                 // 元の連は、伸びたりつながったりしても一部だけ取られて分かれることはない。
+                // 単純コウの合法手は直前の盤面にも依存する。
+                var memoKey = provedPositions is null ? default
+                    : (position.PositionKey, position.previous is null ? "" : Key(position.previous), side, depth);
+                if (provedPositions is not null && provedPositions.TryGetValue(memoKey, out var known)
+                    // 成功した枝に現れる盤面を保持し、現在の経路に戻る証明は再利用しない。
+                    && !known.Overlaps(path))
+                {
+                    lastProofPositions = known;
+                    return true;
+                }
+                nodes++;
                 var stones = position.Group(position.cells, target[survivor]).stones;
                 if (position.HasTwoSinglePointEyes(stones)) return false;
                 if (depth == 0) return null;
+                if (defenderDepthLimit.HasValue)
+                {
+                    int attacksLeft = (depth + (side != color ? 1 : 0)) / 2;
+                    if (stones.SelectMany(position.Neighbors).Where(q => position.cells[q] == 0)
+                        .Distinct().Take(attacksLeft + 1).Count() > attacksLeft)
+                        return null;
+                }
                 string key = position.PositionKey + ":" + side;
                 if (!path.Add(key)) { koOrCycle = true; return null; }
                 try
@@ -185,6 +245,7 @@ public sealed partial class Board
                         : Enumerable.Range(0, cells.Length).Where(q => position.cells[q] == 0)
                             .Select(q => (int?)q).Append(null);
                     bool unknown = false;
+                    var proofPositions = provedPositions is null ? null : new HashSet<string> { key };
                     foreach (int? move in candidates)
                     {
                         if (watch.Elapsed >= budget || nodes >= maxNodes)
@@ -202,13 +263,54 @@ public sealed partial class Board
                             }
                             continue;
                         }
+                        if (provedPositions is not null && move is int played)
+                        {
+                            int taken = side == 1 ? next.BlackPrisoners - position.BlackPrisoners
+                                : next.WhitePrisoners - position.WhitePrisoners;
+                            if (taken == 1 && DetectConfirmationKo(position, next, side, played) is not null)
+                            {
+                                koOrCycle = true;
+                                if (!attacker) return null;
+                                unknown = true;
+                                continue;
+                            }
+                        }
                         bool? captured = Capture(next, 3 - side, depth - 1);
-                        if (attacker && captured == true) return true;
+                        if (captured == true && proofPositions is not null && lastProofPositions is not null)
+                            proofPositions.UnionWith(lastProofPositions);
+                        if (attacker && captured == true)
+                        {
+                            if (oneAttackReplies is not null && move is int capturePoint)
+                            {
+                                int taken = side == 1 ? next.BlackPrisoners - position.BlackPrisoners
+                                    : next.WhitePrisoners - position.WhitePrisoners;
+                                int? recapture = taken == 1
+                                    && DetectConfirmationKo(position, next, side, capturePoint) is ConfirmationKo ko
+                                    ? ko.Low == capturePoint ? ko.High : ko.Low
+                                    : null;
+                                if (depth == depthLimit) attackFirstKoRecapturePoint = recapture;
+                                if (depth == 1) lastOnePlyCapture = (capturePoint, recapture);
+                            }
+                            if (proofPositions is not null)
+                            {
+                                provedPositions![memoKey] = proofPositions;
+                                lastProofPositions = proofPositions;
+                            }
+                            return true;
+                        }
                         if (!attacker && captured == false) return false;
+                        if (oneAttackReplies is not null && depth == depthLimit && captured == true
+                            && lastOnePlyCapture is { } reply)
+                            oneAttackReplies.Add(new(move, reply.Point) { KoRecapturePoint = reply.KoRecapturePoint });
                         // 防御の一枝が未確認なら、この節点で強制捕獲の証拠は作れない。
-                        if (!attacker && captured is null && Size == 19 && depthLimit == 5 && maxNodes >= 10000)
+                        if (!attacker && captured is null && (defenderDepthLimit.HasValue || Size == 19 && depthLimit == 5 && maxNodes >= 10000))
                             return null;
                         if (captured is null) unknown = true;
+                    }
+                    if (!unknown && !attacker && proofPositions is not null)
+                    {
+                        provedPositions![memoKey] = proofPositions;
+                        lastProofPositions = proofPositions;
                     }
                     return unknown ? null : !attacker;
                 }
@@ -240,7 +342,7 @@ public sealed partial class Board
     {
         if (!double.IsFinite(komi)) throw new ArgumentException("invalid komi");
         if (ConsecutivePasses < 2) throw new ArgumentException("game not finished; pass twice");
-        var life = Adjudicate(budget, rules: rules);
+        var life = AdjudicateCore(budget, maxDepth: 5, maxNodes: 20000, rules, tryThreeAttackCapture: true);
         // CapturableUnderSimpleKoを日本ルールの死石へ勝手に格上げしない。
         // 現在は原盤をそのまま採点し、生死の検討結果を同じ応答に添える。
         FinalScoreReview review;

@@ -65,7 +65,7 @@ internal static class CgosKoReviewSelfTest
             }
             if (ply == 73)
                 check(review.LifeAndDeath.Groups.Single(group => group.Stones.Contains(A9)).OneAttackCapture
-                    is { AttackFirstPoint: B9, DefenderFirstMaxPlies: 2 },
+                    is { AttackFirstPoint: B9, AttackFirstKoRecapturePoint: A9, DefenderFirstMaxPlies: 2 },
                     "CGOS ko simple capture evidence does not supply confirmation history");
         }
     }

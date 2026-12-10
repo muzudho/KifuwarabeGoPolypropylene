@@ -22,6 +22,20 @@ public sealed record AdjudicationGroup(int Color, int[] Stones, string Status,
 public sealed record OneAttackCaptureEvidence(int AttackFirstPoint)
 {
     public int DefenderFirstMaxPlies => 2;
+
+    // コウを作る捕獲では、単純コウの取り返し点を記録する。終局後の取り返し許可は含まない。
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? AttackFirstKoRecapturePoint { get; init; }
+
+    // 攻め側が先に打つ場合と捕獲点またはコウの有無が異なる応手を記録する。
+    public int DefenderFirstLegalMoves { get; init; }
+    public OneAttackCaptureReply[] DefenderFirstExceptions { get; init; } = [];
+}
+
+public sealed record OneAttackCaptureReply(int? DefenderMove, int AttackerReply)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? KoRecapturePoint { get; init; }
 }
 
 // 取り返しの手順を示す。VitalRegions がなければ新しい石の無条件生存は未確認。

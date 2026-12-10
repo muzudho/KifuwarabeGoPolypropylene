@@ -105,6 +105,75 @@ internal static class AdjudicationSelfTest
         }
     }
 
+    // 第1712639局から打ち継いだ117手の終局図。F4を含む白六石はD2だけのアタリ。
+    private static void CheckGnuGoF4TerminalCapture(Action<bool, string> check)
+    {
+        int[] moves =
+        [
+            51, 29, 47, 33, 49, 21, 43, 23, 25, 41, 50, 31,
+            15, 56, 57, 38, 46, 60, 69, 59, 61, 68, 70, 65,
+            55, 66, 67, 77, 76, 13, 18, 20, 10, 19, 27, 34,
+            35, 64, 75, 0, 1, 3, 24, 7, 14, 16, 11, 17,
+            26, 2, 39, 12, 9, 80, 6, 63, 30, 73, 54, 53,
+            44, -1, 40, 32, 37, -1, 58, -1, 28, -1, 48, 22,
+            42, 62, 71, -1, 78, -1, 74, -1, 79, 68, 59, -1,
+            77, -1, 52, -1, 5, -1, 4, 20, 21, 32, 8, 23,
+            29, 33, 19, 41, 7, 22, 72, 13, 31, 65, 63, 64,
+            73, -1, 34, -1, 56, -1, 66, -1, -1,
+        ];
+        int[] stones = [13, 22, 23, 32, 33, 41];
+        for (int transform = 0; transform < 8; transform++)
+        for (int attacker = 1; attacker <= 2; attacker++)
+        {
+            int defender = 3 - attacker;
+            var board = new Board(9);
+            for (int ply = 0; ply < moves.Length; ply++)
+            {
+                int? move = moves[ply] < 0 ? null : Transform(moves[ply], transform);
+                if (!board.Play(ply % 2 == 0 ? attacker : defender, move))
+                    throw new InvalidOperationException($"invalid GNU Go F4 fixture at ply {ply + 1}");
+            }
+
+            var original = board.PositionKey;
+            int[] expected = stones.Select(point => Transform(point, transform)).Order().ToArray();
+            int atari = Transform(12, transform); // D2
+            int extensionLiberty = Transform(3, transform); // D1
+            double komi = attacker == 1 ? 7 : -7;
+            foreach (var rules in new[] { AdjudicationRules.Japanese, AdjudicationRules.Chinese })
+            {
+                var review = board.ReviewFinalScore(komi, rules, TimeSpan.FromSeconds(2));
+                var target = review.LifeAndDeath.Groups.Single(group => group.Stones.Contains(expected[0]));
+                check(target.Color == defender && target.Stones.Order().SequenceEqual(expected)
+                      && target.Status == "CapturableUnderSimpleKo" && target.OneAttackCapture?.AttackFirstPoint == atari,
+                    $"GNU Go F4 six-stone capture {rules} symmetry {transform} attacker {attacker}");
+                check(target.OneAttackCapture is { DefenderFirstLegalMoves: 12, DefenderFirstExceptions.Length: 1 }
+                      && target.OneAttackCapture.DefenderFirstExceptions[0] == new OneAttackCaptureReply(atari, extensionLiberty),
+                    $"GNU Go F4 defender-first reply evidence {rules} symmetry {transform} attacker {attacker}");
+                check(review.ProvisionalBlackDifference == (attacker == 1 ? 1 : -1)
+                      * (rules == AdjudicationRules.Japanese ? 44 : 59)
+                      && review.OfficialResult is null && review.ConfirmedDeadStones == 0 && !review.DeadStonesRemoved,
+                    $"GNU Go F4 adjudication keeps provisional score {rules} symmetry {transform} attacker {attacker}");
+            }
+            check(board.PositionKey == original && board.MoveCount == moves.Length,
+                $"GNU Go F4 adjudication keeps board symmetry {transform} attacker {attacker}");
+
+            var extension = board.ResearchClone();
+            int before = attacker == 1 ? extension.BlackPrisoners : extension.WhitePrisoners;
+            check(extension.Play(defender, atari) && extension.Play(attacker, extensionLiberty)
+                  && (attacker == 1 ? extension.BlackPrisoners : extension.WhitePrisoners) - before == 7,
+                $"GNU Go F4 D2 extension is captured at D1 symmetry {transform} attacker {attacker}");
+        }
+
+        static int Transform(int point, int transform)
+        {
+            int x = point % 9;
+            int y = point / 9;
+            if ((transform & 4) != 0) x = 8 - x;
+            for (int turn = 0; turn < (transform & 3); turn++) (x, y) = (8 - y, x);
+            return y * 9 + x;
+        }
+    }
+
     private static void CheckResearchCountercapture(Action<bool, string> check)
     {
         // マヨイ碁戦の終局図。白J19に黒G17と別連を取ってからF12の白連を攻める。
@@ -155,10 +224,54 @@ internal static class AdjudicationSelfTest
             "countercapture research keeps the original finished board");
     }
 
+    // GNU Go戦の検討。二パス後に残った白八石は三つの呼吸点を持つ。
+    private static void CheckGnuGoA7TerminalCapture(Action<bool, string> check)
+    {
+        string[] moves = """
+            E5 C4 E3 G4 G6 C6 H5 D7 H4 D3 D4 C3 E2 G3 F7 F5 E6 C5 E8 G5 C8 C7 B1 F3 B7 B2 D1 H2 E4 B5
+            D8 H3 F6 H8 H7 G8 J8 F8 F9 B3 A4 D2 C1 F2 J3 F1 E1 G1 J2 H1 F4 A2 B6 A1 A5 A9 B8 A8 B9 J6
+            J7 J5 J4 H9 G7 D6 E7 A7 D9 D5 H6 B4 A6 PASS C2 PASS A3 C3 A1 D3 J1 C4 B3 C5 J9 C6 G9 D6
+            G2 G3 H1 F3 F1 G4 D2 G5 F2 B4 H2 PASS H3 PASS F5 D5 PASS PASS
+            """.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        const string columns = "ABCDEFGHJ";
+        int[] target = [20, 21, 28, 29, 38, 39, 47, 48];
+        foreach (bool reverse in new[] { false, true })
+        {
+            var board = new Board(9);
+            for (int move = 0; move < moves.Length; move++)
+            {
+                string vertex = moves[move];
+                int color = move % 2 == 0 ? 1 : 2;
+                int? point = vertex == "PASS" ? null : (vertex[1] - '1') * 9 + columns.IndexOf(vertex[0]);
+                check(board.Play(reverse ? 3 - color : color, point), "A7 comparison game replays legally");
+            }
+
+            string before = board.PositionKey;
+            int blackPrisoners = board.BlackPrisoners, whitePrisoners = board.WhitePrisoners;
+            foreach (var rule in new[] { AdjudicationRules.Japanese, AdjudicationRules.Chinese })
+            {
+                var review = board.ReviewFinalScore(reverse ? -7 : 7, rule, TimeSpan.FromSeconds(2));
+                var group = review.LifeAndDeath.Groups.Single(group => group.Stones.SequenceEqual(target));
+                double expected = rule == AdjudicationRules.Japanese ? 51 : 55;
+                check(group.Color == (reverse ? 1 : 2) && group.Status == "CapturableUnderSimpleKo"
+                    && group.OneAttackCapture is null && group.Nodes <= 4000,
+                    "three-attack terminal proof includes both starting players");
+                check(review.ProvisionalBlackDifference == (reverse ? -expected : expected)
+                    && review.OfficialResult is null && !review.DeadStonesRemoved && review.ConfirmedDeadStones == 0,
+                    "A7 capture evidence leaves provisional score and official result unchanged");
+            }
+            check(board.PositionKey == before && board.MoveCount == moves.Length && board.ConsecutivePasses == 2
+                && board.BlackPrisoners == blackPrisoners && board.WhitePrisoners == whitePrisoners,
+                "A7 terminal review preserves the original game");
+        }
+    }
+
     public static void Run(Action<bool, string> check)
     {
         CheckArticleEightTerritory(check);
         CheckFuegoAdjacentEdgeLiberties(check);
+        CheckGnuGoF4TerminalCapture(check);
+        CheckGnuGoA7TerminalCapture(check);
         SharedLibertiesAdjudicationSelfTest.Run(check);
         CheckResearchCountercapture(check);
         foreach (int own in new[] { 1, 2 })

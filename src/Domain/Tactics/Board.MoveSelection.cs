@@ -163,7 +163,9 @@ public sealed partial class Board
             return Math.Min(Math.Abs(edge - 2), Math.Abs(edge - 3));
         }
         var skippedInvasions = new HashSet<int>();
+        // 着手できる交点だけを評価する。中断試験のコールバックは従来の順で呼ぶ。
         foreach (int p in Enumerable.Range(0, cells.Length)
+            .Where(p => cells[p] == 0 || candidateCheckpoint is not null)
             .Select(p =>
             {
                 CheckGenerationDeadline();
@@ -190,7 +192,8 @@ public sealed partial class Board
                 bool skip = ShouldSkipQuietInvasion(color, p, rank, protectedOwners[p]);
                 if (skip) skippedInvasions.Add(p);
                 ResearchRanks?.Add(new ResearchMoveRank(p, rank, ordinary));
-                if (!skip)
+                // 固定の継続比較は期限切れで枝を破棄するため、代替着手を保存しない。
+                if (!skip && (!researchUseFixedContinuationPolicy || candidateCheckpoint is not null))
                     RememberTimedCandidate(color, p, rank, protectedOwners, plannedCorners, rescues, invasionCaptures, splits, singleRescues);
                 candidateCheckpoint?.Invoke(bestTimedMove);
                 return (point: p, rank);

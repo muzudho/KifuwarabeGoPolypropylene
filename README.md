@@ -9,21 +9,21 @@
 .NET 10 ランタイムが必要です。配布物の EXE、DLL、deps.json、runtimeconfig.json の４ファイルを同じフォルダーに置きます。
 
 ```powershell
-dotnet .\KifuwarabeGoPolypropylene.ThinkEngine.dll
+dotnet .\KifuwarabeGoPolypropylene.dll
 ```
 
 標準入力・出力は GTP 2 です。`list_commands` で対応コマンドを確認できます。`boardsize 9`、`komi 6.5`、`genmove b` などを１行ずつ送ります。着手は局面によって変わります。
 
 ```powershell
-dotnet .\KifuwarabeGoPolypropylene.ThinkEngine.dll --self-test
+dotnet .\KifuwarabeGoPolypropylene.dll --self-test
 ```
 
-ソースからは `dotnet build .\KifuwarabeGoPolypropylene.ThinkEngine -c Release` でビルドできます。
+ソースからは `dotnet build .\KifuwarabeGoPolypropylene -c Release` でビルドできます。
 
 ## SGF の指定局面を死活レビューする
 
 ```powershell
-dotnet run --project KifuwarabeGoPolypropylene.ThinkEngine -c Release -- --adjudicate-sgf game.sgf 42 japanese
+dotnet run --project KifuwarabeGoPolypropylene -c Release -- --adjudicate-sgf game.sgf 42 japanese
 ```
 
 指定手直後の局面を再生し、JSON の `Locations` に連ごとの色・SGF 座標・判定・理由を、`Review` に検証の詳細を出します。`0` は着手前、`last` は主変化の最後の着手です。パスは１手と数え、採点時に最後の着手より後のノードに書かれた除去は適用しません。判定ルールは `japanese`（既定）または `chinese` を指定できます。
@@ -56,7 +56,7 @@ dotnet run --project KifuwarabeGoPolypropylene.ThinkEngine -c Release -- --adjud
 GUIの選択はその起動で使い、対局開始前だけ変更できます。`clear_board` 後は変更可能です。配置先の既定値を保存するには、エンジン停止中に次を実行します（次回起動から反映）。既存の時間設定だけのファイルも、日本ルールを既定として読み込めます。
 
 ```powershell
-dotnet .\KifuwarabeGoPolypropylene.ThinkEngine.dll --set-research-option ScoringRule "きふわらべ流日本ルール"
+dotnet .\KifuwarabeGoPolypropylene.dll --set-research-option ScoringRule "きふわらべ流日本ルール"
 ```
 
 ## 思考時間の設定
@@ -66,8 +66,8 @@ dotnet .\KifuwarabeGoPolypropylene.ThinkEngine.dll --set-research-option Scoring
 設定は各エンジンの配置先にある `research-options.json` へ保存します。
 
 ```powershell
-dotnet .\KifuwarabeGoPolypropylene.ThinkEngine.dll --show-research-options
-dotnet .\KifuwarabeGoPolypropylene.ThinkEngine.dll --set-research-option MaxThinkingTimePerMoveSeconds 7.5
+dotnet .\KifuwarabeGoPolypropylene.dll --show-research-options
+dotnet .\KifuwarabeGoPolypropylene.dll --set-research-option MaxThinkingTimePerMoveSeconds 7.5
 ```
 
 指定範囲は0.001～7.5秒です。GTP経由の変更は受け付けず、設定反映にはエンジンの再起動が必要です。

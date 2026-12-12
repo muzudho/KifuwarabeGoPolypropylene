@@ -3,7 +3,10 @@ param(
     [string]$EngineDirectory = 'C:\MuzudhoApps\KifuwarabeGoPolypropyleneThinkEngine'
 )
 $ErrorActionPreference = 'Stop'
-$exe = Join-Path $EngineDirectory 'KifuwarabeGoPolypropylene.ThinkEngine.exe'
+$exe = Join-Path $EngineDirectory 'KifuwarabeGoPolypropylene.exe'
+if (!(Test-Path -LiteralPath $exe)) {
+    $exe = Join-Path $EngineDirectory 'KifuwarabeGoPolypropylene.ThinkEngine.exe'
+}
 if (!(Test-Path -LiteralPath $exe)) { throw "Engine not found: $exe" }
 $engineFile = Join-Path $SettingsRoot 'GtpEngines\gtp-engine-list.json'
 $playerFile = Join-Path $SettingsRoot 'Players\player-list.json'

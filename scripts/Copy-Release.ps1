@@ -2,12 +2,12 @@
 [CmdletBinding(SupportsShouldProcess)]
 param(
     [Parameter(Mandatory)][ValidateRange(1, 9)][int]$Slot,
-    [string]$SourceDirectory = 'D:\github.com\muzudho\KifuwarabeGoPolypropylene\KifuwarabeGoPolypropylene.ThinkEngine\bin\Release\net10.0',
+    [string]$SourceDirectory = 'D:\github.com\muzudho\KifuwarabeGoPolypropylene\KifuwarabeGoPolypropylene\bin\Release\net10.0',
     [string]$DestinationRoot = 'D:\Projects\KifuwarabeGoPolypropylene'
 )
 $ErrorActionPreference = 'Stop'
 $destinationDirectory = Join-Path $DestinationRoot "${Slot}系"
-$baseName = 'KifuwarabeGoPolypropylene.ThinkEngine'
+$baseName = 'KifuwarabeGoPolypropylene'
 $files = @("$baseName.exe", "$baseName.dll", "$baseName.deps.json", "$baseName.runtimeconfig.json")
 # Validate the entire source set before touching the destination.
 foreach ($name in $files) {

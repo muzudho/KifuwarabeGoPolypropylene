@@ -52,11 +52,11 @@ function Invoke-BoundedProcess([string]$Label, [string]$FileName, [string[]]$Arg
 }
 try {
     New-Item -ItemType Directory -Path $runDirectory | Out-Null
-    $sourceFiles = @(Get-ChildItem (Join-Path $repository 'KifuwarabeGoPolypropylene.ThinkEngine') -File | Where-Object { $_.Extension -in @('.cs', '.csproj') })
+    $sourceFiles = @(Get-ChildItem (Join-Path $repository 'KifuwarabeGoPolypropylene') -File | Where-Object { $_.Extension -in @('.cs', '.csproj') })
     $sourceFiles | Get-FileHash -Algorithm SHA256 | Select-Object Path, Hash | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $runDirectory 'source-hashes.json')
     $buildDirectory = Join-Path $runDirectory 'build'
     Invoke-BoundedProcess 'build' 'dotnet' @('build', (Join-Path $repository 'KifuwarabeGoPolypropylene.slnx'), '-c', 'Release', '--artifacts-path', $buildDirectory)
-    $assembly = @(Get-ChildItem (Join-Path $buildDirectory 'bin') -Recurse -File -Filter 'KifuwarabeGoPolypropylene.ThinkEngine.dll')
+    $assembly = @(Get-ChildItem (Join-Path $buildDirectory 'bin') -Recurse -File -Filter 'KifuwarabeGoPolypropylene.dll')
     if ($assembly.Count -ne 1) { throw 'Expected exactly one built engine assembly' }
     Invoke-BoundedProcess 'tests' 'dotnet' @($assembly[0].FullName, '--self-test')
     $secondsLeft = [Math]::Max(1, [int][Math]::Floor($TimeoutSeconds - $watch.Elapsed.TotalSeconds - 1))

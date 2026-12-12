@@ -5,6 +5,11 @@ using System.Text.Json;
 Console.InputEncoding = new System.Text.UTF8Encoding(false);
 Console.OutputEncoding = new System.Text.UTF8Encoding(false);
 
+if (args is ["--adjudicate-sgf", ..])
+{
+    Environment.ExitCode = SgfAdjudication.Run(args, Console.Out, Console.Error);
+    return;
+}
 if (args.Contains("--self-test")) { SelfTest.Run(); return; }
 if (args.Contains("--lesson-cycle")) { Environment.ExitCode = LessonCycle.Run(args); return; }
 

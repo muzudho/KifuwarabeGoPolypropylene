@@ -320,8 +320,14 @@ internal static class AdjudicationSelfTest
         check(chineseReview.ProvisionalBlackDifference == dead.Score(0.5).Difference, "review distinguishes area scoring");
         // ４路全盤の一眼ずつと共有点。色別の仮得点は差だけでなく内訳も比較する。
         foreach (bool swap in new[] { false, true })
+        foreach (bool captured in new[] { false, true })
         {
             var sharedEye = new Board(4);
+            // A1 に相手の石を先置きし、B1・A2 で取る。終局図を変えずにアゲハマだけを変える。
+            if (captured)
+                check(sharedEye.Play(swap ? 1 : 2, 0), "A1 before surrounding it");
+            int blackLost = captured && swap ? 1 : 0;
+            int whiteLost = captured && !swap ? 1 : 0;
             for (int p = 0; p < 16; p++)
             {
                 if (p is 0 or 2 or 10) continue;
@@ -330,23 +336,246 @@ internal static class AdjudicationSelfTest
             }
             string boardBefore = sharedEye.PositionKey;
             check(sharedEye.Play(1, null) && sharedEye.Play(2, null), "closed mutual capture fixture ends");
-            var japanese = sharedEye.ReviewFinalScore(0, AdjudicationRules.Japanese, TimeSpan.FromSeconds(1));
+            var japanese = sharedEye.ReviewFinalScore(6.5, AdjudicationRules.Japanese, TimeSpan.FromSeconds(1));
             var area = sharedEye.ReviewFinalScore(0, AdjudicationRules.Chinese, TimeSpan.FromSeconds(1));
             check(japanese.LifeAndDeath.ClosedMutualCapture is { SharedLiberty: 2, Replies.Length: 4 },
                 "closed mutual capture has four immediate reply proofs");
-            check(japanese.ScoreIfBothGroupsAreInMutualLife is { BlackPoints: 0, WhitePoints: 0,
-                    BlackEyePoints: 0, WhiteEyePoints: 0, SharedPointsEach: 0 },
-                "Japanese hypothesis excludes both seki eyes");
+            check(japanese.ScoreIfBothGroupsAreInMutualLife is
+                    { BlackEyePoints: 0, WhiteEyePoints: 0, SharedPointsEach: 0 } jp
+                  && jp.BlackPoints == -blackLost && jp.WhitePoints == 6.5 - whiteLost,
+                "Japanese seki excludes eyes and deducts each captured stone from its owner");
             check(area.ScoreIfBothGroupsAreInMutualLife is { BlackEyePoints: 1, WhiteEyePoints: 1, SharedPointsEach: 0.5 }
                   && area.ScoreIfBothGroupsAreInMutualLife.BlackPoints == (swap ? 11.5 : 4.5)
                   && area.ScoreIfBothGroupsAreInMutualLife.WhitePoints == (swap ? 4.5 : 11.5),
                 "Chinese hypothesis counts each eye and splits the shared point");
             check(japanese.OfficialResult is null && area.OfficialResult is null && sharedEye.PositionKey == boardBefore
-                  && sharedEye.ConsecutivePasses == 2 && sharedEye.BlackPrisoners == 0 && sharedEye.WhitePrisoners == 0,
+                  && sharedEye.ConsecutivePasses == 2 && sharedEye.BlackPrisoners == whiteLost && sharedEye.WhitePrisoners == blackLost,
                 "mutual capture observations do not change the final board or declare a result");
         }
         check(review.ScoreIfBothGroupsAreInMutualLife is null && review.LifeAndDeath.ClosedMutualCapture is null,
             "ordinary capture proof does not imply mutual life");
+
+        // 第1713508局のB5分岐。白の二連が残った状態で終局した。
+        string[] unsettledEnding =
+        [
+            ".xxx...x.", "...xxxxxx", ".x.x.ox.x", ".xxxxoooo", "xxoxxxxxo",
+            "x.ooxx.x.", "xx..x..xx", "xxxxxxxxx", "...xx.xx.",
+        ];
+        foreach (bool flip in new[] { false, true })
+        {
+            var enclosure = new Board(9);
+            int Color(int color) => flip ? 3 - color : color;
+            for (int color = 1; color <= 2; color++)
+            {
+                for (int y = 0; y < 9; y++)
+                for (int x = 0; x < 9; x++)
+                    if (unsettledEnding[y][x] == (color == 1 ? 'x' : 'o'))
+                        check(enclosure.Play(Color(color), (8 - y) * 9 + x), "enclosure replay setup legal");
+            }
+            var singleEye = enclosure.ResearchClone();
+            check(singleEye.Play(Color(1), 5) && singleEye.Play(Color(1), 8), "outside-eye negative setup");
+            check(singleEye.Play(1, null) && singleEye.Play(2, null), "outside-eye negative ends");
+            check(singleEye.ResearchReviewEnclosedScore(0, TimeSpan.FromSeconds(1)) is null,
+                "a one-eye enclosure is left without a correction");
+
+            check(enclosure.ResearchReviewEnclosedScore(0, TimeSpan.FromSeconds(1)) is null,
+                "enclosure score requires two passes");
+            check(enclosure.Play(1, null) && enclosure.Play(2, null), "enclosure replay ends");
+            var unchanged = enclosure.ScoreTerritory(0);
+            string original = enclosure.PositionKey;
+            var corrected = enclosure.ResearchReviewEnclosedScore(0, TimeSpan.FromSeconds(1));
+            check(corrected is not null && corrected.Captures.Length == 2
+                && corrected.Captures.Sum(capture => capture.Stones.Length) == 9
+                && corrected.Captures.All(capture => capture.Color == Color(2) && capture.OutsideEyes.Length == 3)
+                && corrected.BlackDifference - unchanged.Difference == (flip ? -24 : 24),
+                "enclosure hypothesis removes only the nine enclosed stones");
+            check(enclosure.PositionKey == original && enclosure.ScoreTerritory(0) == unchanged
+                && enclosure.ConsecutivePasses == 2, "enclosure analysis preserves the board and prisoners");
+        }
+
+        // 第1713480局の検討分岐。白C4は壁の内側にあり、外壁と連結していない。
+        string[] innerWallStoneEnding =
+        [
+            ".o.oooooo", "ooooo.o.o", "o...ooooo", "oooo.oo.o", "o.xxooooo",
+            "o.oxo..o.", "oo..o..oo", "oooooo..o", "o.o..oo.o",
+        ];
+        foreach (bool flip in new[] { false, true })
+        {
+            var enclosure = new Board(9);
+            for (int color = 1; color <= 2; color++)
+            for (int y = 0; y < 9; y++)
+            for (int x = 0; x < 9; x++)
+                if (innerWallStoneEnding[y][x] == (color == 1 ? 'x' : 'o'))
+                    check(enclosure.Play(flip ? 3 - color : color, (8 - y) * 9 + x),
+                        "enclosure with a loose interior wall-colored stone: legal setup");
+
+            check(enclosure.Play(1, null) && enclosure.Play(2, null), "loose interior stone enclosure ends");
+            var unchanged = enclosure.ScoreTerritory(0);
+            string original = enclosure.PositionKey;
+            var corrected = enclosure.ResearchReviewEnclosedScore(0, TimeSpan.FromSeconds(1));
+            check(corrected is { Captures.Length: 1 }
+                && corrected.Captures[0].Color == (flip ? 2 : 1)
+                && corrected.Captures[0].Region.Contains(29) // C4 は探索領域に含めて着手で取られ得る。
+                && corrected.Captures[0].Stones.SequenceEqual(new[] { 30, 38, 39 })
+                && corrected.BlackDifference - unchanged.Difference == (flip ? 10 : -10),
+                "only the three invaders are removed from the enclosure hypothesis");
+            check(enclosure.PositionKey == original && enclosure.ScoreTerritory(0) == unchanged
+                && enclosure.ConsecutivePasses == 2, "the interior stone and actual prisoners are preserved");
+        }
+
+        // 1713672の黒85 F6から実戦と分岐。白86 G6、黒87 F7からの検討手順。
+        foreach (bool reverse in new[] { false, true })
+        {
+            var sample = new Board(9);
+            string[] moves = "E5 C4 C6 G4 E3 G6 B5 F7 B4 C3 G2 F3 F2 G3 H3 C5 B2 D3 E4 G5 D5 C7 B7 E7 D7 C8 D8 B3 A3 D2 E1 H4 G9 G7 H2 E6 D6 F5 H8 H7 H9 B8 A8 B9 J4 E8 D9 G8 E9 A6 J5 B6 F9 A7 D1 J7 A4 J6 H5 A9 A2 J1 H1 A5 C2 J8 J9 F4 F8 C9 E2 B1 C1 PASS J2 PASS J3 PASS H6 PASS D4 PASS A1 PASS F6 G6 F7 G5 J7 G7 H7 F4 F5 G4 PASS PASS".Split(' ');
+            for (int i = 0; i < moves.Length; i++)
+            {
+                string move = moves[i];
+                int? at = move == "PASS" ? null : "ABCDEFGHJ".IndexOf(move[0]) + (move[1] - '1') * 9;
+                int color = i % 2 + 1;
+                check(sample.Play(reverse ? 3 - color : color, at), "four liberties replay");
+            }
+            double komi = reverse ? -7 : 7;
+            var fourBase = sample.ScoreTerritory(komi);
+            string key = sample.PositionKey;
+            var fourReview = sample.ResearchReviewEnclosedScore(komi, TimeSpan.FromSeconds(1));
+            check(fourReview is { Captures.Length: 1 }
+                && fourReview.Captures[0].Stones.SequenceEqual(new[] { 32, 33, 42, 51, 60 })
+                && fourReview.Captures[0].MaxCapturingMoves == 4
+                && fourReview.BlackDifference == (reverse ? -44 : 44), "four liberties score hypothesis");
+            check(fourBase.Difference == (reverse ? -30 : 30) && sample.ScoreTerritory(komi) == fourBase
+                && sample.PositionKey == key && sample.ConsecutivePasses == 2, "preserve original four liberties score");
+        }
+
+        // 実戦からの比較手順。B2 の一石を残して双方パス。外壁に全点が接する8点の袋。
+        foreach (bool reverse in new[] { false, true })
+        {
+            var sample = new Board(9);
+            string[] moves = "D5 C4 D4 G4 E6 G6 D3 D7 E7 F3 G7 F5 F7 C3 D2 E3 D6 C5 C2 C6 C7 D8 B7 B2 H7 H8 B6 B3 B5 H6 E8 F6 C1 H5 C8 D9 C9 G8 E9 F8 J7 A1 J6 B1 D9 A3 G2 G3 H3 E4 A7 H1 A6 G1 J1 E2 J3 E1 A5 D1 D7 F1 H9 J2 F2 H2 G2 F2 A9 F9 B9 J8 A8 H4 J4 J5 J4 J3 G9 J9 G9 E5 H9 PASS G8 PASS F9 PASS A4 PASS J8 PASS B4 PASS A2 B2 A3 PASS PASS".Split(' ');
+            for (int i = 0; i < moves.Length; i++)
+            {
+                string move = moves[i];
+                int? at = move == "PASS" ? null : "ABCDEFGHJ".IndexOf(move[0]) + (move[1] - '1') * 9;
+                int color = i % 2 + 1;
+                check(sample.Play(reverse ? 3 - color : color, at), "thin pocket replay");
+            }
+            double komi = reverse ? -7 : 7;
+            var originalScore = sample.ScoreTerritory(komi);
+            string originalKey = sample.PositionKey;
+            var reviewThin = sample.ResearchReviewEnclosedScore(komi, TimeSpan.FromSeconds(1));
+            check(reviewThin is { Captures.Length: 1 }
+                && reviewThin.Captures[0].Stones.SequenceEqual(new[] { 10 })
+                && reviewThin.Captures[0].MaxCapturingMoves == 7
+                && reviewThin.BlackDifference == (reverse ? -9 : 9), "thin pocket B2 score hypothesis");
+            check(sample.ScoreTerritory(komi) == originalScore && sample.PositionKey == originalKey
+                && sample.ConsecutivePasses == 2, "thin pocket does not change game");
+        }
+
+        // 第1713800局の白90 J7の直後に双方パスした仮定。11点の中でJ7だけが外壁から離れる。
+        // 対照図は同じ連にA1・C4の二眼を持つ。壁から離れた点を二つまで許すと誤認する。
+        foreach (bool reverse in new[] { false, true })
+        foreach (bool alive in new[] { false, true })
+        {
+            string[] rows = alive
+                ? ["oooooooo.", "ooooooo.o", "ooooooooo", "ooooooooo", "oxxoooooo", "ox.xooooo", "oxxxooooo", "xxooooooo", ".xooooooo"]
+                : ["oooxxxxx.", ".oox.x.x.", "o.ox....o", "ooxx.xxx.", "ox.xx.oxx", "xx.xxxo.x", "x...x.xxx", "xxx.xxxxx", "x.xxx..x."];
+            var sample = new Board(9);
+            for (int c = 1; c <= 2; c++)
+            for (int i = 0; i < 81; i++)
+                if (rows[8 - i / 9][i % 9] == (c == 1 ? 'x' : 'o'))
+                    check(sample.Play(reverse ? 3 - c : c, i), "one interior point fixture");
+            check(sample.Play(1, null) && sample.Play(2, null), "one interior point passes");
+            var key = sample.PositionKey;
+            var beforeScore = sample.ScoreTerritory(7);
+            var result = sample.ResearchReviewEnclosedScore(7, TimeSpan.FromSeconds(1));
+            if (alive)
+                check(result is null, "A1 and C4 are two independent eyes");
+            else
+                check(result is not null && result.Captures.Any(c => c.Stones.SequenceEqual(new[] { 62 })
+                    && c.Region.Length == 11 && c.MaxCapturingMoves <= 10), "J7 in the eleven point pocket");
+            check(sample.PositionKey == key && sample.ScoreTerritory(7) == beforeScore,
+                "interior point review preserves score and board");
+        }
+
+        // 2026年12月2日 GNU Go戦の白110手目パス後の配置。黒もパスしたと仮定する。
+        // G3・G4の二石が伸びても、黒は外壁に直結する空点を最大六つ埋めれば取れる。
+        foreach (bool reverse in new[] { false, true })
+        {
+            var sample = new Board(9);
+            string[] rows = [".xx.xxx.x", ".xxxx...x", "xxx.xxxxx", "xx.xxxxx.", "xx.xx.xx.", "xxxxxxoxx", "xx.xx.o.x", "..x.xxx.x", ".xxxx...x"];
+            for (int c = 1; c <= 2; c++)
+            for (int i = 0; i < 81; i++)
+                if (rows[8 - i / 9][i % 9] == (c == 1 ? 'x' : 'o'))
+                    check(sample.Play(reverse ? 3 - c : c, i), "two-stone pocket setup");
+            check(sample.Play(1, null) && sample.Play(2, null), "two-stone pocket passes");
+            var pocketKey = sample.PositionKey;
+            var pocketBefore = sample.ScoreTerritory(0);
+            var pocketReview = sample.ResearchReviewEnclosedScore(0, TimeSpan.FromSeconds(1));
+            check(pocketReview is { Captures.Length: 1 }
+                && pocketReview.Captures[0].Stones.SequenceEqual(new[] { 24, 33 })
+                && pocketReview.Captures[0].MaxCapturingMoves == 6
+                && pocketReview.BlackDifference == pocketBefore.Difference + (reverse ? -10 : 10),
+                "G3 G4 opens eight points and adds two prisoners");
+            check(sample.PositionKey == pocketKey && sample.ScoreTerritory(0) == pocketBefore,
+                "two-stone pocket review leaves game intact");
+        }
+
+        // 第1713722局から分岐した102手の検討図。右下の黒4石はJ1とG1・G2の二つの空所で生きる。
+        foreach (bool reverse in new[] { false, true })
+        foreach (bool fewer in new[] { false, true })
+        {
+            var sample = new Board(9);
+            string[] rows = ["bbbb...b.", "..bbbbbbb", "..b.bbo.b", "bbbbb.obb", "bbo.bbobo",
+                "b.obbbooo", "bbbb.bb.b", "b...bb.bb", ".bbb.b.b."];
+            for (int c = 1; c <= 2; c++)
+            for (int i = 0; i < 81; i++)
+                if (rows[8 - i / 9][i % 9] == (c == 1 ? 'b' : 'o'))
+                    check(sample.Play(reverse ? 3 - c : c, i), "side chain setup");
+            if (fewer) check(sample.Play(reverse ? 1 : 2, 15), "G2 breaks the lower eye");
+            check(sample.Play(1, null) && sample.Play(2, null), "side chain passes");
+            var original = sample.PositionKey;
+            var score = sample.ScoreTerritory(0);
+            var result = sample.ResearchReviewEnclosedScore(0, TimeSpan.FromSeconds(1));
+            var target = result?.Captures.SingleOrDefault(c => c.Stones.Contains(42));
+            if (fewer)
+                check(target is null, "uncertified lower group keeps right side undecided");
+            else
+                check(target is { Stones.Length: 7, MaxCapturingMoves: 3, StaticBoundaryChains.Length: 2 }
+                    && target.StaticBoundaryChains.Any(chain => chain.SequenceEqual(new[] { 7, 16, 17, 26 }))
+                    && result!.BlackDifference == (reverse ? -41 : 41), "right seven stones and left two");
+            check(sample.PositionKey == original && sample.ScoreTerritory(0) == score
+                && sample.ConsecutivePasses == 2, "side chain review keeps board");
+        }
+
+        // 1713657の比較局（実戦とは異なる）。別々の白連に囲まれた黒F4・G4。
+        foreach (bool reverse in new[] { false, true })
+        {
+            var sample = new Board(9);
+            string[] rows = ["oooo.o.oo", "obbooooo.", "oobbbbooo", "bob.boooo", "bbbbo.ooo",
+                "b.bbobb.o", "bbbbo.oo.", "oooboooo.", ".o.oo..oo"];
+            for (int c = 1; c <= 2; c++)
+            for (int i = 0; i < 81; i++)
+                if (rows[8 - i / 9][i % 9] == (c == 1 ? 'b' : 'o'))
+                    check(sample.Play(reverse ? 3 - c : c, i), "shared walls setup");
+            check(sample.ResearchReviewEnclosedScore(0, TimeSpan.FromSeconds(1)) is null,
+                "shared walls require two passes");
+            // E9・G9・J8を白で埋めると上の壁の独立生存を確認できない。
+            var uncertain = sample.ResearchClone();
+            foreach (int at in new[] { 76, 78, 71 })
+                check(uncertain.Play(reverse ? 1 : 2, at), "remove supporting regions");
+            check(uncertain.Play(1, null) && uncertain.Play(2, null), "uncertain passes");
+            check(uncertain.ResearchReviewEnclosedScore(0, TimeSpan.FromSeconds(1)) is null,
+                "one uncertified wall prevents the shared hypothesis");
+            check(sample.Play(1, null) && sample.Play(2, null), "shared walls passes");
+            var sharedBase = sample.ScoreTerritory(0);
+            var hypothesis = sample.ResearchReviewEnclosedScore(0, TimeSpan.FromSeconds(1));
+            check(hypothesis is { Captures.Length: 1 }
+                && hypothesis.Captures[0].Stones.SequenceEqual(new[] {32,33})
+                && hypothesis.Captures[0].StaticBoundaryChains?.Length == 2
+                && hypothesis.BlackDifference - sharedBase.Difference == (reverse ? 7 : -7)
+                && sample.ScoreTerritory(0) == sharedBase, "shared walls hypothesis only");
+        }
+
         // セキの仮指定が離れた連の目を消したり、共有の空点を二重に減算したりしない。
         var mixed = new Board(9);
         foreach (int p in new[] { 1, 9, 10, 11, 3, 12, 7, 16, 17 })

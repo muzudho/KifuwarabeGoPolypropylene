@@ -18,6 +18,8 @@ internal static class SelfTest
             count++;
         }
         AdjudicationSelfTest.Run(Check);
+        SgfAdjudicationSelfTest.Run(Check);
+        EnclosurePassComparisonTest.Run(Check);
         OutsideFirstCaptureReviewSelfTest.Run(Check);
         ConnectionRaceReviewSelfTest.Run(Check);
         CgosKoReviewSelfTest.Run(Check);
@@ -38,6 +40,7 @@ internal static class SelfTest
         CapturedMemoryRegression.Run(Check);
         RememberedPassRegression.Run(Check);
         NakadeReentryRegression.Run(Check);
+        SeparateReentryRegression.Run(Check);
         FutilePocketInvasionRegression.Run(Check);
         PocketBetweenLivingWallsRegression.Run(Check);
         RootPolicyContinuationRegression.Run(Check);

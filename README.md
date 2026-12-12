@@ -20,6 +20,16 @@ dotnet .\KifuwarabeGoPolypropylene.ThinkEngine.dll --self-test
 
 ソースからは `dotnet build .\KifuwarabeGoPolypropylene.ThinkEngine -c Release` でビルドできます。
 
+## SGF の指定局面を死活レビューする
+
+```powershell
+dotnet run --project KifuwarabeGoPolypropylene.ThinkEngine -c Release -- --adjudicate-sgf game.sgf 42 japanese
+```
+
+指定手直後の局面を再生し、JSON の `Locations` に連ごとの色・SGF 座標・判定・理由を、`Review` に検証の詳細を出します。`0` は着手前、`last` は主変化の最後の着手です。パスは１手と数え、採点時に最後の着手より後のノードに書かれた除去は適用しません。判定ルールは `japanese`（既定）または `chinese` を指定できます。
+
+囲碁の SGF（UTF-8・ISO-8859-1、先頭の対局・最初の変化）を読み込みます。SGF の `SZ` に従って縦横それぞれ1〜52路に対応し、`AB`・`AW`・`AE` の配置と範囲指定も再現します。着手の再生にはエンジンの単純コウ・自殺手禁止の処理を使います。`CapturableUnderSimpleKo` は捕獲の根拠、`Unknown` は保留です。棋譜の結果や日本囲碁規約による正式な死石認定は出力しません。
+
 ## 着手方針と範囲
 
 主な研究対象は９路・19路です。空き角への展開、必要な救出や捕獲、眼の保護と、不要な空き三角・団子・割かれ形の回避を局所判定で組み合わせます。形の一致だけで全局面の良し悪しや死活を確定するものではありません。

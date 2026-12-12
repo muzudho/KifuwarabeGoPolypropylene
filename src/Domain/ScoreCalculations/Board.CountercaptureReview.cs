@@ -55,7 +55,14 @@ public sealed partial class Board
         }
         if (evidence.Count != 0) review = review with { BoundedCountercaptures = evidence.ToArray() };
         review = ResearchReviewOutsideFirstCaptures(review, rules, TimeSpan.FromMilliseconds(250));
-        return ResearchReviewConnectionRaces(review, rules, TimeSpan.FromMilliseconds(50));
+        review = ResearchReviewConnectionRaces(review, rules, TimeSpan.FromMilliseconds(50));
+        return rules == AdjudicationRules.Japanese
+            ? review with
+            {
+                ScoreIfEnclosedStonesAreRemoved = ResearchReviewEnclosedScore(komi, TimeSpan.FromMilliseconds(80)),
+                ScoreIfJointlyCapturableStonesAreRemoved = ResearchReviewJointEnclosedScore(komi, TimeSpan.FromMilliseconds(80))
+            }
+            : review;
     }
 
     // 短い追撃の範囲外の着手を参考欄に限って調べる。採点は変更しない。

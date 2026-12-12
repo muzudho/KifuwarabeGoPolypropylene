@@ -116,4 +116,8 @@ public sealed record FinalScoreReview(AdjudicationReport LifeAndDeath, double Pr
     public BoundedOutsideFirstCaptureEvidence[]? BoundedOutsideFirstCaptures { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ConnectionRaceEvidence[]? BoundedConnectionRaces { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EnclosureScoreHypothesis? ScoreIfEnclosedStonesAreRemoved { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EnclosureScoreHypothesis? ScoreIfJointlyCapturableStonesAreRemoved { get; init; }
 }

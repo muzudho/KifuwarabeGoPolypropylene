@@ -92,7 +92,7 @@ public sealed partial class Board
             }
         }
         var adjacentLibertyCaptures = new HashSet<int>();
-        if (Size == 9 && maxDepth > 4 && maxNodes >= 2000)
+        if (Size == 9 && height == 9 && maxDepth > 4 && maxNodes >= 2000)
         {
             // 端で隣り合う二呼吸点の浅い読みを、深い読みより先に各連へ配る。
             int ceiling = nodes + maxNodes / 10;
@@ -113,7 +113,7 @@ public sealed partial class Board
             }
         }
         var threeAttackCaptures = new HashSet<int>();
-        if (tryThreeAttackCapture && Size == 9 && maxDepth >= 5)
+        if (tryThreeAttackCapture && Size == 9 && height == 9 && maxDepth >= 5)
         {
             // 攻撃三着手を、攻撃先手の五手と防御先手の六手で確認する。
             int ceiling = Math.Min(maxNodes, nodes + maxNodes / 5);
@@ -153,7 +153,7 @@ public sealed partial class Board
                 bool shallow = shallowCaptures.TryGetValue(target[0], out var shallowEvidence);
                 // 防御側がパスを続けると、攻撃の１着手で対象連の呼吸点を減らせるのは最大１つ。
                 // 深さ５の攻撃は最大３着手なので、４呼吸点以上の連はこの段階では保留する。
-                bool tooManyLiberties = Size == 9 && maxDepth == 5
+                bool tooManyLiberties = Size == 9 && height == 9 && maxDepth == 5
                     && watch.Elapsed < budget && nodes < maxNodes
                     && target.SelectMany(Neighbors).Where(point => cells[point] == 0).Distinct()
                         .Take(4).Count() == 4;
@@ -303,7 +303,7 @@ public sealed partial class Board
                             && lastOnePlyCapture is { } reply)
                             oneAttackReplies.Add(new(move, reply.Point) { KoRecapturePoint = reply.KoRecapturePoint });
                         // 防御の一枝が未確認なら、この節点で強制捕獲の証拠は作れない。
-                        if (!attacker && captured is null && (defenderDepthLimit.HasValue || Size == 19 && depthLimit == 5 && maxNodes >= 10000))
+                        if (!attacker && captured is null && (defenderDepthLimit.HasValue || Size == 19 && height == 19 && depthLimit == 5 && maxNodes >= 10000))
                             return null;
                         if (captured is null) unknown = true;
                     }
@@ -364,8 +364,8 @@ public sealed partial class Board
         if (rules == AdjudicationRules.Japanese)
         {
             var score = ResearchScoreTerritoryWithSeki(komi, life.Groups.Select(group => group.Stones[0]));
-            hypothesis = new(score.BlackTerritory + BlackPrisoners,
-                score.WhiteTerritory + WhitePrisoners + komi, 0, 0, 0);
+            // セキの地を除いた後も、通常の日本式と同じく取られた側から引く。
+            hypothesis = new(score.BlackScore, score.WhiteScore, 0, 0, 0);
         }
         else
         {
@@ -549,6 +549,7 @@ public sealed partial class Board
     {
         EnforceResearchMoveLimit = false,
         // Probe では着手が盤配列を差し替える。親と子は既存の配列を読むだけ。
+        height = height,
         cells = sharePosition ? cells : (int[])cells.Clone(),
         previous = sharePosition ? previous : (int[]?)previous?.Clone(),
         BlackPrisoners = BlackPrisoners, WhitePrisoners = WhitePrisoners

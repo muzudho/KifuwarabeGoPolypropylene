@@ -7,6 +7,7 @@ public sealed partial class Board(int size)
     public bool EnforceResearchMoveLimit { get; init; } = true;
     private int EffectiveMoveLimit => EnforceResearchMoveLimit ? MoveLimit : int.MaxValue;
     public int Size { get; } = size;
+    private int height = size;
     private int[] cells = new int[size * size];
     private int[]? previous;
     // 研究用の被捕獲所有色。公開後は不変としてCopyで共有し、合法捕獲時だけ複製する。
@@ -35,7 +36,7 @@ public sealed partial class Board(int size)
     private Board Copy()
     {
         CheckGenerationDeadline();
-        return new(Size) { EnforceResearchMoveLimit = EnforceResearchMoveLimit, cells = (int[])cells.Clone(), previous = previous, researchCapturedOwners = researchCapturedOwners, researchSuppressReentryPolicy = researchSuppressReentryPolicy, MoveCount = MoveCount, ConsecutivePasses = ConsecutivePasses, BlackPrisoners = BlackPrisoners, WhitePrisoners = WhitePrisoners };
+        return new(Size) { EnforceResearchMoveLimit = EnforceResearchMoveLimit, height = height, cells = (int[])cells.Clone(), previous = previous, researchCapturedOwners = researchCapturedOwners, researchSuppressReentryPolicy = researchSuppressReentryPolicy, MoveCount = MoveCount, ConsecutivePasses = ConsecutivePasses, BlackPrisoners = BlackPrisoners, WhitePrisoners = WhitePrisoners };
     }
     public int At(int x, int y) => cells[y * Size + x];
     public string PositionKey => Key(cells);
@@ -45,6 +46,27 @@ public sealed partial class Board(int size)
     public int WhitePrisoners { get; private set; }
     public bool ReachedMoveLimit => EnforceResearchMoveLimit && MoveCount >= MoveLimit;
     public bool IsFinished => ConsecutivePasses >= 2 || ReachedMoveLimit;
+    // SGF review may use a rectangular board. Engine games still construct square boards.
+    internal static Board ForSgfReview(int width, int height)
+    {
+        var board = new Board(width) { height = height, cells = new int[width * height], EnforceResearchMoveLimit = false };
+        board.history.Clear();
+        board.history.Add(Key(board.cells));
+        return board;
+    }
+
+    internal void ApplySgfSetup(IReadOnlyDictionary<int, int> points)
+    {
+        var setup = (int[])cells.Clone();
+        foreach (var (point, color) in points) setup[point] = color;
+        cells = setup;
+        previous = null;
+        researchCapturedOwners = null;
+        ConsecutivePasses = 0;
+        history.Clear();
+        history.Add(Key(cells));
+    }
+
     private IEnumerable<int> Neighbors(int p)
     {
         if (p % Size > 0) yield return p - 1;
@@ -87,7 +109,7 @@ public sealed partial class Board(int size)
         if (!Group(next, p).liberty || (previous is not null && next.SequenceEqual(previous))) return false;
         int capturedCount = cells.Count(c => c == 3 - color) - next.Count(c => c == 3 - color);
         if (color == 1) BlackPrisoners += capturedCount; else WhitePrisoners += capturedCount;
-        if (recordResearchHistory && Size == 9 && capturedCount > 0)
+        if (recordResearchHistory && Size == 9 && height == 9 && capturedCount > 0)
         {
             var marks = researchCapturedOwners is null ? new sbyte[cells.Length] : (sbyte[])researchCapturedOwners.Clone();
             for (int q = 0; q < cells.Length; q++)

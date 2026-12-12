@@ -59,7 +59,7 @@ public sealed class GtpEngine
         {
             case "protocol_version": return "2";
             case "name": return "KifuwarabeGoPolypropylene";
-            case "version": return "0.3.0";
+            case "version": return "0.4.0";
             case "kfw-lessons": return System.Text.Json.JsonSerializer.Serialize(board.Lessons.Reports);
             case "kfw-research-final-review":
             case "kfw-final-review":

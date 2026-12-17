@@ -36,7 +36,7 @@ quit</code></pre>
     <dl>
       <dt><code>--self-test</code></dt>
       <dd>エンジンの回帰テストを実行して終了します。</dd>
-      <dt><code>--adjudicate-sgf &lt;棋譜.sgf&gt; &lt;手数|last&gt; [japanese|chinese] [--timeout &lt;秒&gt;]</code></dt>
+      <dt><code>--adjudicate-sgf &lt;棋譜.sgf&gt; &lt;手数|last&gt; [japanese|chinese] [--timeout &lt;秒[,秒...]&gt;] [--output-dir &lt;フォルダー&gt;]</code></dt>
       <dd>SGF の主変化を再生し、指定手直後の死活レビューを JSON で出力します。<code>0</code> は着手前、<code>last</code> は最後の着手です。判定ルールの既定値は <code>japanese</code> です。<code>--timeout 0.25</code> のように、死活の探索時間を小数の秒で指定できます。範囲は 0〜30 秒で、既定値は 1 秒です。0 秒では静的な判定を返します。時間切れでも判定済みの結果を含む JSON を出力し、<code>TimedOut</code> が <code>true</code> になります。</dd>
       <dt><code>--show-research-options</code></dt>
       <dd>この配備先の研究設定を JSON で表示します。</dd>
@@ -51,6 +51,10 @@ quit</code></pre>
 .\KifuwarabeGoPolypropylene.exe --set-research-option MaxThinkingTimePerMoveSeconds 0.5
 .\KifuwarabeGoPolypropylene.exe --lesson-cycle --games 2 --seed 1 --board-size 9 --time-limit 30 --self-play-only --output .\trial-001</code></pre>
     <p><code>--lesson-cycle</code> で <code>--self-play-only</code> を省くと、一部の対局でランダムな相手を使います。<code>--time-limit</code> は試行全体の秒数です。</p>
+    <h2>死活の途中結果を比べる</h2>
+    <pre><code>.\KifuwarabeGoPolypropylene.exe --adjudicate-sgf .\game.sgf 42 japanese --timeout '3.0,10.0,30.0' --output-dir .\review-42</code></pre>
+    <p>経過秒を小さい順に指定すると、一度の探索で <code>checkpoint-3s.json</code>、<code>checkpoint-10s.json</code>、<code>checkpoint-30s.json</code> が得られます。探索の上限は最後に指定した秒数です。棋譜の読み込みとファイル保存の時間が別にかかります。</p>
+    <p><code>SearchCompleted</code> が <code>false</code> なら途中結果です。探索が早く完了した場合は、以後のファイルにもその最終結果を待たずに保存します。<code>Review.ElapsedMilliseconds</code> で実際の判定時間を確認できます。出力先を省略すると、作業ディレクトリーの <code>game-adjudication-42</code> のようなフォルダーに保存します。既存のファイルは上書きしません。</p>
   </main>
 </body>
 </html>

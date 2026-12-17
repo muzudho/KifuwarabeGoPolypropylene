@@ -20,13 +20,17 @@ public sealed partial class Board
         AdjudicationRules rules = AdjudicationRules.Japanese)
         => AdjudicateCore(budget, maxDepth, maxNodes, rules, tryThreeAttackCapture: false);
 
-    internal AdjudicationReport AdjudicateSgf(TimeSpan budget, AdjudicationRules rules)
+    internal AdjudicationReport AdjudicateSgf(TimeSpan budget, AdjudicationRules rules,
+        Stopwatch? watch = null, Action<AdjudicationReport>? progress = null)
     {
-        var watch = Stopwatch.StartNew();
+        watch ??= Stopwatch.StartNew();
         var report = AdjudicateCore(budget, maxDepth: 5, maxNodes: 20000, rules,
-            tryThreeAttackCapture: false, includeLocalMutualCaptures: true, watch: watch);
+            tryThreeAttackCapture: false, includeLocalMutualCaptures: true, watch: watch, progress: progress);
+        progress?.Invoke(report with { ElapsedMilliseconds = watch.Elapsed.TotalMilliseconds });
         report = ReviewEnclosedEndgame(report, watch, budget);
+        progress?.Invoke(report with { ElapsedMilliseconds = watch.Elapsed.TotalMilliseconds });
         report = ObserveConnectionDefenses(report, watch, budget);
+        progress?.Invoke(report with { ElapsedMilliseconds = watch.Elapsed.TotalMilliseconds });
         report = ObserveShortCaptures(report, watch, budget);
         var elapsed = watch.Elapsed;
         return report with { BudgetExhausted = report.BudgetExhausted || elapsed >= budget,
@@ -34,7 +38,8 @@ public sealed partial class Board
     }
 
     private AdjudicationReport AdjudicateCore(TimeSpan budget, int maxDepth, int maxNodes,
-        AdjudicationRules rules, bool tryThreeAttackCapture, bool includeLocalMutualCaptures = false, Stopwatch? watch = null)
+        AdjudicationRules rules, bool tryThreeAttackCapture, bool includeLocalMutualCaptures = false,
+        Stopwatch? watch = null, Action<AdjudicationReport>? progress = null)
     {
         if (!Enum.IsDefined(rules)) throw new ArgumentOutOfRangeException(nameof(rules));
         if (budget < TimeSpan.Zero || budget > TimeSpan.FromSeconds(MaximumAdjudicationSeconds))
@@ -55,6 +60,13 @@ public sealed partial class Board
             visited.UnionWith(target);
             chains.Add((color, target));
         }
+        var partial = progress is null ? null : chains.Select(chain =>
+            new AdjudicationGroup(chain.Color, chain.Stones, "Unknown", "この時点では判定を保留", 0)
+            {
+                StoneStatus = AdjudicationGroup.InterruptedStone
+            }).ToArray();
+        const string model = "static-regions-simple-ko-v2";
+        if (partial is not null) progress!(new(rules.ToString(), model, (AdjudicationGroup[])partial.Clone(), false, 0, 0));
 
         var rootKo = rules == AdjudicationRules.Japanese ? ObserveJapaneseRootKo(chains, watch, budget) : null;
         // 四つの即時応手は、長い捕獲探索で予算を使い切る前に観測する。
@@ -212,7 +224,8 @@ public sealed partial class Board
                 }
             }
             var replacement = replacements.GetValueOrDefault(target[0]);
-            reports.Add(new(color, target, status, reason, nodes - startNodes + shallowNodes.GetValueOrDefault(target[0]), vitalRegions)
+            var group = new AdjudicationGroup(color, target, status, reason,
+                nodes - startNodes + shallowNodes.GetValueOrDefault(target[0]), vitalRegions)
             {
                 StoneStatus = stoneStatus,
                 StoneStatusReason = stoneStatusReason,
@@ -220,10 +233,22 @@ public sealed partial class Board
                 ImmediateReplacement = replacement.Immediate,
                 ReplacementAfterOffer = replacement.AfterOffer,
                 OneAttackCapture = oneAttackCapture
-            });
+            };
+            if (partial is not null)
+            {
+                partial[reports.Count] = group;
+                progress!(new(rules.ToString(), model, (AdjudicationGroup[])partial.Clone(),
+                    exhausted, nodes, watch.Elapsed.TotalMilliseconds)
+                {
+                    ClosedSharedLibertiesCapture = sharedLibertiesCapture,
+                    LocalMutualCaptures = localMutualCaptures,
+                    JapaneseRootKo = rootKo
+                });
+            }
+            reports.Add(group);
         }
         var mutualCapture = exhausted ? null : ObserveClosedMutualCapture(reports);
-        return new(rules.ToString(), "static-regions-simple-ko-v2", reports.ToArray(), exhausted, nodes, watch.Elapsed.TotalMilliseconds)
+        return new(rules.ToString(), model, reports.ToArray(), exhausted, nodes, watch.Elapsed.TotalMilliseconds)
         {
             ClosedMutualCapture = mutualCapture,
             ClosedSharedLibertiesCapture = sharedLibertiesCapture,

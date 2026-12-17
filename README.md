@@ -34,6 +34,16 @@ dotnet run --project KifuwarabeGoPolypropylene -c Release -- --adjudicate-sgf ga
 
 指定手直後の局面を再生し、JSON の `Locations` に連ごとの色・SGF 座標・判定・理由を、`Review` に検証の詳細を出します。`0` は着手前、`last` は主変化の最後の着手です。パスは１手と数え、採点時に最後の着手より後のノードに書かれた除去は適用しません。判定ルールは `japanese`（既定）または `chinese` を指定できます。`--timeout` は死活の探索時間を 0〜30 秒の範囲で指定します。小数も指定でき、既定値は 1 秒です。時間切れまでに得られた結果は JSON に残り、`TimedOut` は `true` になります。
 
+途中の判定を比べるには、経過秒を小さい順にカンマで並べます。PowerShell では秒数のリストを引用符で囲みます。
+
+```powershell
+dotnet .\KifuwarabeGoPolypropylene.dll --adjudicate-sgf game.sgf 42 japanese --timeout '3.0,10.0,30.0' --output-dir ./review-42
+```
+
+探索は一度だけ行い、3秒、10秒、30秒時点で得られた判定を `checkpoint-3s.json`、`checkpoint-10s.json`、`checkpoint-30s.json` に保存します。棋譜の読み込みとファイル出力にかかる時間は探索時間に加わります。`--output-dir` を省略すると、作業ディレクトリーに `game-adjudication-42` のようなフォルダーを使います。既存のファイルは上書きしません。標準出力の `Files` に保存先が並びます。
+
+各ファイルの `CheckpointSeconds` は比較時点、`Review.ElapsedMilliseconds` は収録された判定の経過時間です。探索途中のファイルでは `SearchCompleted` は `false` で、未処理の連を判定保留で記録します。探索が早く終われば、以後のファイルには待たずに最終結果を保存します。最後の上限まで探索した場合、最終ファイルの `TimedOut` は `true` になります。単一の秒数を指定する従来の形式では、従来どおり標準出力に判定結果を出します。
+
 囲碁の SGF（UTF-8・ISO-8859-1、先頭の対局・最初の変化）を読み込みます。SGF の `SZ` に従って縦横それぞれ1〜52路に対応し、`AB`・`AW`・`AE` の配置と範囲指定も再現します。着手の再生にはエンジンの単純コウ・自殺手禁止の処理を使います。`CapturableUnderSimpleKo` は捕獲の根拠、`Unknown` は保留です。棋譜の結果や日本囲碁規約による正式な死石認定は出力しません。
 
 ## 着手方針と範囲

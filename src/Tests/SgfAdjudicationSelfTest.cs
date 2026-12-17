@@ -116,6 +116,49 @@ internal static class SgfAdjudicationSelfTest
             check(exit == 0 && fractional.RootElement.GetProperty("TimeoutSeconds").GetDouble() == 0.25,
                 "SGF accepts fractional seconds without an explicit rules argument");
 
+            string directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+            try
+            {
+                data.GetStringBuilder().Clear();
+                errors.GetStringBuilder().Clear();
+                string[] args = ["--adjudicate-sgf", fixture, "last", "--timeout", "0,10.0,30.0", "--output-dir", directory];
+                exit = SgfAdjudication.Run(args, data, errors);
+                using var manifest = System.Text.Json.JsonDocument.Parse(data.ToString());
+                string[] files = manifest.RootElement.GetProperty("Files").EnumerateArray()
+                    .Select(file => file.GetString()!).ToArray();
+                using var start = System.Text.Json.JsonDocument.Parse(File.ReadAllText(files[0]));
+                using var middle = System.Text.Json.JsonDocument.Parse(File.ReadAllText(files[1]));
+                using var end = System.Text.Json.JsonDocument.Parse(File.ReadAllText(files[2]));
+                check(exit == 0 && errors.ToString().Length == 0
+                    && files.Select(Path.GetFileName).SequenceEqual(["checkpoint-0s.json", "checkpoint-10s.json", "checkpoint-30s.json"])
+                    && !start.RootElement.GetProperty("SearchCompleted").GetBoolean()
+                    && start.RootElement.GetProperty("Locations").GetArrayLength() == locations.Length
+                    && start.RootElement.GetProperty("Locations").EnumerateArray().All(group =>
+                        group.GetProperty("StoneStatus").GetString() == AdjudicationGroup.InterruptedStone),
+                    "SGF zero-second checkpoint contains all pending groups without future evidence");
+                check(middle.RootElement.GetProperty("SearchCompleted").GetBoolean()
+                    && end.RootElement.GetProperty("SearchCompleted").GetBoolean()
+                    && !end.RootElement.GetProperty("TimedOut").GetBoolean()
+                    && middle.RootElement.GetProperty("Review").GetRawText() == end.RootElement.GetProperty("Review").GetRawText(),
+                    "SGF writes the same completed review to later checkpoints");
+                data.GetStringBuilder().Clear();
+                errors.GetStringBuilder().Clear();
+                check(SgfAdjudication.Run(args, data, errors) == 1 && errors.ToString().Contains("already exists"),
+                    "SGF checkpoint files are not overwritten");
+                args[4] = "10,3";
+                errors.GetStringBuilder().Clear();
+                check(SgfAdjudication.Run(args, data, errors) == 1 && errors.ToString().Contains("strictly increasing"),
+                    "SGF rejects unordered checkpoints");
+            }
+            finally
+            {
+                if (Directory.Exists(directory))
+                {
+                    foreach (string file in Directory.EnumerateFiles(directory)) File.Delete(file);
+                    Directory.Delete(directory);
+                }
+            }
+
             foreach (string invalid in new[] { "NaN", "Infinity", "-0.1", "30.01" })
             {
                 data.GetStringBuilder().Clear();

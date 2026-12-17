@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>コマンドラインの使い方 | きふわらべ囲碁ポリプロピレン</title>
+  <link rel="stylesheet" href="../articles.css">
+</head>
+<body>
+  <header><a href="../index.html">きふわらべの囲碁研究</a></header>
+  <main>
+    <h1>コマンドラインの使い方</h1>
+    <p>きふわらべ囲碁ポリプロピレンを直接起動し、GTP で着手を試したり、棋譜を調べたりするための手引きです。</p>
+    <h2>起動する</h2>
+    <p>.NET 10 ランタイムを用意します。Windows の配布 ZIP を展開し、EXE、DLL、<code>.deps.json</code>、<code>.runtimeconfig.json</code> があるフォルダーで PowerShell を開きます。以下の例はそのフォルダーから実行します。</p>
+    <pre><code>.\KifuwarabeGoPolypropylene.exe
+# DLL を dotnet で起動する場合
+dotnet .\KifuwarabeGoPolypropylene.dll</code></pre>
+    <p>ソースから起動する場合は、リポジトリーのルートで <code>dotnet run --project KifuwarabeGoPolypropylene -c Release</code> を実行します。エンジンへの起動引数は <code>--</code> の後ろに書きます。</p>
+
+    <h2>GTP で着手を試す</h2>
+    <p>引数を付けずに起動すると、標準入力から GTP 2 のコマンドを受け付けます。次の行を順に入力します。応答は <code>=</code> が成功、<code>?</code> がエラーです。</p>
+    <pre><code>protocol_version
+list_commands
+boardsize 9
+clear_board
+komi 6.5
+play b D4
+genmove w
+showboard
+quit</code></pre>
+    <p><code>play b D4</code> は黒を D4 に置きます。<code>genmove w</code> は白の着手を返し、その手を盤面に反映します。列名は <code>I</code> を飛ばします。</p>
+    <p>対局中に使うオプションは <code>kfw-options</code> で調べられます。<code>random-move</code> が一覧にある版では、<code>kfw-set-option random-move true</code> で合法手からランダムに選ぶ試験モードに切り替えられます。</p>
+
+    <h2>起動引数</h2>
+    <dl>
+      <dt><code>--self-test</code></dt>
+      <dd>エンジンの回帰テストを実行して終了します。</dd>
+      <dt><code>--adjudicate-sgf &lt;棋譜.sgf&gt; &lt;手数|last&gt; [japanese|chinese]</code></dt>
+      <dd>SGF の主変化を再生し、指定手直後の死活レビューを JSON で出力します。<code>0</code> は着手前、<code>last</code> は最後の着手です。判定ルールの既定値は <code>japanese</code> です。</dd>
+      <dt><code>--show-research-options</code></dt>
+      <dd>この配備先の研究設定を JSON で表示します。</dd>
+      <dt><code>--set-research-option &lt;ID&gt; &lt;値&gt;</code></dt>
+      <dd>エンジンと同じフォルダーの <code>research-options.json</code> に保存します。試すときは検証用の配備先で実行します。</dd>
+      <dt><code>--lesson-cycle</code></dt>
+      <dd>研究用の対局を実行し、出力先へ <code>games.jsonl</code> と <code>summary.json</code> を書きます。ファイルは上書きされるため、試行ごとに新しい <code>--output</code> を指定します。</dd>
+    </dl>
+    <pre><code>.\KifuwarabeGoPolypropylene.exe --self-test
+.\KifuwarabeGoPolypropylene.exe --adjudicate-sgf .\game.sgf 42 japanese
+.\KifuwarabeGoPolypropylene.exe --show-research-options
+.\KifuwarabeGoPolypropylene.exe --set-research-option MaxThinkingTimePerMoveSeconds 0.5
+.\KifuwarabeGoPolypropylene.exe --lesson-cycle --games 2 --seed 1 --board-size 9 --time-limit 30 --self-play-only --output .\trial-001</code></pre>
+    <p><code>--lesson-cycle</code> で <code>--self-play-only</code> を省くと、一部の対局でランダムな相手を使います。<code>--time-limit</code> は試行全体の秒数です。</p>
+  </main>
+</body>
+</html>

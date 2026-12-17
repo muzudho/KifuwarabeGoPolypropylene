@@ -2,7 +2,7 @@
 
 公開名「きふわらべ」の C# / .NET 10 製囲碁思考エンジンです。v0.3.0 は大会用リリースです。GUI・対局通信・系統切替ラッパーは別プロジェクト KifuwarabeGo2026 が担当します。
 
-[公開記事](docs/ref/index.html) · [内部ドキュメント](docs-internal/README.md) · [続きはここから](docs-internal/続きはここから.md)
+[公開記事](docs/ref/index.html) · [コマンドラインの使い方](docs/ref/command-line/index.html) · [内部ドキュメント](docs-internal/README.md) · [続きはここから](docs-internal/続きはここから.md)
 
 ## 起動と検証
 

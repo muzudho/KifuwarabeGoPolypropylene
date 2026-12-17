@@ -36,7 +36,10 @@ public sealed partial class Board(int size)
     private Board Copy()
     {
         CheckGenerationDeadline();
-        return new(Size) { EnforceResearchMoveLimit = EnforceResearchMoveLimit, height = height, cells = (int[])cells.Clone(), previous = previous, researchCapturedOwners = researchCapturedOwners, researchSuppressReentryPolicy = researchSuppressReentryPolicy, MoveCount = MoveCount, ConsecutivePasses = ConsecutivePasses, BlackPrisoners = BlackPrisoners, WhitePrisoners = WhitePrisoners };
+        return new(Size) { EnforceResearchMoveLimit = EnforceResearchMoveLimit, AvoidFutileEndgameExtensions = AvoidFutileEndgameExtensions,
+            height = height, cells = (int[])cells.Clone(), previous = previous, endgameWalls = endgameWalls,
+            researchCapturedOwners = researchCapturedOwners, researchSuppressReentryPolicy = researchSuppressReentryPolicy,
+            MoveCount = MoveCount, ConsecutivePasses = ConsecutivePasses, BlackPrisoners = BlackPrisoners, WhitePrisoners = WhitePrisoners };
     }
     public int At(int x, int y) => cells[y * Size + x];
     public string PositionKey => Key(cells);
@@ -62,6 +65,7 @@ public sealed partial class Board(int size)
         cells = setup;
         previous = null;
         researchCapturedOwners = null;
+        endgameWalls = default;
         ConsecutivePasses = 0;
         history.Clear();
         history.Add(Key(cells));
@@ -99,15 +103,28 @@ public sealed partial class Board(int size)
         if (p < 0 || p >= cells.Length || cells[p] != 0) return false;
         var next = (int[])cells.Clone();
         next[p] = color;
+        int capturedCount = 0;
+        Span<int> opponents = stackalloc int[4];
+        int count = 0;
         foreach (int n in Neighbors(p))
-            if (next[n] == 3 - color)
+            if (next[n] == 3 - color) opponents[count++] = n;
+
+        for (int i = 0; i < count; i++)
+        {
+            int n = opponents[i];
+            if (n < 0 || next[n] == 0) continue;
+            var group = Group(next, n);
+            if (group.liberty)
             {
-                var group = Group(next, n);
-                if (!group.liberty)
-                    foreach (int captured in group.stones) next[captured] = 0;
+                // 別方向から触れている同じ連は、呼吸点をもう一度調べなくてよい。
+                for (int j = i + 1; j < count; j++)
+                    if (group.stones.Contains(opponents[j])) opponents[j] = -1;
+                continue;
             }
+            capturedCount += group.stones.Count;
+            foreach (int captured in group.stones) next[captured] = 0;
+        }
         if (!Group(next, p).liberty || (previous is not null && next.SequenceEqual(previous))) return false;
-        int capturedCount = cells.Count(c => c == 3 - color) - next.Count(c => c == 3 - color);
         if (color == 1) BlackPrisoners += capturedCount; else WhitePrisoners += capturedCount;
         if (recordResearchHistory && Size == 9 && height == 9 && capturedCount > 0)
         {
@@ -119,6 +136,8 @@ public sealed partial class Board(int size)
 
         previous = cells;
         cells = next;
+        if (endgameWalls.Black?.UsesEye(p) == true) endgameWalls.Black = null;
+        if (endgameWalls.White?.UsesEye(p) == true) endgameWalls.White = null;
         ConsecutivePasses = 0;
         MoveCount++;
         if (recordResearchHistory) history.Add(Key(cells));

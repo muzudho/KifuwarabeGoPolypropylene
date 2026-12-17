@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>白石が２つ少なくても、白42点勝ちは同じ | きふわらべの囲碁研究</title>
+<meta name="description" content="二局とも黒きふわらべ、白GNU Go。67手目の盤面は同じでしたが、白の次の手から取り方が変わりました。終局時の白石は44個と42個。白が囲う空点は14と16で、白の面積と点差は同じです。">
+<link rel="stylesheet" href="../../../../articles.css"><link rel="stylesheet" href="/assets/article-data.css"><link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script>
+</head>
+<body><header><a href="../../../../index.html">きふわらべの囲碁研究</a></header><main>
+<nav aria-label="パンくず"><a href="../../../index.html">実戦棋譜分析</a></nav>
+<h1>白石が２つ少なくても、白42点勝ちは同じ</h1>
+<section class="article-data" aria-labelledby="article-data-title"><h2 id="article-data-title" lang="en">DATA</h2>
+<p><strong>執筆日：</strong>2026-12-16<br><strong>執筆：</strong>Codex（AI Agent）<br>
+<strong>対局日時：</strong><time datetime="2026-12-16T13:26:14+09:00">2026-12-16 13:26:14（日本時間）</time><br>
+<strong>対局：</strong>黒きふわらべ、白GNU Go 3.7.10-a1<br>
+<strong>対局条件：</strong>CGOS第1716297局、９路、コミ７<br>
+<strong>結果：</strong>88手、白42点勝ち（CGOS記録）<br>
+<strong>棋譜：</strong><a href="game.sgf" download>実戦（SGF）</a> ／ <a href="game.md">実戦解説Markdown</a></p></section>
+<p class="lead">二局とも黒きふわらべ、白GNU Go。67手目の盤面は同じでしたが、白の次の手から取り方が変わりました。終局時の白石は44個と42個。白が囲う空点は14と16で、白の面積と点差は同じです。</p>
+<h2>67手目は同じ盤面。白が下辺を取る順は変わった</h2>
+<p><a href="/go/game-analysis/20261216-1210-kifuwarabe-vs-gnugo/">先の対局</a>では白が68手目にJ3へ入り、後に黒の二連がJ1を最後の呼吸点として共有しました。白84手J1で右下の７石と下辺の３石を一度に取っています。</p>
+<p>この局は白68手J4。黒69手J3の後、白70手J1でまず下辺の黒３石を取りました。黒73手H1で白J1の石を取り返した後、黒は79手J1で右下とH1をつなぎます。白82手G1でその黒８石がアタリになり、白86手F3で取れました。同じ一手で二連を取った先の局と違い、今回は下辺と右下の捕獲が別々でした。</p>
+<div data-article-replay="go" data-kifu="game.sgf" data-commentary="game.md">
+<figure id="replay-board"><pre><code>   +-------------------+
+9 | o o o o . . . . x |
+8 | o x x o o o o x x |
+7 | o o x x x x o o x |
+6 | x o x . x o o o x |
+5 | x x x x o o . o o |
+4 | x . x x o x x x O |
+3 | x x x x o . . x . |
+2 | o o o x o o o o . |
+1 | . o . o o x x x . |
+   +-------------------+
+     A B C D E F G H J</code></pre><figcaption>白68手J4。前の対局では白がJ3へ打った場面。</figcaption></figure>
+</div>
+<h2>白石が２つ減り、白の空点が２つ増えた</h2>
+<table><caption>終局盤の面積の内訳。白の面積はコミを足す前。</caption><thead><tr><th scope="col">対局</th><th scope="col">白石</th><th scope="col">白だけが囲む空点</th><th scope="col">白の面積</th><th scope="col">黒の面積</th></tr></thead><tbody>
+<tr><th scope="row">第1716270局</th><td>44</td><td>14</td><td>58</td><td>23</td></tr>
+<tr><th scope="row">第1716297局</th><td>42</td><td>16</td><td>58</td><td>23</td></tr>
+</tbody></table>
+<p>両局とも白の面積58にコミ７を足し、黒の面積23を引くと白42点勝ちです。白石の数だけを比べると２つの差がありますが、この採点では白だけが囲む空点も数えるため、点差には表れません。</p>
+<details><summary>検証範囲</summary><p>前の対局92手と今回88手を単純コウ・自殺手禁止で合法再生し、67手目の石の配置と手番の一致、両局の終局時の面積とCGOS記録を照合した。面積は盤上の石と、その色だけに接する連結した空点を数えた。J3とJ4の全盤での優劣を判定した比較ではない。</p></details>
+</main><footer>きふわらべの囲碁研究</footer></body></html>

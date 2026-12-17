@@ -12,7 +12,7 @@ public sealed partial class Board
     private static readonly UInt128 TacticalRightEdge = TacticalLeftEdge << 8;
     private static readonly UInt128 TacticalBoardMask = ((UInt128)1 << 81) - 1;
 
-    internal int[] ResearchPreemptiveRescuePoints(int side, int baseline, TimeSpan budget)
+    internal int[] ResearchPreemptiveRescuePoints(int side, int baseline, TimeSpan budget, bool largeOnly = false)
     {
         if (Size != 9 || budget <= TimeSpan.Zero) return [];
         // 三呼吸点の小連に短い取りが読めた場合だけ、別案を比較する。
@@ -103,10 +103,17 @@ public sealed partial class Board
             {
                 UInt128 seed = Lowest(all), stones = GroupBits(original.Of(side), seed);
                 all^=stones;
-                if (UInt128.PopCount(stones)!=2)continue;
+                int stoneCount = (int)UInt128.PopCount(stones);
+                if (largeOnly ? stoneCount is < 6 or > 8 : stoneCount != 2) continue;
                 int anchor = (int)UInt128.TrailingZeroCount(seed);
                 int second = (int)UInt128.TrailingZeroCount(stones^seed);
-                if (Math.Min(Distance(anchor), Distance(second))>3)continue;
+                int cornerDistance = Math.Min(Distance(anchor), Distance(second));
+                for (UInt128 remainder = stones ^ seed ^ ((UInt128)1 << second);
+                    cornerDistance > 3 && remainder != 0; remainder ^= Lowest(remainder))
+                {
+                    cornerDistance = Math.Min(cornerDistance, Distance((int)UInt128.TrailingZeroCount(remainder)));
+                }
+                if (cornerDistance > 3) continue;
                 UInt128 liberty = Adjacent(stones)&~original.Occupied;
                 if (UInt128.PopCount(liberty)!=3 || (liberty&((UInt128)1<<baseline))!=0)continue;
                 if (Capture(played, original, seed, true, 5)!=true){if (cutoff)break;continue;}

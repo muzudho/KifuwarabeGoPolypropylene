@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>右辺の白18石は、J3に先着すると捕獲を遅らせられた | きふわらべの囲碁研究</title><link rel="canonical" href="https://warabenture.com/go/game-analysis/20261217-0135-gnugo-vs-kifuwarabe/">
+<link rel="stylesheet" href="../../../../articles.css"><link rel="stylesheet" href="/assets/article-data.css"><link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script>
+</head><body data-research-world="go"><header><a href="../../../../index.html">きふわらべの囲碁研究</a></header><main>
+<nav aria-label="パンくず"><a href="../index.html">実戦棋譜分析</a></nav>
+<h1>右辺の白18石は、J3に先着すると捕獲を遅らせられた</h1><p class="lead">白がパスを続ける間に、黒は右辺から呼吸点を詰めました。もう少し早く白がJ3を使うと、黒は石を取るまでに一着多く必要になります。</p>
+<section class="article-data" aria-label="対局データ">
+<p><strong>執筆日</strong>　2026-12-17<br><strong>執筆</strong>　Codex<br>
+<strong>対局日時</strong>　<time datetime="2026-12-17T01:35:33.811+09:00">2026-12-17 01:35（日本時間）</time><br>
+<strong>対局</strong>　黒GNU Go、白きふわらべ<br><strong>対局条件</strong>　CGOS第1716567局、９路、コミ７<br>
+<strong>結果</strong>　103手、黒50点勝ち（CGOS記録）</p>
+<p><a href="game.sgf" download>実戦棋譜</a> ／ <a href="early-j3.sgf" download>白70手J3の検討</a>（SGF）</p>
+</section>
+<h2>黒J3の後、右辺の18石は二呼吸あっても取られる</h2>
+<p>白の石が増えても、呼吸点は増えませんでした。黒65手C2の後、右辺の白16石には五つの呼吸点があります。白66手J8は空点をJ8からJ9に移しますが、黒67手J9でそこを詰められました。白68手F4は新しい呼吸点を増やさず、黒69手F8が残りをF6・H6の二つに絞ります。</p>
+<p>黒73手C1のあと、左の白６石はD4だけのアタリです。白の８合法着点とパスを調べると、どれに対しても黒D4で取れます。右辺の白18石にはF6・H6の二呼吸が残っていました。</p>
+<p>実戦は白がパスを続け、黒75手J2で白J1が取られ、黒77手J3が続きました。ここでもF6・H6は空いていますが、今度は白の６合法着点とパスのどれからも黒の二着以内で右辺の白を取れます。実戦の黒は79手H6でアタリにしたあと、81手D4で左の６石を取り、85手F6で右辺の18石を取りました。</p>
+<div data-article-replay="go" data-kifu="game.sgf" data-commentary="game.md"><figure><figcaption>実戦。右辺の白はF6・H6の二呼吸からF6だけになります。</figcaption></figure></div>
+<h2>白70手にJ3へ打つと、黒に必要な手が一つ増える</h2>
+<p>黒69手F8の直後まで戻ると、実戦の白C9に対して黒は四着以内で右辺を取れます。対して白70手J3では、黒四着以内の強制捕獲がなく、黒の五着目まで読むと取れることが分かりました。白が先にJ3へ打つと、黒はJ2で白J1・J3を取る手を挟めます。その後に黒がJ3へ戻る進行の一例を図に示します。</p>
+<div data-article-replay="go" data-kifu="early-j3.sgf" data-commentary="early-j3.md"><figure><figcaption>白70手をJ3に替えた検討。黒の五着目で右辺が取られる進行の一つです。</figcaption></figure></div>
+<p>隔離した試験版は、実戦の黒73・75・77手の直後でいずれも白パスを選びました。終盤に損な着手を省く設定を切り替えても、この三局面では同じです。右辺を助ける手を探すなら、この連がF6とH6だけに追い込まれる前の局面が検討の対象になります。</p>
+<details><summary>検証条件</summary><p>実戦103手と捕獲の変化51線を隔離したC#エンジンで合法再生。短い捕獲読みでは捕獲側・防御側の全合法着点とパスを対象とし、二連続パスで打ち切りました。黒何着以内に右辺の対象連を取れるかを比較した結果で、対局全体の最善手や別の手を選んだ場合の勝敗は未判定です。</p></details>
+</main></body></html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>取り返せる一手、自殺手、コウを同じ対局で見分ける | きふわらべの囲碁研究</title>
+<link rel="canonical" href="https://warabenture.com/go/game-analysis/20261217-0016-gnugo-vs-kifuwarabe/">
+<link rel="stylesheet" href="../../../../articles.css"><link rel="stylesheet" href="/assets/article-data.css"><link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script>
+</head><body data-research-world="go"><header><a href="../../../../index.html">きふわらべの囲碁研究</a></header><main>
+<nav aria-label="パンくず"><a href="../index.html">実戦棋譜分析</a></nav><h1>取り返せる一手、自殺手、コウを同じ対局で見分ける</h1>
+<p class="lead">下辺と上辺では黒が二石を取った直後に白が取り返せました。上辺の同じD9でも、数手後にはコウで打てなくなります。</p>
+<section class="article-data" aria-label="対局データ">
+<p><strong>執筆日</strong>　2026-12-17<br><strong>執筆</strong>　Codex<br>
+<strong>対局日時</strong>　<time datetime="2026-12-17T00:16:14+09:00">2026-12-17 00:16（日本時間）</time><br>
+<strong>対局</strong>　黒GNU Go、白きふわらべ<br><strong>対局条件</strong>　CGOS第1716541局、９路、コミ７<br>
+<strong>結果</strong>　129手、黒74点勝ち（CGOS記録）</p>
+<p><a href="game.sgf" download>実戦棋譜（SGF）</a></p>
+</section>
+<div data-article-replay="go" data-kifu="game.sgf" data-commentary="game.md"><figure><figcaption>下辺の57・58手目と、上辺の83～89手目を比べます。</figcaption></figure></div>
+<h2>下辺の白H1は二石を取られた直後でも打てる</h2>
+<p>黒57手J1で白G1・H1が取られました。置いた黒J1の呼吸点はH1だけです。白58手H1で黒J1の一石を取ると、G1が空いたままなので、盤は黒57手の前の形には戻りません。そのため、白はすぐに取り返せます。</p>
+<p>今度は黒J1に打ち直そうとしても、白H1にはG1の呼吸点が残っています。黒J1では白を取れず、置いた黒石に呼吸点もありません。ここで打てない理由は自殺手です。</p>
+<h2>上辺のD9は、いったん打ててからコウに変わった</h2>
+<p>黒83手C9が白D9・E9を取った後、白84手D9で黒C9を一石取れます。白D9にはC9とE9の二呼吸があり、ここでも黒が直後にC9へ打ち直すと自殺手です。</p>
+<p>黒85手E9で二呼吸のうち一つをふさぎ、白86手パスの後に黒87手C9で白D9を取りました。白86手にはA9とC9も合法でしたが、どちらでも黒がもう一方へ打つと白９石を取れます。実戦の黒87手の直後は、白D9で取り返すとその着手前と同じ盤面になるため、コウで打てません。盤全体を検査すると白88手はパスしかなく、黒89手D9でコウをついだ後、黒91手A9で左上の白７石を取りました。</p>
+<details><summary>検証条件</summary><p>実戦129手を独立の実装と隔離したきふわらべで合法再生しました。コウと自殺手の区別は、着手履歴を除いて石の配置だけを置き直した対照でも検査しました。黒87手後の白D9は履歴がなければ合法、白58手後の黒J1と白84手後の黒C9は履歴がなくても違法でした。</p></details>
+</main></body></html>

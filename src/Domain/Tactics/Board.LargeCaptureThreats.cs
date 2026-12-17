@@ -9,6 +9,10 @@ public sealed partial class Board
     ///     </pre>
     /// </summary>
     private Dictionary<int, int> FindLargeCaptureThreats(int color)
+        => ReadLargeCaptureThreats(color, null);
+
+    private Dictionary<int, int> ReadLargeCaptureThreats(int color,
+        Dictionary<int, (int[] Stones, int Plies)>? targets)
     {
         var result = new Dictionary<int, int>();
         if (Size != 9 || MoveCount < 40 || researchUseFixedContinuationPolicy) return result;
@@ -59,7 +63,10 @@ public sealed partial class Board
                 var remaining = budget - stopwatch.Elapsed;
                 if (remaining <= TimeSpan.Zero) return result;
                 var proof = step.Position.ResearchProbeTrackedCapture(step.Observation!, target, enemy,
-                    enemy, remainingPlies, 2304, remaining, includeApproachAttacks: true, stopAtKo: true);
+                    enemy, remainingPlies, 2304, remaining, includeApproachAttacks: true, useOrdinaryPlay: true);
+                if (proof.CaptureWithinBound == true && targets is not null
+                    && (!targets.TryGetValue(move, out var previousTarget) || previousTarget.Stones.Length < target.Length))
+                    targets[move] = (target, remainingPlies);
                 if (proof.CaptureWithinBound == true)
                     result[move] = Math.Max(result.GetValueOrDefault(move), target.Length);
             }

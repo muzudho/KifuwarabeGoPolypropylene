@@ -15,7 +15,7 @@ public sealed partial class Board
     ///     </pre>
     /// </summary>
     internal ConfirmationCaptureProbeResult ResearchProbeTrackedCapture(
-        ConfirmationKoObservation observation,int[] target,int color,int side,int depth,int maxNodes,TimeSpan budget,bool includeApproachAttacks=false, bool includeAttackingConnections=false, bool stopAtKo=false, bool includeAllFirstAttacks=false)
+        ConfirmationKoObservation observation,int[] target,int color,int side,int depth,int maxNodes,TimeSpan budget,bool includeApproachAttacks=false, bool includeAttackingConnections=false, bool stopAtKo=false, bool includeAllFirstAttacks=false, bool useOrdinaryPlay=false)
     {
         if(color is not (1 or 2) || side is not (1 or 2) || target.Length==0
             || target.Any(p=>p<0 || p>=cells.Length || cells[p]!=color))
@@ -23,6 +23,13 @@ public sealed partial class Board
         var watch=System.Diagnostics.Stopwatch.StartNew();int nodes=0;
         var path=new HashSet<string>();
         int? firstAttackPoint = null, firstDefensePoint = null;
+        static Board CopyOrdinaryPosition(Board board)
+        {
+            var copy = board.AdjudicationCopy(sharePosition: true);
+            copy.ConsecutivePasses = board.ConsecutivePasses;
+            return copy;
+        }
+
         bool? Read(Board board,ConfirmationKoObservation state,int turn,int remaining)
         {
             if(watch.Elapsed>=budget || nodes>=maxNodes)return null;
@@ -45,15 +52,21 @@ public sealed partial class Board
                 {
                     var inspectedStones = new HashSet<int>();
                     var openLiberties = new HashSet<int>();
+                    int chainCount = 0;
                     foreach (int point in target)
                     {
                         if (board.cells[point] != color || inspectedStones.Contains(point)) continue;
                         var stones = board.Group(board.cells, point).stones;
+                        chainCount++;
                         inspectedStones.UnionWith(stones);
                         foreach (int liberty in stones.SelectMany(board.Neighbors))
                             if (board.cells[liberty] == 0) openLiberties.Add(liberty);
                     }
                     var liberties = openLiberties.ToArray();
+                    // 守りがパスを続ける場合、攻めは一手で呼吸点を一つまでしか塞げない。
+                    int remainingAttacks = (remaining + 1) / 2;
+                    bool singleOrdinaryChain = useOrdinaryPlay && chainCount == 1;
+                    if (singleOrdinaryChain && liberties.Length > remainingAttacks) return false;
                     IEnumerable<int> attacks = includeApproachAttacks
                         ? liberties.Concat(liberties.SelectMany(board.Neighbors)).Where(p => board.cells[p] == 0).Distinct().Order()
                         : liberties.Order();
@@ -63,6 +76,9 @@ public sealed partial class Board
                     if (firstAttack && includeAllFirstAttacks)
                         attacks = attacks.Concat(Enumerable.Range(0, board.cells.Length)
                             .Where(p => board.cells[p] == 0)).Distinct();
+                    // 呼吸点の数と残り攻め手数が同じなら、外へ打つ余裕はない。
+                    if (singleOrdinaryChain && liberties.Length == remainingAttacks)
+                        attacks = attacks.Where(openLiberties.Contains);
                     moves = attacks.Select(p => (int?)p);
                 }
                 else
@@ -81,10 +97,19 @@ public sealed partial class Board
                             generationInterrupted = true;
                             yield break;
                         }
-                        yield return (board.ResearchTrackedConfirmationMove(state, turn, move), move);
+                        if (useOrdinaryPlay)
+                        {
+                            var next = CopyOrdinaryPosition(board);
+                            if (next.Play(turn, move, recordResearchHistory: false))
+                                yield return (new(ConfirmationTransitionStatus.Advanced, next, state), move);
+                        }
+                        else
+                        {
+                            yield return (board.ResearchTrackedConfirmationMove(state, turn, move), move);
+                        }
                     }
                     // 記録済みのコウがなければ、指定パスの候補はない。
-                    if (!state.HasTrackedKo) yield break;
+                    if (useOrdinaryPlay || !state.HasTrackedKo) yield break;
                     foreach (var ko in board.ResearchCurrentKoShapes())
                     {
                         if (!state.Tracks(ko)) continue;
@@ -122,7 +147,9 @@ public sealed partial class Board
             }
             finally{path.Remove(key);}
         }
-        bool? result=Read(AdjudicationCopy(),observation.Observe(this),side,depth);
+        bool? result = useOrdinaryPlay
+            ? Read(CopyOrdinaryPosition(this), new ConfirmationKoObservation(), side, depth)
+            : Read(AdjudicationCopy(), observation.Observe(this), side, depth);
         return new(result,nodes,result==true?"finite tracked capture only":result==false?"not proven within limited attack/depth":"unresolved")
         { FirstAttackPoint = firstAttackPoint, FirstDefensePoint = firstDefensePoint };
     }

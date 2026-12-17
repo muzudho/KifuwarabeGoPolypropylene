@@ -5,9 +5,12 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 /// <summary>Options owned by this engine installation, beside its executable.</summary>
-internal sealed record ResearchSettings(int Version, double MaxThinkingTimePerMoveSeconds, string ScoringRule = ScoringRules.Japanese)
+internal sealed record ResearchSettings(int Version, double MaxThinkingTimePerMoveSeconds, string ScoringRule = ScoringRules.Japanese,
+    bool AvoidFutileEndgameExtensions = ResearchSettings.DefaultAvoidFutileEndgameExtensions)
 {
     public const string MoveTimeId = "MaxThinkingTimePerMoveSeconds";
+    public const string AvoidFutileEndgameExtensionsId = "AvoidFutileEndgameExtensions";
+    public const bool DefaultAvoidFutileEndgameExtensions = true;
     public const double DefaultMoveTime = 7.5;
     public static string InstalledPath => Path.Combine(AppContext.BaseDirectory, "research-options.json");
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
@@ -17,6 +20,12 @@ internal sealed record ResearchSettings(int Version, double MaxThinkingTimePerMo
     };
 
     public static bool IsValidMoveTime(double seconds) => double.IsFinite(seconds) && seconds is >= 0.001 and <= DefaultMoveTime;
+    public static bool ParseSwitch(string value) => value.ToLowerInvariant() switch
+    {
+        "on" or "true" => true,
+        "off" or "false" => false,
+        _ => throw new ArgumentException("Use on or off."),
+    };
 
     public static ResearchSettings Load(string path)
     {
@@ -41,6 +50,8 @@ internal sealed record ResearchSettings(int Version, double MaxThinkingTimePerMo
             if (!ScoringRules.IsValid(value)) throw new ArgumentException("invalid scoring rule");
             settings = settings with { ScoringRule = value };
         }
+        else if (id == AvoidFutileEndgameExtensionsId)
+            settings = settings with { AvoidFutileEndgameExtensions = ParseSwitch(value) };
         else if (id == MoveTimeId)
         {
             if (!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var seconds) || !IsValidMoveTime(seconds))

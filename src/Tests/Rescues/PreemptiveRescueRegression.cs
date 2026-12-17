@@ -10,6 +10,38 @@ internal static class PreemptiveRescueRegression
         check(new Board(19).ResearchPreemptiveRescuePoints(1, 0, TimeSpan.FromSeconds(1)).Length == 0,
             "preemptive rescue bitboard is limited to nine lines");
 
+        // リーグ第4局の黒55手目。J4の先回りは盤の向きや色に依存しない。
+        int[] leagueOpening = [29, 33, 47, 51, 57, 41, 21, 31, 49, 22, 59, 30, 60, 14, 20, 10, 24, 11, 23, 12, 38, 13, 70, 15, 25, 16, 52, 42, 19, 34, 26, 64, 56, 55, 58, 65, 39, 40, 66, 46, 43, 68, 61, 67, 37, 69, 0, 1, 17, 3, 8, 5, 7, 9];
+        for (int reflection = 0; reflection < 8; reflection++)
+        for (int color = 1; color <= 2; color++)
+        {
+            int Map(int point)
+            {
+                int x = point % 9, y = point / 9;
+                if ((reflection & 1) != 0) x = 8 - x;
+                if ((reflection & 2) != 0) y = 8 - y;
+                if ((reflection & 4) != 0) (x, y) = (y, x);
+                return y * 9 + x;
+            }
+
+            var board = new Board(9) { EnableResearchContinuation = true };
+            for (int ply = 0; ply < leagueOpening.Length; ply++)
+            {
+                int side = ply % 2 == 0 ? color : 3 - color;
+                if (!board.Play(side, Map(leagueOpening[ply])))
+                    throw new InvalidOperationException($"illegal league fixture at {ply + 1}");
+            }
+
+            string key = board.PositionKey;
+            check(board.ResearchPreemptiveRescuePoints(color, Map(18), TimeSpan.FromSeconds(3), largeOnly: true)
+                    .SequenceEqual([Map(35)]),
+                "three-liberty rescue of the league chain survives reflection and color swap");
+            check(board.MoveCount == leagueOpening.Length && board.PositionKey == key,
+                "large preemptive proof does not play on the real board");
+            if (reflection == 0 && color == 1)
+                check(board.Generate(color) == Map(35), "the overfull league tie compares and selects J4");
+        }
+
         void CheckCase(int?[] moves, int color, int baseline, int[] candidates)
         {
             var board = new Board(9);

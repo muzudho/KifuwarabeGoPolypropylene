@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>打てる４か所が、すべて黒自身の呼吸点だった | きふわらべの囲碁研究</title><link rel="canonical" href="https://warabenture.com/go/game-analysis/20261217-0201-kifuwarabe-vs-gnugo/">
+<link rel="stylesheet" href="../../../../articles.css"><link rel="stylesheet" href="/assets/article-data.css"><link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script>
+</head><body data-research-world="go"><header><a href="../../../../index.html">きふわらべの囲碁研究</a></header><main>
+<nav aria-label="パンくず"><a href="../index.html">実戦棋譜分析</a></nav>
+<h1>打てる４か所が、すべて黒自身の呼吸点だった</h1><p class="lead">右の黒18石と左の黒14石に、二つずつ呼吸点が残りました。黒が打てる４か所のどれを使っても、その連は一呼吸になり、白がすぐに取れます。</p>
+<section class="article-data" aria-label="対局データ">
+<p><strong>執筆日</strong>　2026-12-17<br><strong>執筆</strong>　Codex<br>
+<strong>対局日時</strong>　<time datetime="2026-12-17T02:01:51.382+09:00">2026-12-17 02:01（日本時間）</time><br>
+<strong>対局</strong>　黒きふわらべ、白GNU Go<br><strong>対局条件</strong>　CGOS第1716577局、９路、コミ７<br>
+<strong>結果</strong>　116手、白88点勝ち（CGOS記録）</p>
+<p><a href="game.sgf" download>実戦棋譜</a> ／ <a href="black-f6.sgf" download>黒77手F6の検討</a>（SGF）</p>
+</section>
+<h2>石を足すと、白の手間が一着減る</h2>
+<p>白76手目D7の直後、黒には４つの合法着点とパスがあります。４つとも黒自身の呼吸点です。例えば黒F6は右の黒18石につながりますが、新しい呼吸点を作れません。白が残りのH5に打つと、足した石も含めて19石を取られます。</p>
+<div data-article-replay="go" data-kifu="black-f6.sgf" data-commentary="black-f6.md"><figure><figcaption>黒77手をF6に替えた検討。白H5で19石が取られます。</figcaption></figure></div>
+<table><thead><tr><th scope="col">黒の着手</th><th scope="col">白の取り</th><th scope="col">取られる黒石</th></tr></thead><tbody>
+<tr><td>B6</td><td>D6</td><td>左の15石</td></tr><tr><td>D6</td><td>B6</td><td>左の15石</td></tr><tr><td>F6</td><td>H5</td><td>右の19石</td></tr><tr><td>H5</td><td>F6</td><td>右の19石</td></tr>
+</tbody></table>
+<h2>実戦のパス後は、白が左右を一つずつ詰めた</h2>
+<p>黒77手目はパス。白はF6を詰め、黒がもう一度パスしたあと、白はD6も詰めました。右はH5、左はB6だけのアタリです。この時点で黒の合法着点はゼロ。実戦で白は左下のB1で黒４石を取ってから、86手目B6で左の14石、104手目H5で右の18石を取りました。</p>
+<div data-article-replay="go" data-kifu="game.sgf" data-commentary="game.md"><figure><figcaption>実戦。白D7から黒パスと白の呼吸点詰めを再生できます。</figcaption></figure></div>
+<details><summary>検証範囲</summary><p>実戦116手と捕獲変化23線を隔離したC#エンジンで合法再生。白76手目以降、２つの連はそれぞれ黒の全合法応手に対して白の二着以内で取れることを確認しました。二つの連を同時に白二着で取れるという意味ではありません。これより前の救出可能性と対局全体の最善手は未判定です。</p></details>
+</main></body></html>

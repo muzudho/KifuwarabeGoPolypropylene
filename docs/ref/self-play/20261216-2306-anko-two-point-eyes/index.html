@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>二目眼ができる広さと、白が壁を伸ばす急所 | ワラベンチャー</title>
+<link rel="stylesheet" href="../../articles.css">
+<link rel="stylesheet" href="/assets/self-play.css">
+<link rel="stylesheet" href="/assets/article-data.css">
+<link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script>
+</head>
+<body data-research-world="go">
+<header><a href="../../index.html">きふわらべの囲碁研究</a></header>
+<main class="self-play-page">
+<nav class="self-play-nav" aria-label="記事の場所"><a href="../index.html">自己対局分析</a></nav>
+<h1>二目眼ができる広さと、白が壁を伸ばす急所</h1>
+<p class="lead">白の生きた壁に囲まれた空間で、黒はどこまで狭くても二目眼を作れるでしょうか。白がパスを続ける場合と、壁を伸ばして応戦する場合を比べました。</p>
+<section class="article-data" aria-label="検証データ">
+<p><strong>執筆日</strong>　2026-12-16</p>
+<p><strong>執筆</strong>　Codex</p>
+<p><strong>検討条件</strong>　13路盤。白壁にはA13・N13の一目眼があり、着手は局所とパスに限ります。</p>
+</section>
+<p><a href="../20261216-2206-anko-corner-eight-points/index.html">前回の一目眼二つの検討</a>では、隅は８空点、辺は10空点、中央は12空点で黒が二眼を作れる形が見つかりました。今回は眼の一方を二目に広げます。</p>
+<section id="one-point-and-two-point-eyes">
+<h2>二目眼を一つ含めると、隅10点・辺12点・中央15点</h2>
+<p>二つの眼の片方を、隣り合う二空点に広げました。眼の外周を黒石で囲み、二つの眼を守る各黒連が眼のすべての空点に接する形を探すと、最小の空間は隅10点・辺12点・中央15点でした。ここでいう空点数は、黒が打つ前に白壁で囲われていた場所全体の広さです。隅と辺の例では一つの黒連、中央の例では二つの黒連が両眼を守ります。</p>
+<p>二目眼の片方には白も打てます。例えば隅の図では、白B1のあと黒A1で白を取れます。黒には別にA3の一目眼があるため、白B1の一手では黒石を取れません。</p>
+<p><a href="two-point-corner.sgf" download>隅10点</a> ／ <a href="two-point-edge.sgf" download>辺12点</a> ／ <a href="two-point-interior.sgf" download>中央15点</a>（SGF）</p>
+<div data-article-replay="go" data-kifu="two-point-corner.sgf" data-commentary="two-point-corner.md"><figure><figcaption>隅の検討。白は黒の眼ができるまでパスし、その後に二目眼へ試しに入る。</figcaption></figure></div>
+<div data-article-replay="go" data-kifu="two-point-edge.sgf" data-commentary="two-point-edge.md"><figure><figcaption>辺の検討。白は黒の眼ができるまでパスし、その後に二目眼へ試しに入る。</figcaption></figure></div>
+<div data-article-replay="go" data-kifu="two-point-interior.sgf" data-commentary="two-point-interior.md"><figure><figcaption>中央の検討。白は黒の眼ができるまでパスし、その後に二目眼へ試しに入る。</figcaption></figure></div>
+<h3 id="growing-the-white-wall">黒が急所に先着したら、白は壁を二着伸ばせる</h3>
+<p>隅10点のうち最初に示した形では、白がB3に壁を伸ばすと、黒が眼をどこに取っても、両眼を守る連を配置できません。そこで黒１手目B3。白は２手目C1と壁を伸ばします。黒３手目B1にも、白４手目A4と反対側から壁を伸ばして、残りの空間を狭められます。</p>
+<div data-article-replay="go" data-kifu="wall-defense-corner.sgf" data-commentary="wall-defense-corner.md"><figure><figcaption>隅では、黒B3・B1に対して白C1・A4。</figcaption></figure></div>
+<p>中央15点で盤図に載せた形にも同じ発想が使えます。黒がE6に先着しても、白はD3から壁を伸ばし、黒C4には白D4へ応じます。隅と中央のこの２形では、白の最初の壁伸ばしに対する黒のすべての合法手とパスを調べ、壁をもう一着伸ばせば黒の静的な生きの配置を消せることを確かめました。</p>
+<div data-article-replay="go" data-kifu="wall-defense-interior.sgf" data-commentary="wall-defense-interior.md"><figure><figcaption>中央では、黒E6・C4に対して白D3・D4。</figcaption></figure></div>
+<p><a href="wall-defense-corner.sgf" download>隅の応戦</a> ／ <a href="wall-defense-interior.sgf" download>中央の応戦</a>（SGF）</p>
+<details><summary>白の応手の検証条件</summary><p>白の外壁と、その壁につないだ白石を固定し、残る交点を黒石か空点にして全配置を調べました。広さに上限を設けず、両眼を支える連が残るかを静的な条件で判定しています。隅の長方形と辺の代表例には、黒がどこに先着しても白一着で壁を伸ばす応手がありました。ここで調べたのは静的に生きる配置の有無です。交互に打ったときの死石の確定やセキは、別の判定を要します。</p></details>
+<details><summary>二目眼の検証条件</summary><p>一目眼と二目眼、二目眼同士の両方を調べました。隅と辺は連結した空間を形と向きごとに列挙。中央は眼の組とその境界、その周囲につなぎ石を加えた形を列挙しました。検討棋譜は白がパスを続けたときの到達例です。白が初手から応戦する場合の勝敗や、三目以上の眼・セキの下限はこの比較の対象外です。</p></details>
+</section>
+</main>
+</body>
+</html>

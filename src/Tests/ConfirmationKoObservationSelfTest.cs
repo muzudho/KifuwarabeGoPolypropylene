@@ -9,6 +9,7 @@ internal static class ConfirmationKoObservationSelfTest
 {
     internal static void Run(Action<bool,string> check)
     {
+        RunOrdinaryCaptureProbe(check);
         foreach(int color in new[]{1,2})foreach(int symmetry in Enumerable.Range(0,8))
         {
             int Transform(int p){int x=p%9,y=p/9;if(symmetry>=4)x=8-x;for(int i=0;i<symmetry%4;i++)(x,y)=(8-y,x);return x+9*y;}
@@ -477,5 +478,79 @@ internal static class ConfirmationKoObservationSelfTest
             foreach(int p in targetAlive)check(alive.Play(color,p),"two-eye probe fixture");
             check(alive.ResearchProbeTrackedCapture(new(),targetAlive,color,3-color,2,256,TimeSpan.FromSeconds(1)).CaptureWithinBound!=true,"two-eye chain not falsely captured");
         }
+    }
+
+    private static void RunOrdinaryCaptureProbe(Action<bool, string> check)
+    {
+        TimeSpan budget = TimeSpan.FromSeconds(1);
+        foreach (int color in new[] { 1, 2 })
+        foreach (int symmetry in Enumerable.Range(0, 8))
+        {
+            int Transform(int p)
+            {
+                int x = p % 9, y = p / 9;
+                if (symmetry >= 4) x = 8 - x;
+                for (int i = 0; i < symmetry % 4; i++) (x, y) = (8 - y, x);
+                return x + 9 * y;
+            }
+
+            var board = new Board(9);
+            int capturingPoint = Transform(11), recapturePoint = Transform(20);
+            foreach (int p in new[] { 20, 10, 12, 2 }) board.Play(3 - color, Transform(p));
+            foreach (int p in new[] { 19, 21, 29 }) board.Play(color, Transform(p));
+
+            bool? Probe(int depth, int maxNodes = 128) => board.ResearchProbeTrackedCapture(new(),
+                [capturingPoint], color, 3 - color, depth, maxNodes, budget, useOrdinaryPlay: true).CaptureWithinBound;
+
+            check(board.Play(color, capturingPoint), "ordinary ko fixture capture legal");
+            check(Probe(1) == false, "ordinary probe rejects immediate recapture");
+            check(Probe(1, 0) is null, "ordinary probe keeps an exhausted node budget unresolved");
+            check(board.Play(3 - color, Transform(80)) && board.Play(color, null), "ordinary ko fixture intervening moves");
+            string before = board.PositionKey;
+            int count = board.MoveCount;
+            check(Probe(1) == true && board.PositionKey == before && board.MoveCount == count,
+                "ordinary probe permits a later recapture without changing the input board");
+            check(board.ResearchClone().Play(3 - color, recapturePoint), "ordinary probe agrees with the legal recapture");
+            check(board.Play(3 - color, null) && Probe(1) is null,
+                "ordinary probe does not continue after two passes");
+        }
+
+        // 中央の一石には四つの呼吸点。黒がパスしても、白の二着手では取れない。
+        var center = new Board(9);
+        check(center.Play(1, 40), "ordinary liberty bound center setup");
+        var bounded = center.ResearchProbeTrackedCapture(new(), [40], 1, 2, 3, 1, budget,
+            includeAllFirstAttacks: true, useOrdinaryPlay: true);
+        check(bounded.CaptureWithinBound == false && bounded.Nodes == 1,
+            "ordinary liberty bound rules out capture before expanding branches");
+        var tracked = center.ResearchProbeTrackedCapture(new(), [40], 1, 2, 3, 1, budget,
+            includeAllFirstAttacks: true);
+        check(tracked.CaptureWithinBound is null, "tracked confirmation retains its own node budget semantics");
+
+        // A9の黒はA8とB9の二呼吸点。二手で詰め切れるので候補に残す。
+        var corner = new Board(9);
+        check(corner.Play(1, 0) && corner.Play(2, 2) && corner.Play(2, 10) && corner.Play(2, 18),
+            "ordinary liberty equality corner setup");
+        var exact = corner.ResearchProbeTrackedCapture(new(), [0], 1, 2, 3, 512, budget,
+            includeApproachAttacks: true, includeAllFirstAttacks: true, useOrdinaryPlay: true);
+        check(exact.CaptureWithinBound == true && exact.FirstAttackPoint == 1,
+            "ordinary liberty equality retains the first capture at a liberty");
+
+        // CGOS第1715178局の71手目まで。左辺を取る途中、右上のコウが生じる枝を含む。
+        int[] moves = [29, 22, 33, 39, 51, 38, 57, 56, 41, 58, 59, 20, 30, 31, 21, 12, 28, 11, 48, 47, 49, 65, 19, 14, 24, 40, 50, 66, 67, 10, 15, 5, 32, 75, 64, 23, 55, 46, 16, 6, 37, 76, 34, 7, 43, 17, 0, 9, 35, 77, 26, 68, 8, 69, 17, 1, 58, 61, 36, 53, 79, 52, 45, 44, 18, 73, 54, 60, 70, 71, 63];
+        var position = new Board(9);
+        for (int i = 0; i < moves.Length; i++)
+            check(position.Play(1 + i % 2, moves[i] < 0 ? null : moves[i]), "CGOS 1715178 legal replay");
+        const int c9 = 74;
+        var points = new[] { 18, 19, 21, 28, 29, 30, 36, 37, 45, 54, 55, 63, 64 };
+        var rootObservation = ConfirmationKoObservation.FromPositionWithoutKoHistory(position);
+        var step = position.ResearchTrackedConfirmationMove(rootObservation, 2, c9);
+        check(step.Status == ConfirmationTransitionStatus.Advanced && !step.Observation!.HasTrackedKo,
+            "CGOS 1715178 legal C9 preparation");
+        var ordinary = step.Position!.ResearchProbeTrackedCapture(step.Observation!, points, 1, 1, 4, 2304, budget,
+            includeApproachAttacks: true, useOrdinaryPlay: true);
+        var conservative = step.Position.ResearchProbeTrackedCapture(step.Observation!, points, 1, 1, 4, 2304, budget,
+            includeApproachAttacks: true, stopAtKo: true);
+        check(ordinary.CaptureWithinBound == true && conservative.CaptureWithinBound is null,
+            "CGOS 1715178 remote ko must not prevent an ordinary finite capture proof");
     }
 }

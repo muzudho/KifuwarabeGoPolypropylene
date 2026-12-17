@@ -25,6 +25,68 @@ internal static class SgfAdjudicationSelfTest
         check(beforeRemoval.At(2, 2) == 2 && beforeRemoval.ConsecutivePasses == 2,
             "SGF last move before recorded scoring edits");
 
+        // Published local-league game, 2026-12-13, after White 92.
+        const string enclosedEndgame = "(;GM[1]SZ[9]RU[Chinese]"
+            + ";B[ai];W[gf];B[ge];W[cd];B[cg];W[gd];B[be];W[fg];B[ib];W[dc];B[gc];W[ed];B[hd];W[fd];B[ba];W[ef];B[ii];W[de]"
+            + ";B[ec];W[dg];B[ci];W[fc];B[eb];W[cb];B[he];W[bh];B[ig];W[ch];B[db];W[cc];B[gg];W[ce];B[hh];W[dh];B[eh];W[fh]"
+            + ";B[hc];W[bb];B[gh];W[hf];B[eg];W[ee];B[ei];W[cf];B[bg];W[bd];B[bc];W[fb];B[ac];W[bf];B[ag];W[gb];B[ae];W[hb]"
+            + ";B[hg];W[bi];B[ah];W[di];B[ie];W[af];B[ff];W[fi];B[if];W[ad];B[cg];W[bg];B[hf];W[ab];B[ga];W[aa];B[be];W[ae]"
+            + ";B[eh];W[ca];B[ea];W[da];B[ih];W[fa];B[gf];W[ha];B[db];W[eb];B[id];W[gi];B[ag];W[ah];B[ei];W[eg];B[ei];W[eh]"
+            + ";B[ac];W[bc])";
+        var (enclosed, _, _, ply) = SgfAdjudication.Position(enclosedEndgame, 92);
+        string position = enclosed.PositionKey;
+        var analysis = enclosed.AdjudicateSgf(TimeSpan.FromSeconds(1), AdjudicationRules.Chinese);
+        check(ply == 92 && analysis.OfficialResult is null
+            && analysis.Groups.Single(group => group.Color == 2) is
+                { Status: "AliveByTwoEyes", StoneStatus: AdjudicationGroup.AliveStone, Stones.Length: 44 }
+            && analysis.Groups.Where(group => group.Color == 1 && group.Status == "CapturableUnderSimpleKo")
+                .Select(group => group.Stones.Length).Order().SequenceEqual(new[] { 1, 18 })
+            && analysis.Groups.Where(group => group.Color == 1)
+                .All(group => group.StoneStatus == AdjudicationGroup.UndeterminedStone),
+            "SGF enclosed endgame confirms both black chains can be captured and white has two eyes");
+        check(enclosed.Adjudicate(TimeSpan.Zero, rules: AdjudicationRules.Chinese).Groups.Where(group => group.Color == 1)
+            .All(group => group.StoneStatus == AdjudicationGroup.InterruptedStone), "time limit reports interrupted stones");
+
+        const string deadInPocket = "(;SZ[5]AW[ba][ca][da][ab:eb][ac][bc][dc][ec][ad][bd][dd][ed][ae:ee]AB[cc])";
+        var (pocket, _, _, _) = SgfAdjudication.Position(deadInPocket, 0);
+        var pocketReview = pocket.AdjudicateSgf(TimeSpan.FromSeconds(1), AdjudicationRules.Chinese);
+        check(pocketReview.Groups.Single(group => group.Color == 1).StoneStatus == AdjudicationGroup.DeadStone
+            && pocketReview.Groups.Where(group => group.Color == 2).All(group => group.StoneStatus == AdjudicationGroup.AliveStone),
+            "a one-liberty stone is dead when the living wall borders every point of the pocket even after capture");
+        var limitedPocket = pocket.Adjudicate(TimeSpan.FromSeconds(1), maxDepth: 1, maxNodes: 1)
+            .Groups.Single(group => group.Color == 1);
+        check(limitedPocket.Status == "Unknown" && limitedPocket.StoneStatus == AdjudicationGroup.DeadStone
+            && limitedPocket.StoneStatusReason?.Contains("二眼の相手連") == true && limitedPocket.Reason.Contains("上限"),
+            "bounded capture and static dead stone status have separate reasons");
+        const string sixPointPocket = "(;GM[1]SZ[9]AB[da][ea][fa][ga][ha][db][fb][hb][dc][cd][dd][fd][gd][hd][be][de][ee][he][ie][af][bf][df][ef][ff][if][ag][eg][hg][ig][ah][bh][ch][eh][fh][gh][hh][ih][ai][ci][di][ei][hi]AW[aa][ba][ca][bb][cb][ac][cc][ad][bd][ae][ge];W[])";
+        var (sixPoint, _, _, _) = SgfAdjudication.Position(sixPointPocket, null);
+        var localCapture = sixPoint.AdjudicateSgf(TimeSpan.FromSeconds(2), AdjudicationRules.Japanese);
+        check(localCapture.Groups.Single(group => group.Stones.Contains(4 * 9 + 6)) is
+            { Status: "CapturableUnderSimpleKo", StoneStatus: AdjudicationGroup.DeadStone }
+            && localCapture.OfficialResult is null,
+            "CGOS 1715971: the six-point enclosure allows a bounded local capture with global replies");
+        check(enclosed.PositionKey == position && enclosed.MoveCount == 92, "SGF enclosed capture review preserves the position");
+        var certifiedWall = enclosed.FindLivingEndgameWall(1);
+        check(certifiedWall is not null, "enclosed review certifies the white wall");
+        int? move = enclosed.Generate(1);
+        check(move is null && !enclosed.LastGenerationTimedOut && enclosed.PositionKey == position
+            && enclosed.MoveCount == 93 && enclosed.ConsecutivePasses == 1,
+            "move generation passes when every pointless extension of the enclosed black chains is capturable");
+        check(ReferenceEquals(enclosed.FindLivingEndgameWall(1), certifiedWall), "life certificate survives generation and pass");
+        check(enclosed.Play(1, 17 + 9) && ReferenceEquals(enclosed.FindLivingEndgameWall(1), certifiedWall),
+            "life certificate is reused after an opposing move outside the eyes");
+        if (certifiedWall is not null)
+            check(enclosed.Play(2, certifiedWall.FirstEye) && !ReferenceEquals(enclosed.FindLivingEndgameWall(1), certifiedWall),
+                "filling a certified eye invalidates its old certificate");
+
+        var (comparison, _, _, _) = SgfAdjudication.Position(enclosedEndgame, 92);
+        var certificateBeforeSetup = comparison.FindLivingEndgameWall(1);
+        comparison.ApplySgfSetup(new Dictionary<int, int>());
+        check(!ReferenceEquals(comparison.FindLivingEndgameWall(1), certificateBeforeSetup), "SGF setup clears retained certificates");
+        comparison.AvoidFutileEndgameExtensions = false;
+        int? otherMove = comparison.Generate(1);
+        check(otherMove is not null && !comparison.LastGenerationTimedOut, "strategy 51 off leaves ordinary endgame move selection available");
+
         using var data = new StringWriter();
         using var errors = new StringWriter();
         check(SgfAdjudication.Run(["--adjudicate-sgf", "file.sgf", "-1"], data, errors) == 1

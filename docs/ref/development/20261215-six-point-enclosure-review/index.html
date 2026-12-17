@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>読み切れなかった石を、二眼の壁から調べる | きふわらべの囲碁研究</title>
+<meta name="description" content="CGOSの実戦で、捕獲探索を保留した黒二石と白一石を、同じ二眼の連に接する六交点から読み直す。">
+<link rel="stylesheet" href="../../articles.css"><link rel="stylesheet" href="/assets/article-data.css"><link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script></head>
+<body><header><a href="../../index.html">きふわらべの囲碁研究</a></header><main>
+<nav aria-label="パンくず"><a href="../../index.html">囲碁研究</a> / <a href="../index.html">開発の読み物</a></nav>
+<h1>読み切れなかった石を、二眼の壁から調べる</h1>
+<section class="article-data" aria-labelledby="article-data-title"><h2 id="article-data-title" lang="en">DATA</h2>
+<p><strong>執筆日：</strong>2026-12-15<br><strong>執筆：</strong>Codex（AI Agent）<br><strong>対象局：</strong>CGOS第1715961局・第1715971局。いずれも9路、コミ7。<br><a href="black-pair.sgf" download>第1715961局の棋譜（SGF）</a> ／ <a href="white-single.sgf" download>第1715971局の棋譜（SGF）</a></p></section>
+<p class="lead">死活レビューで「死に石」と表示された三石に、捕獲探索はまだ結論を出せていなかった。根拠を追うと、二局とも六つの交点が、同じ二眼の連に接していた。</p>
+<h2>黒F3・G3の二石</h2>
+<p>白の52石は一つにつながり、囲いの外にE9とJ9の眼がある。F3の黒石も、空点のE3やG2も、この白の連に接している。白先ならE3から五手以内。黒先でも六手以内に、囲いの中の白着手だけで黒二石を取れた。</p>
+<div data-article-replay="go" data-kifu="black-pair.sgf" data-commentary="black-pair.md">
+<figure id="replay-board-black-pair"><pre><code>   +-------------------+
+9 | . o o o . o o o . |
+8 | . o o o o o . o o |
+7 | o . o o o . . . o |
+6 | o o o o o o . . . |
+5 | o . . o o o o o . |
+4 | . o o o o . o . . |
+3 | o o o o . x x o o |
+2 | . . . o . o . o o |
+1 | . o o o o o o o . |
+   +-------------------+
+     A B C D E F G H J</code></pre><figcaption>黒109手パス直後の実戦図。</figcaption></figure>
+<h3><span data-replay-at="black-pair:109"><a href="#replay-board-black-pair" data-replay-ply="109">黒109手パス</a></span></h3>
+<p><span data-replay-at="black-pair:109">黒F3・G3が残る。囲いはE2、E3、F3、F4、G2、G3の六交点。</span></p>
+
+<h3><span data-replay-at="black-pair:110"><a href="#replay-board-black-pair" data-replay-ply="110">白110手E3</a></span></h3>
+<p><span data-replay-at="black-pair:110">白はE3から詰め、続くF4で黒の呼吸点を減らす。</span></p>
+
+<h3><span data-replay-at="black-pair:114"><a href="#replay-board-black-pair" data-replay-ply="114">白114手G2</a></span></h3>
+<p><span data-replay-at="black-pair:114">G2で黒二石を取る。</span></p>
+</div>
+<h2>白G5の一石</h2>
+<p>黒の42石はB1とJ1に眼を持つ。黒先の実戦はG4、白パス、黒F5。白が先に守る条件では、同じ黒G4の手順に固定せず、白の応手ごとに読み直すと最大六手で取れた。</p>
+<div data-article-replay="go" data-kifu="white-single.sgf" data-commentary="white-single.md">
+<figure id="replay-board-white-single"><pre><code>   +-------------------+
+9 | o o o x x x x x . |
+8 | . o o x . x . x . |
+7 | o . o x . . . . . |
+6 | o o x x . x x x . |
+5 | o x . x x . o x x |
+4 | x x . x x x . . x |
+3 | x . . . x . . x x |
+2 | x x x . x x x x x |
+1 | x . x x x . . x . |
+   +-------------------+
+     A B C D E F G H J</code></pre><figcaption>白88手パス直後の実戦図。</figcaption></figure>
+<h3><span data-replay-at="white-single:88"><a href="#replay-board-white-single" data-replay-ply="88">白88手パス</a></span></h3>
+<p><span data-replay-at="white-single:88">白G5が残る。囲いはF3、F5、G3、G4、G5、H4の六交点。</span></p>
+
+<h3><span data-replay-at="white-single:89"><a href="#replay-board-white-single" data-replay-ply="89">黒89手G4</a></span></h3>
+<p><span data-replay-at="white-single:89">黒がG4を詰め、白はパスする。</span></p>
+
+<h3><span data-replay-at="white-single:91"><a href="#replay-board-white-single" data-replay-ply="91">黒91手F5</a></span></h3>
+<p><span data-replay-at="white-single:91">F5で白一石を取る。</span></p>
+</div>
+<h2>囲いの判定と、取る手順の判定</h2>
+<p>この二局では、狭い領域のどの交点にも、攻め側の生きた連が隣接している。対象の石が取られたあとに同じ場所へ打ち直しても、そこで眼を作る余地がない。従来の出力には、この形からの判定と、何手か先を調べる捕獲探索の結果が並んでいた。今回は囲いの判定根拠も読み取れるようにした。</p>
+<details><summary>検証条件</summary><p>別実装では攻め手を囲いの内側に限り、守る側の全合法着手とパスを調べた。守る側が先手のとき、最初の応手は第1715961局が23手、第1715971局が27手で、どちらもパスを含む。自殺手禁止と単純コウを適用し、パスは次の手番へ渡す扱いにした。六手はこの条件で確認した上限。公式の死石認定や、終局後のコウ・セキの採点はこの検証の範囲外。</p></details>
+</main><footer>きふわらべの囲碁研究</footer></body></html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>六石を取った跡へ、黒がもう一度入る | きふわらべの囲碁研究</title><meta name="description" content="取った黒六石の跡に、黒はG8とG7を打ち直しました。実戦の捕獲と、六つすべての打ち込み先への応手を調べました。">
+<link rel="stylesheet" href="../../../../articles.css"><link rel="stylesheet" href="/assets/article-data.css"><link rel="stylesheet" href="/assets/commentary-board.css"><script type="module" src="/assets/go-board-controls.js"></script>
+</head><body><header><a href="../../../../index.html">きふわらべの囲碁研究</a></header><main>
+<nav aria-label="パンくず"><a href="../../../index.html">実戦棋譜分析</a></nav>
+<h1>六石を取った跡へ、黒がもう一度入る</h1>
+<section class="article-data" aria-labelledby="article-data-title"><h2 id="article-data-title" lang="en">DATA</h2>
+<p><strong>執筆日：</strong>2026-12-16<br><strong>執筆：</strong>Codex（AI Agent）<br>
+<strong>対局日時：</strong><time datetime="2026-12-16T17:24:42+09:00">2026-12-16 17:24:42（日本時間）</time><br>
+<strong>対局：</strong>黒きふわらべ、白GNU Go<br><strong>対局条件：</strong>CGOS第1716393局、９路、コミ７<br>
+<strong>結果：</strong>92手、白40点勝ち（CGOS記録）<br><strong>棋譜：</strong><a href="game.sgf" download>実戦（SGF）</a> ／ <a href="game.md">解説Markdown</a></p></section>
+<p class="lead">取った黒六石の跡に、黒はG8とG7を打ち直しました。実戦の捕獲と、六つすべての打ち込み先への応手を調べました。</p>
+<div data-article-replay="go" data-kifu="game.sgf" data-commentary="game.md">
+<figure id="replay-board"><pre><code>   +-------------------+
+9 | o . o o . o o o o |
+8 | o o o o o . X . . |
+7 | o o o x o . . o o |
+6 | o x x x x o o o o |
+5 | o x . x . x o x x |
+4 | o x x . x x o x . |
+3 | o x . x x x o x o |
+2 | o x x o o o o o o |
+1 | x x o o . x x o . |
+   +-------------------+
+     A B C D E F G H J</code></pre><figcaption>黒81手G8。白J9で黒六石を取った跡へ黒が入った。</figcaption></figure>
+</div>
+<h2>G8を選ぶと、白は三着手で取れる</h2>
+<p>白80手J9で黒六石を取ると、F7・G7・F8・G8・H8・J8が空きました。黒はG8へ打ち直し、白F8の後にG7へつなぎます。それでも白H8でアタリになり、白F7で二石とも取られました。</p>
+<p>ほかの打ち込み先はどうでしょう。白の手を取り跡の六点に絞り、黒は盤上の全合法手とパスを候補にしました。六つの打ち込みすべてで、白に黒の打ち込み石を取れる手順がありました。</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">黒の打ち込み</th><th scope="col">白の取りの初手</th><th scope="col">白の着手数</th></tr></thead><tbody>
+<tr><th scope="row">G8</th><td>F8・H8・G7</td><td>3</td></tr>
+<tr><th scope="row">F8</th><td>G8</td><td>2</td></tr>
+<tr><th scope="row">H8</th><td>G8</td><td>2</td></tr>
+<tr><th scope="row">G7</th><td>G8</td><td>2</td></tr>
+<tr><th scope="row">F7</th><td>F8・G7</td><td>2</td></tr>
+<tr><th scope="row">J8</th><td>H8</td><td>1</td></tr>
+</tbody></table></div>
+<details><summary>検証範囲</summary><p>実戦92手を合法再生。表は白が取り跡の六点だけに打つ条件での最短です。初手欄は、その手数以内の取りを確認できた白の手です。六点はすべて周囲の白石に接しますが、白壁の無条件生存は静的検査で確認できませんでした。ここで調べたのは打ち込み石の短い捕獲であり、終局時の公式死活と盤全体の最善手は未判定です。</p></details>
+<details><summary>同じエンジンでパスと打ち継いだ比較</summary><p>白80手J9の直後から、隔離した同じエンジンで黒G8と黒パスを比較しました。最初だけパスに替えても、黒83手にG8を選び直します。どちらも92手で二連続パスとなり、終局図は同じで、日本式の暫定点は白32目勝ちでした。</p><p>黒が取り跡の六点を選ぶたびにパスへ替えると、88手で二連続パスになりました。この順の暫定点は白33目勝ち。白のアゲハマは１個減りましたが、白が取りに使わずに残せた空点が２目増えました。面積差は三つの順すべてで白40点です。追加で、パスを含む合法初手11通りを、通常の打ち継ぎと二手目以降に再侵入を見送る打ち継ぎで比較しました。22通りすべて二連続パスで終わり、面積差は同じ白40点でした。日本式の暫定点では、H8を選んだ後に再侵入を見送る順は黒が１目改善し、手数は同じでした。最初がパスか取り跡の外の四手では、再侵入を見送ると４手短い代わりに黒が１目悪化しました。この比較は同じエンジンによる打ち継ぎで、最善応手や公式の死活は未判定です。</p></details>
+</main><footer>きふわらべの囲碁研究</footer></body></html>

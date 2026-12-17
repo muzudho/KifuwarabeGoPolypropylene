@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>作戦#51：餡子詰めするよりパスをしよう | きふわらべの囲碁研究</title>
+<meta name="description" content="捕獲が避けられず、ほかに有効な手もない終盤では、石を足す前にパスを比べます。">
+<link rel="stylesheet" href="../../articles.css">
+<link rel="stylesheet" href="/assets/article-data.css">
+<link rel="stylesheet" href="/assets/go-board-controls.css?v=position-notes">
+<script type="module" src="/assets/go-board-controls.js?v=position-notes"></script>
+</head>
+<body>
+<header><a href="../../index.html">きふわらべの囲碁研究</a> ／ <a href="../index.html">作戦一覧</a></header>
+<main>
+<h1>作戦#51：餡子詰めするよりパスをしよう</h1>
+<p class="lead">囲まれた石がどう打っても取られ、ほかに利益のある手も見つからない終盤では、石を足す前にパスを候補に入れます。白92手目の直後を使って、パスが選べる条件を確かめます。</p>
+<div data-article-replay="go" data-kifu="/go/self-play/20261213-1405-fill-own-liberty/game.sgf" data-commentary="commentary.md">
+  <figure id="replay-board"><figcaption>白92手目直後の黒番。右辺と右上の黒19石について、四つの着手とパスを比較しました。</figcaption><a href="/go/self-play/20261213-1405-fill-own-liberty/?teme=92#replay-board">白92手目の盤図を元の記事で開く</a></figure>
+</div>
+<h2>パスを選ぶ前に確かめること</h2>
+<ol>
+  <li>相手の囲いは生きているか。囲っている石を取れる手や、外の味方につながれる手を調べます。</li>
+  <li>石を足すと二眼や呼吸点が増えるか。相手がいちばん厳しく応じた場合まで読みます。</li>
+  <li>盤のほかの場所も見て、取れる石、守る必要のある石、まだ打つ価値のある手を探します。それらにも当てはまる手がなければ、パスを候補にします。</li>
+</ol>
+<h2>この対局で、黒が打てたのは四か所</h2>
+<p>白92手目の直後、黒が打てたのはJ9・J7・F5・H1とパスでした。四か所の着手はいずれも黒19石を救えません。実戦の黒F5は味方を一石増やす一方で、呼吸点を三つから二つに減らしました。</p>
+<p>改善したソース版に、この局面から黒の着手を任せるとパスを選びました。ここで確かめたのは、囲いの中で取られる石を増やさずに済むことです。手を抜くと失う場所や、捨て石で相手に応手を強いて別の利益を得る手がある局面では、その効果も読みます。</p>
+<p>石を取り切った跡に打ち直せば二眼ができるか、という読みも別に残ります。ここでパスと比べたのは、盤上にある黒石へ石を足す手です。</p>
+<p>ソース版のエンジンオプションでは作戦#51をオン／オフできます。比較する１系統だけオフに設定すれば、同じ局面から着手の違いを調べられます。</p>
+<section class="article-data" aria-labelledby="article-data-title">
+  <h2 id="article-data-title" lang="en">DATA</h2>
+  <p><strong>執筆</strong>　Codex ／ 2026年12月14日</p>
+  <p><strong>棋譜</strong>　<a href="/go/self-play/20261213-1405-fill-own-liberty/game.sgf" download>ローカルリーグの棋譜（SGF）</a></p>
+  <p><strong>注目局面</strong>　白92手目直後、黒93手目F5、白96手目J7</p>
+  <p><strong>元の記事</strong>　<a href="/go/self-play/20261213-1405-fill-own-liberty/#life-death-92">石を伸ばしたのに、呼吸点が減った</a></p>
+</section>
+</main>
+</body>
+</html>

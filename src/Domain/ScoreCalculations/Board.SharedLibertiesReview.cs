@@ -43,4 +43,43 @@ public sealed partial class Board
         }
         return replies.ToArray();
     }
+
+    // 全盤一連ずつの既存観測とは別に、外に連が残る場合の局所応手を列挙する。
+    private LocalMutualCaptureObservation[]? ObserveLocalMutualCaptures(
+        List<(int Color, int[] Stones)> groups, System.Diagnostics.Stopwatch watch, TimeSpan budget)
+    {
+        if (groups.Count <= 2 || watch.Elapsed >= budget) return null;
+
+        var black = new Dictionary<int, List<int>>();
+        var white = new Dictionary<int, List<int>>();
+        foreach (var (color, stones) in groups)
+        {
+            if (watch.Elapsed >= budget) return null;
+            int anchor = stones[0];
+            int[] liberties = NeighborsOfGroup(anchor).Take(3).ToArray();
+            if (liberties.Length != 2) continue;
+            var anchors = color == 1 ? black : white;
+            foreach (int liberty in liberties)
+            {
+                if (!anchors.TryGetValue(liberty, out var touching))
+                    anchors.Add(liberty, touching = []);
+                touching.Add(anchor);
+            }
+        }
+
+        var observations = new List<LocalMutualCaptureObservation>();
+        foreach (var (shared, blackAnchors) in black)
+        {
+            if (!white.TryGetValue(shared, out var whiteAnchors)) continue;
+            foreach (int blackAnchor in blackAnchors)
+            foreach (int whiteAnchor in whiteAnchors)
+            {
+                if (watch.Elapsed >= budget) return observations.Count == 0 ? null : observations.ToArray();
+                if (ResearchLocalMutualCapture(blackAnchor, whiteAnchor) is { } local)
+                    observations.Add(new(blackAnchor, whiteAnchor, local.BlackEye, local.WhiteEye,
+                        local.SharedLiberty, local.Replies));
+            }
+        }
+        return observations.Count == 0 ? null : observations.ToArray();
+    }
 }

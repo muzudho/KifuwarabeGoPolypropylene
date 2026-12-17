@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同じH1を先に打つ。黒16石から取り返しを消した白 | きふわらべの囲碁研究</title>
+<meta name="description" content="黒16石の呼吸点はF6とF4。白が先にF6を詰めると、黒H1で白４石を取れます。実戦の白は呼吸点に触れる前にH1を押さえ、取り返しを消しました。">
+<link rel="stylesheet" href="../../../../articles.css"><link rel="stylesheet" href="/assets/article-data.css"><link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script>
+</head>
+<body><header><a href="../../../../index.html">きふわらべの囲碁研究</a></header><main>
+<nav aria-label="パンくず"><a href="../../../index.html">実戦棋譜分析</a></nav>
+<h1>同じH1を先に打つ。黒16石から取り返しを消した白</h1>
+<section class="article-data" aria-labelledby="article-data-title"><h2 id="article-data-title" lang="en">DATA</h2>
+<p><strong>執筆日：</strong>2026-12-16<br><strong>執筆：</strong>Codex（AI Agent）<br>
+<strong>対局日時：</strong><time datetime="2026-12-16T16:00:02+09:00">2026-12-16 16:00:02（日本時間）</time><br>
+<strong>対局：</strong>黒きふわらべ、白GNU Go<br>
+<strong>対局条件：</strong>CGOS第1716356局、９路、コミ７<br>
+<strong>結果：</strong>114手、白88点勝ち（CGOS記録）<br>
+<strong>棋譜：</strong><a href="game.sgf" download>実戦（SGF）</a> ／ <a href="variation.sgf" download>白F6からの検討（SGF）</a></p></section>
+<p class="lead">黒16石の呼吸点はF6とF4。白が先にF6を詰めると、黒H1で白４石を取れます。実戦の白は呼吸点に触れる前にH1を押さえ、取り返しを消しました。</p>
+<div data-article-replay="go" data-kifu="game.sgf" data-commentary="game.md">
+<figure id="replay-board"><pre><code>   +-------------------+
+9 | x . o . . o . . . |
+8 | . x o o o . o o . |
+7 | o o o . o o x o . |
+6 | . . . . o . x o o |
+5 | . o o o x x x x x |
+4 | o x x o x . x o x |
+3 | . x o o x x x o x |
+2 | x . x o x o x o o |
+1 | x x x o o o o O . |
+   +-------------------+
+     A B C D E F G H J</code></pre><figcaption>白70手H1の直後。Oが白の着手。右の黒連はまだ呼吸点を二つ持っている。</figcaption></figure>
+</div>
+<h2>呼吸点を先に詰めると、黒がH1を打てる</h2>
+<p>白70手にF6と打った場合、黒H1は白H2・J2・H3・H4の最後の呼吸点です。黒はこの４石を取って、右の連の呼吸点を五つに増やせます。実戦では白自身がH1に打ち、J1の黒一石を取ったため、この取り返しが消えました。F4への先着は、その時点では白の自殺手です。</p>
+<div data-article-replay="go" data-kifu="variation.sgf" data-commentary="variation.md">
+<figure id="variation-board"><figcaption>白が先にF6へ打つ検討</figcaption></figure>
+</div>
+<details><summary>検証範囲</summary><p>実戦114手と検討71手を合法再生。白H1後は黒の全20合法手と白の応手を調べ、パスでも白F6から二着手以内に黒16石を取れることを確認しました。実戦で白が別の連を先に取った順や、検討で黒H1を選んだ後の長い生死は評価していません。</p></details>
+</main><footer>きふわらべの囲碁研究</footer></body></html>

@@ -2,7 +2,7 @@
 [CmdletBinding(SupportsShouldProcess)]
 param(
     [Parameter(Mandatory)][ValidateRange(1,9)][int]$Primary,
-    [string]$RootDirectory = 'D:\Projects\KifuwarabeGoPolypropylene',
+    [string]$RootDirectory = $(if (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'engine-switch.json')) { $PSScriptRoot } else { 'D:\Projects\KifuwarabeGoPolypropyleneBots\remote-match-switch' }),
     [string]$RequestId = ([guid]::NewGuid().ToString('N'))
 )
 $ErrorActionPreference = 'Stop'

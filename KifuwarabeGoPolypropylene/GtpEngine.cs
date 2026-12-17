@@ -11,13 +11,18 @@ public sealed class GtpEngine
     private Board board = new(19) { EnforceResearchMoveLimit = false };
     private double komi;
     private string scoringRule;
+    private bool avoidFutileEndgameExtensions;
     private readonly bool enableResearchContinuation;
-    public GtpEngine(double maxThinkingTimePerMoveSeconds = ResearchSettings.DefaultMoveTime, string scoringRule = ScoringRules.Japanese, bool enableResearchContinuation = false)
+    private bool randomMove;
+    private bool preserveUrgentCaptureOnTimeout;
+    public GtpEngine(double maxThinkingTimePerMoveSeconds = ResearchSettings.DefaultMoveTime, string scoringRule = ScoringRules.Japanese,
+        bool enableResearchContinuation = false, bool avoidFutileEndgameExtensions = ResearchSettings.DefaultAvoidFutileEndgameExtensions)
     {
         if (!ResearchSettings.IsValidMoveTime(maxThinkingTimePerMoveSeconds))
             throw new ArgumentOutOfRangeException(nameof(maxThinkingTimePerMoveSeconds));
         if (!ScoringRules.IsValid(scoringRule)) throw new ArgumentException("invalid scoring rule");
         this.scoringRule = scoringRule;
+        this.avoidFutileEndgameExtensions = avoidFutileEndgameExtensions;
         this.enableResearchContinuation = enableResearchContinuation;
         this.maxThinkingTimePerMoveSeconds = maxThinkingTimePerMoveSeconds;
         board = new Board(19) { Lessons = lessons, EnforceResearchMoveLimit = false };
@@ -25,6 +30,16 @@ public sealed class GtpEngine
     // 同順位継続比較の接続。純碁の石数評価と日本式の暫定地評価を混ぜない。
     private int? GenerateMove(int color)
     {
+        if (randomMove)
+        {
+            var moves = Enumerable.Range(0, board.Size * board.Size).Select(point => (int?)point).Append(null).ToArray();
+            Random.Shared.Shuffle(moves);
+            foreach (var move in moves)
+                if (board.Play(color, move)) return move;
+            return null;
+        }
+        board.AvoidFutileEndgameExtensions = avoidFutileEndgameExtensions;
+        board.PreserveUrgentCaptureOnTimeout = preserveUrgentCaptureOnTimeout;
         board.EnableResearchContinuation = enableResearchContinuation && board.Size == 9 && scoringRule == ScoringRules.Japanese;
         board.ResearchContinuationKomi = komi;
         board.ResearchContinuationMaxPlies = 120;
@@ -84,17 +99,41 @@ public sealed class GtpEngine
             case "list_commands": return string.Join('\n', Commands);
             case "kfw-options":
                 return System.Text.Json.JsonSerializer.Serialize(new { version = 1, options = new object[] {
+                    new { id = "random-move", label = "Random move", type = "check", @default = "false", value = randomMove ? "true" : "false" },
+                    new { id = nameof(Board.PreserveUrgentCaptureOnTimeout), label = "時間切れ時の大石の即捕獲", type = "check", @default = "false", value = preserveUrgentCaptureOnTimeout ? "true" : "false" },
                     new { id = MoveTimeOption, label = "Max thinking time per move (seconds)", type = "string",
                         @default = ResearchSettings.DefaultMoveTime.ToString("R", CultureInfo.InvariantCulture),
                         value = maxThinkingTimePerMoveSeconds.ToString("R", CultureInfo.InvariantCulture), externallyManaged = true },
                     new { id = ScoringRules.OptionId, label = "得点ルール", type = "combo",
                         @default = ScoringRules.Japanese, value = scoringRule,
-                        vars = new[] { ScoringRules.PureGo, ScoringRules.Japanese } } } });
+                        vars = new[] { ScoringRules.PureGo, ScoringRules.Japanese } },
+                    new { id = ResearchSettings.AvoidFutileEndgameExtensionsId, label = "作戦#51 餡子詰めするよりパスをしよう",
+                        type = "check", @default = "true", value = avoidFutileEndgameExtensions ? "true" : "false" } } });
             case "kfw-get-option":
+                if (args[0] == "random-move") return randomMove ? "true" : "false";
+                if (args[0] == nameof(Board.PreserveUrgentCaptureOnTimeout)) return preserveUrgentCaptureOnTimeout ? "true" : "false";
                 if (args[0] == ScoringRules.OptionId) return scoringRule;
+                if (args[0] == ResearchSettings.AvoidFutileEndgameExtensionsId) return avoidFutileEndgameExtensions ? "true" : "false";
                 if (args[0] != MoveTimeOption) throw new ArgumentException("unknown option");
                 return maxThinkingTimePerMoveSeconds.ToString("R", CultureInfo.InvariantCulture);
             case "kfw-set-option":
+                if (args[0] == nameof(Board.PreserveUrgentCaptureOnTimeout))
+                {
+                    if (board.MoveCount != 0) throw new ArgumentException("strategy applies only before the game starts; clear_board first");
+                    preserveUrgentCaptureOnTimeout = ResearchSettings.ParseSwitch(args[1]);
+                    return "";
+                }
+                if (args[0] == "random-move")
+                {
+                    randomMove = ResearchSettings.ParseSwitch(args[1]);
+                    return "";
+                }
+                if (args[0] == ResearchSettings.AvoidFutileEndgameExtensionsId)
+                {
+                    if (board.MoveCount != 0) throw new ArgumentException("strategy applies only before the game starts; clear_board first");
+                    avoidFutileEndgameExtensions = ResearchSettings.ParseSwitch(args[1]);
+                    return "";
+                }
                 if (args[0] == ScoringRules.OptionId)
                 {
                     if (!ScoringRules.IsValid(args[1])) throw new ArgumentException("invalid scoring rule");

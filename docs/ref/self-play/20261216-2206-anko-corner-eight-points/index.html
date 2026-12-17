@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>隅の８空点。二つの黒連が同じ二眼を守る | きふわらべの囲碁研究</title>
+<link rel="stylesheet" href="../../articles.css">
+<link rel="stylesheet" href="/assets/self-play.css">
+<link rel="stylesheet" href="/assets/article-data.css">
+<link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script>
+</head>
+<body data-research-world="go">
+<header><a href="../../index.html">きふわらべの囲碁研究</a></header>
+<main class="self-play-page">
+<h1>隅の８空点。二つの黒連が同じ二眼を守る</h1>
+<p class="lead">白がパスを続けると、隅の８空点でも黒は生きる形を作れます。黒石は二つの連に分かれていますが、白がどちらの眼に入っても自殺手になる形です。白が応戦した場合も調べました。</p>
+<section class="article-data" aria-label="対局データ">
+  <p><strong>執筆日</strong>　2026-12-16</p>
+  <p><strong>執筆</strong>　Codex</p>
+  <p><strong>対局条件</strong>　13路盤。左下に８空点、白壁にはA13・N13の一目眼。左下の空間とパスに限った餡子詰めルールの研究。</p>
+  <p><strong>棋譜</strong>　<a href="game.sgf" download>白が応戦した棋譜（SGF）</a> ／ <a href="variation.sgf" download>白がパスを続けた検討（SGF）</a></p>
+</section>
+<h2>白が応戦すると、黒は二眼を作れない</h2>
+<p>左下の３×３からC3を除いた８空点で、黒から交互に打ちます。捕獲・自殺手禁止・単純コウを適用し、局所の着手とパスを許します。両者のパスが続く前に黒が二つの一目眼を確保すれば黒勝ちで、この比較では二つの黒連が同じ眼を守る形も数えます。</p>
+<p>実験では黒１手目B2に、白２手目C2。白は４手目B1、６手目C1と局所へ入り、９手目の二連続パスまで黒に二眼を作らせませんでした。白はこの開始図で黒のどの初手にも勝てます。</p>
+<div data-article-replay="go" data-kifu="game.sgf" data-commentary="commentary.md"><figure><figcaption>黒B2に白C2。白が応戦して二連続パスに至る対局。</figcaption></figure></div>
+<h2>白がパスを続けると、A2とB1が眼になる</h2>
+<p>同じ黒B2に、今度は白がパスを続けます。黒11手目C1の後、A1の黒一石と残る黒五石は別の連です。A2に白が打ってもB1が残り、B1に白が打ってもA2が残るので、白はどちらの連もその一手では取れません。眼の白石には呼吸点がなく、白はどちらにも打てません。</p>
+<div data-article-replay="go" data-kifu="variation.sgf" data-commentary="variation.md"><figure><figcaption>白がパスを続けた検討。黒11手目C1の後にA2とB1が残る。</figcaption></figure></div>
+<h2>中央で同じ二眼を作るには12空点</h2>
+<p>盤端に接しない場所も12空点まで広げて調べると、二つの一目眼を置ける形が初めて４つ見つかりました。いずれも黒の連が二つに分かれ、眼を共有する形です。下の検討では白がパスを続け、黒19手目にD4・E5の二眼がそろいます。</p>
+<p>白が応戦するなら、最初の黒E4に白C4と外の白壁を伸ばせます。C4は白壁の二眼に守られて取れないため、黒が使える空間は11点になります。この局所条件では二つの一目眼を作るのに足りません。４形の全黒初手に、白が同様に壁を伸ばして防ぐ手を確認しました。</p>
+<p><a href="interior-pass.sgf" download>中央の12空点で白がパスを続けた検討（SGF）</a></p>
+<div data-article-replay="go" data-kifu="interior-pass.sgf" data-commentary="interior-pass.md"><figure><figcaption>白がパスを続けると、中央にあるD4とE5を二つの黒連が守る。</figcaption></figure></div>
+<details><summary>他の小さな形との比較</summary>
+<p>連結した空間を、盤の辺・隅では10点まで、中央では12点まで列挙しました。黒が独立した一目眼を二つ持てる配置が初めて見つかったのは、隅で８点、辺で10点です。中央は11点まで該当せず、12点で４形が見つかりました。隅の８点には、同じ黒連が二眼を囲う２×４の形もありました。これらは石と眼を配置できる条件で、相手が応戦しても作れるという意味ではありません。</p>
+<p>辺の10空点で配置が見つかった４形も、白が応戦すると黒の二眼を防げました。すべての黒初手に白の勝ちがあり、黒が最も長く粘る進行では10手目の二連続パスで終わりました。白がパスを続ける場合は、４形とも黒15手目までに二眼ができる手順を確認しました。</p>
+</details>
+<details><summary>検証条件</summary><p>白壁の二眼は固定し、そこへの着手と、対象の空間から外への着手は調べていません。選んだ８空点ではコウと二連続パスを含む44,945状態を検査し、未決着の状態はありませんでした。掲載した棋譜３本を13路盤でも再生し、白壁と眼の位置を確認しました。日本式の公式な終局採点には適用していません。</p></details>
+</main>
+</body>
+</html>

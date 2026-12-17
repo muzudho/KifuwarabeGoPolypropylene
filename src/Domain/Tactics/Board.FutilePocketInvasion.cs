@@ -62,6 +62,7 @@ public sealed partial class Board
         int enemy = Neighbors(point).FirstOrDefault(p => cells[p] == 3 - color, -1);
         if (enemy < 0) return false;
         if (FillsIsolatedSmallPocket(color, point, enemy)) return true;
+        if (ReentersCapturedPocket(color, point, enemy)) return true;
         if (friend < 0) return false;
         var chain = Group(cells, friend).stones;
         var liberties = chain.SelectMany(Neighbors).Where(p => cells[p] == 0).ToHashSet();
@@ -98,6 +99,39 @@ public sealed partial class Board
         if (region.SelectMany(Neighbors).Any(p => !region.Contains(p) && !wall.Contains(p))) return false;
         return wall.SelectMany(Neighbors).Distinct().Count(p => cells[p] == 0
             && !region.Contains(p) && Neighbors(p).All(wall.Contains)) >= 2;
+    }
+
+    // 白106手目G3。白14石が取られた囲いに打ち直したあと、さらに中へ打つ例。
+    // 区画の全点が二眼を保つ同じ外壁に接していれば、守備側は各空点を順に埋めて取れる。
+    // ほかの味方の石を含む攻防や、別の相手の連を取れる場合は対象外。
+    private bool ReentersCapturedPocket(int color, int point, int enemy)
+    {
+        if (MoveCount < 60 || EffectiveMoveLimit - MoveCount < 28 || researchCapturedOwners is null
+            || researchCapturedOwners[point] != color || cells.Count(c => c == color) != 1)
+            return false;
+
+        var wall = Group(cells, enemy).stones;
+        var pocket = new HashSet<int> { point };
+        var frontier = new Queue<int>();
+        frontier.Enqueue(point);
+        bool containsOwnStone = false;
+        int capturedIntersections = 0;
+        while (frontier.TryDequeue(out int p))
+        {
+            if (cells[p] == 3 - color || !Neighbors(p).Any(wall.Contains))
+                return false;
+            containsOwnStone |= cells[p] == color;
+            if (researchCapturedOwners[p] == color) capturedIntersections++;
+            foreach (int next in Neighbors(p))
+            {
+                if (wall.Contains(next) || !pocket.Add(next)) continue;
+                if (pocket.Count > 14) return false;
+                frontier.Enqueue(next);
+            }
+        }
+
+        return containsOwnStone && capturedIntersections >= 6 && wall.SelectMany(Neighbors).Distinct().Count(p =>
+            cells[p] == 0 && !pocket.Contains(p) && Neighbors(p).All(wall.Contains)) >= 2;
     }
 
     // 第1713831局の白D3。黒の別連D1・D2・E2は、二眼の壁へ一手でつながる。

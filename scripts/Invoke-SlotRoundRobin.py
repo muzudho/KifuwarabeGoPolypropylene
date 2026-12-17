@@ -114,7 +114,7 @@ def play(black_path, white_path, seconds, komi):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--root', type=Path, default=Path(r'D:\Projects\KifuwarabeGoPolypropylene'))
+    parser.add_argument('--root', type=Path, default=Path(r'D:\Projects\KifuwarabeGoPolypropyleneBots\remote-match-switch'))
     parser.add_argument('--slots', default='4,5,6,7,8,9')
     parser.add_argument('--game-seconds', type=float, default=1.0)
     parser.add_argument('--komi', type=float, default=0.0)

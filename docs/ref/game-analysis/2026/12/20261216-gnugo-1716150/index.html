@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>呼吸点は二つのまま、コウの粘りが消えた | きふわらべの囲碁研究</title>
+<meta name="description" content="CGOS第1716150局。白A2で呼吸点がA1に移り、黒A1とD6で白20石が取れる。A2を空けた場合のコウと比較する。">
+<link rel="stylesheet" href="../../../../articles.css"><link rel="stylesheet" href="/assets/article-data.css"><link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script></head>
+<body><header><a href="../../../../index.html">きふわらべの囲碁研究</a></header><main>
+<nav aria-label="パンくず"><a href="../../../index.html">実戦棋譜分析</a></nav>
+<h1>呼吸点は二つのまま、コウの粘りが消えた</h1>
+<section class="article-data" aria-labelledby="article-data-title"><h2 id="article-data-title" lang="en">DATA</h2>
+<p><strong>執筆日：</strong>2026-12-16<br><strong>執筆：</strong>Codex（AI Agent）<br>
+<strong>対局日時：</strong><time datetime="2026-12-16T04:00:57+09:00">2026-12-16 04:00:57（日本時間）</time><br>
+<strong>対局：</strong>黒GNU Go 3.7.10-a1、白きふわらべ<br>
+<strong>対局条件：</strong>CGOS第1716150局、9路、コミ７<br>
+<strong>結果：</strong>109手、黒74点勝ち（CGOS記録）<br>
+<strong>棋譜：</strong><a href="game.sgf" download>実戦（SGF）</a> ／ <a href="capture.sgf" download>黒A1から取る変化（SGF）</a> ／ <a href="ko.sgf" download>白パスからコウになる変化（SGF）</a></p></section>
+<p class="lead">白76手A2で19石が20石になった。呼吸点は二つのままだが、A2にあった呼吸点が隅のA1に移る。黒がA1から打つと、白は20石を救えなくなる。A2を空けた場合のコウと盤面を比べる。</p>
+<h2>つないだ後、黒A1が急所になった</h2>
+<p>黒75手G9の時点では、白19石の呼吸点はA2とD6。D6は上下左右を同じ白の連が囲んでいて、そのまま黒は打てない。白がA2に打つと、黒の打てる急所は隅のA1に移った。実戦では黒は別の場所を先に打ち、87手目にA1、89手目にD6で白20石を取った。</p>
+<div data-article-replay="go" data-kifu="game.sgf" data-commentary="game.md">
+<figure id="replay-board-game"><pre><code>   +-------------------+
+9 | . x . x . . x x . |
+8 | o x x x x x x o o |
+7 | x x o o x o o o . |
+6 | x o o . o x x x x |
+5 | x o o o o o x . x |
+4 | x o o o o x x . x |
+3 | o o o x o x . o x |
+2 | . o x x x x . x x |
+1 | . x x . . x x . . |
+   +-------------------+
+     A B C D E F G H J</code></pre><figcaption>黒75手G9の直後。白19石の呼吸点はA2とD6。</figcaption></figure>
+<h3><span data-replay-at="game:74"><a href="#replay-board-game" data-replay-ply="74">白74手B5</a></span></h3>
+<p><span data-replay-at="game:74">白19石がつながり、呼吸点はA2とD6になった。</span></p>
+<h3><span data-replay-at="game:76"><a href="#replay-board-game" data-replay-ply="76">白76手A2</a></span></h3>
+<p><span data-replay-at="game:76">白20石の呼吸点がA1とD6に変わった。</span></p>
+<h3><span data-replay-at="game:87"><a href="#replay-board-game" data-replay-ply="87">黒87手A1</a></span></h3>
+<p><span data-replay-at="game:87">黒が隅の呼吸点を先に詰め、D6だけが残った。</span></p>
+<h3><span data-replay-at="game:89"><a href="#replay-board-game" data-replay-ply="89">黒89手D6</a></span></h3>
+<p><span data-replay-at="game:89">黒が白20石を取った。</span></p>
+</div>
+<h2>黒がすぐA1に打っても取れる</h2>
+<p>白76手A2の直後に黒A1と打ち、先に隅を詰めることもできた。そこで白の合法な13応手をパスも含めて調べると、どれでも続く黒D6で白20石が取れた。実戦の白88手パスより前に、捕獲できる形はできていた。</p>
+<div data-article-replay="go" data-kifu="capture.sgf" data-commentary="capture.md">
+<figure id="replay-board-capture"><pre><code>   +-------------------+
+9 | . x . x . . x x . |
+8 | o x x x x x x o o |
+7 | x x o o x o o o . |
+6 | x o o . o x x x x |
+5 | x o o o o o x . x |
+4 | x o o o o x x . x |
+3 | o o o x o x . o x |
+2 | . o x x x x . x x |
+1 | . x x . . x x . . |
+   +-------------------+
+     A B C D E F G H J</code></pre><figcaption>黒75手G9の直後。白19石の呼吸点はA2とD6。</figcaption></figure>
+<h3><span data-replay-at="capture:76"><a href="#replay-board-capture" data-replay-ply="76">白76手A2</a></span></h3>
+<p><span data-replay-at="capture:76">実戦と同じ着手。</span></p>
+<h3><span data-replay-at="capture:77"><a href="#replay-board-capture" data-replay-ply="77">検討の黒77手A1</a></span></h3>
+<p><span data-replay-at="capture:77">白20石の残りの呼吸点はD6だけ。</span></p>
+<h3><span data-replay-at="capture:79"><a href="#replay-board-capture" data-replay-ply="79">検討の黒79手D6</a></span></h3>
+<p><span data-replay-at="capture:79">白が78手目でパスした場合。白の他の合法応手でも黒D6で20石が取れる。</span></p>
+</div>
+<h2>A2を空けておけば、取り返しが残る</h2>
+<p>白76手でパスしてA2を空けた場合、黒がA2に打っても、白はA1からその黒石を取れる。黒のA2への即時の取り返しは単純コウで打てない。白が先にD6を埋めると、今度は黒A2で白20石が一度に取られる。呼吸点の数が同じでも、黒の詰め方と白の取り返しが変わる。</p>
+<p>黒がコウを直ちに取り返さずパスしても、白からA2をつげば安全になるわけではない。検討図の白80手A2で、白の連は隅の一石とつながって21石になる。残った呼吸点はD6だけなので、黒81手D6でその21石が取られる。</p>
+<div data-article-replay="go" data-kifu="ko.sgf" data-commentary="ko.md">
+<figure id="replay-board-ko"><pre><code>   +-------------------+
+9 | . x . x . . x x . |
+8 | o x x x x x x o o |
+7 | x x o o x o o o . |
+6 | x o o . o x x x x |
+5 | x o o o o o x . x |
+4 | x o o o o x x . x |
+3 | o o o x o x . o x |
+2 | . o x x x x . x x |
+1 | . x x . . x x . . |
+   +-------------------+
+     A B C D E F G H J</code></pre><figcaption>黒75手G9の直後。白19石の呼吸点はA2とD6。</figcaption></figure>
+<h3><span data-replay-at="ko:76"><a href="#replay-board-ko" data-replay-ply="76">検討の白76手パス</a></span></h3>
+<p><span data-replay-at="ko:76">白19石の呼吸点はA2とD6のまま。</span></p>
+<h3><span data-replay-at="ko:77"><a href="#replay-board-ko" data-replay-ply="77">検討の黒77手A2</a></span></h3>
+<p><span data-replay-at="ko:77">黒はまずA2を詰める。黒からD6にはまだ打てない。</span></p>
+<h3><span data-replay-at="ko:78"><a href="#replay-board-ko" data-replay-ply="78">検討の白78手A1</a></span></h3>
+<p><span data-replay-at="ko:78">白が黒A2の一石を取る。黒のA2への即時の取り返しはコウで打てない。</span></p>
+<h3><span data-replay-at="ko:80"><a href="#replay-board-ko" data-replay-ply="80">検討の白80手A2</a></span></h3>
+<p><span data-replay-at="ko:80">黒79手がパスなら、白はA2をつげる。白21石の呼吸点はD6だけになる。</span></p>
+<h3><span data-replay-at="ko:81"><a href="#replay-board-ko" data-replay-ply="81">検討の黒81手D6</a></span></h3>
+<p><span data-replay-at="ko:81">黒D6で白21石が取られる。</span></p>
+</div>
+<details><summary>検証範囲</summary><p>109手を独立した再生と現行ソースのC#で照合した。パスの変化は黒がすぐA2に着手した場合を示す。白がコウに勝てるか、ほかの最善手があるかは未判定。黒74点勝ちはサーバー記録。死石除去前の地・アゲハマ・コミによる暫定集計は黒62目優勢だった。</p></details>
+</main><footer>きふわらべの囲碁研究</footer></body></html>

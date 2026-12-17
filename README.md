@@ -20,6 +20,12 @@ dotnet .\KifuwarabeGoPolypropylene.dll --self-test
 
 ソースからは `dotnet build .\KifuwarabeGoPolypropylene -c Release` でビルドできます。
 
+## 作戦#51を系統ごとに切り替える
+
+エンジンオプションの「作戦#51 餡子詰めするよりパスをしよう」は既定でオンです。比較用の系統だけ、そのインストール先にある実行ファイルへ `--set-research-option AvoidFutileEndgameExtensions off` を渡すと、インストール先の `research-options.json` に保存されます。対局前のGTP設定でも切り替えられます。
+
+死活レビューの `StoneStatus` は「生き石」「死に石」「どちらでもない石」「判定を中断した石」の４種類です。`Status` には有限捕獲などの読みの証拠が残ります。
+
 ## SGF の指定局面を死活レビューする
 
 ```powershell

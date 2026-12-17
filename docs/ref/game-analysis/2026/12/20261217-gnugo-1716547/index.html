@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>取り跡のG8に打ち直しても、白F8から取られる | きふわらべの囲碁研究</title><link rel="canonical" href="https://warabenture.com/go/game-analysis/20261217-0031-kifuwarabe-vs-gnugo/">
+<link rel="stylesheet" href="../../../../articles.css"><link rel="stylesheet" href="/assets/article-data.css"><link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script>
+</head><body data-research-world="go"><header><a href="../../../../index.html">きふわらべの囲碁研究</a></header><main>
+<nav aria-label="パンくず"><a href="../index.html">実戦棋譜分析</a></nav>
+<h1>取り跡のG8に打ち直しても、白F8から取られる</h1><p class="lead">黒の上辺５石が取られたあと、黒はG8へ戻りました。白F8から呼吸点を詰めると、その黒石も追い切れます。</p>
+<section class="article-data" aria-label="対局データ">
+<p><strong>執筆日</strong>　2026-12-17<br><strong>執筆</strong>　Codex<br>
+<strong>対局日時</strong>　<time datetime="2026-12-17T00:31:47+09:00">2026-12-17 00:31（日本時間）</time><br>
+<strong>対局</strong>　黒きふわらべ、白GNU Go<br><strong>対局条件</strong>　CGOS第1716547局、９路、コミ７<br>
+<strong>結果</strong>　86手、白42点勝ち（CGOS記録）</p>
+<p><a href="game.sgf" download>実戦棋譜</a> ／ <a href="variation.sgf" download>黒が一手早くG7へ伸びる検討</a>（SGF）</p>
+</section>
+<h2>G8の黒には、打った瞬間は三呼吸ある</h2>
+<p>白70手H9で黒５石が取られました。黒71手G8ではF8・G7・H8の三つが空いています。白72手F8で一つ詰められたあと、実戦の黒は一度パスし、75手目にG7へ伸びました。白がH8、F7と詰め、80手目に打ち直した黒２石を取りました。</p>
+<div data-article-replay="go" data-kifu="game.sgf" data-commentary="game.md"><figure><figcaption>実戦。黒G8・G7が白F7で取られるまでをたどります。</figcaption></figure></div>
+<h2>一手早くG7に伸びても、H8から追われる</h2>
+<p>黒73手をG7に替えると、白H8で黒はF7だけのアタリです。黒自身がF7に打つと、白石を取れず自殺手になります。黒がもう一方のH8を先に使う形も、白はG7でその２石を取れます。</p>
+<div data-article-replay="go" data-kifu="variation.sgf" data-commentary="variation.md"><figure><figcaption>黒がパスせず早くG7へ伸びる検討。白はH8からF7へ。</figcaption></figure></div>
+<p>白F8の後の黒には11の合法着点とパスがありました。全応手を調べると、白F8から数えて白の三着以内に、打ち直したG8の石を取れます。空点が三つあることと、その先に連絡や逃げ道があることは別々に調べる必要があります。</p>
+<p>試験用に隔離したきふわらべでも、白70手の直後にG8を選びました。取り跡への着手を控える既存の判断には、周りの白石の生存が確認できる場合など、短い捕獲読みに進む条件があります。この局面では隣の白G9の生存を確認できず、別の条件にも当てはまらなかったため、読みが始まりませんでした。この試験で確認できたのは、捕獲読みの開始条件がそろわなかったことまでです。</p>
+<p>黒71手目の合法13着点とパスを固定し、双方を同じ試験版で打ち継ぎました。色を入れ替えた再試験を含む28通りはすべて二連続パスで終わり、面積はどの手でも白42点有利でした。囲った空点・取り石・コミだけで数える参考差は、G8の進行で白36目有利、パスで白33目有利でした。パスの進行は、白の取り石が一つ、白だけが囲った空点が二つ少なく、終局までの手数は４手増えました。</p>
+<details><summary>検証条件</summary><p>実戦86手を合法再生しました。捕獲側は対象連の呼吸点から手を選び、防御側は全盤の合法手とパスを検査しました。見つかった白の捕獲手順を隔離したきふわらべでも再生し、枝ごとに合法応手と捕獲を確認しました。この局所の捕獲を調べたもので、対局全体の最善手や別の場所へ打ったときの勝敗は判定していません。</p></details>
+</main></body></html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="白J7が来る前に、黒E9で白３石をアタリにします。実戦と二つの検討譜で、同じ白J7に対する黒J9の違いを比べます。">
+  <title>右上の黒６石を、E9のアタリから助ける | きふわらべの囲碁研究</title>
+  <link rel="canonical" href="https://warabenture.com/go/game-analysis/20261213-1057-kifuwarabe-vs-gnugo/">
+  <link rel="stylesheet" href="../../articles.css">
+  <link rel="stylesheet" href="/assets/article-data.css">
+  <link rel="stylesheet" href="/assets/commentary-board.css">
+  <link rel="stylesheet" href="/assets/replay-navigation.css">
+  <link rel="stylesheet" href="/assets/replay-board-tools.css">
+  <link rel="stylesheet" href="/assets/position-notes.css">
+  <script type="module">
+    import { mountArticleCommentaries } from '/assets/article-commentary.js';
+    void mountArticleCommentaries(document);
+  </script>
+</head>
+<body data-research-world="go">
+<header><a href="/">ワラベンチャー</a> ／ <a href="../../">きふわらべの囲碁研究</a></header>
+<main id="main">
+  <nav aria-label="パンくず"><a href="../">実戦棋譜分析</a> / <a href="../2026/12/">2026年12月</a></nav>
+  <article>
+    <h1>右上の黒６石を、E9のアタリから助ける</h1>
+    <p class="lead">白J7が来る前に、黒E9で白３石をアタリにします。実戦と二つの検討譜で、同じ白J7に対する黒J9の違いを比べます。</p>
+    <section class="article-data" aria-labelledby="article-data-title">
+      <h2 id="article-data-title" lang="en">DATA</h2>
+      <p><strong>執筆日</strong>　2026-12-13</p>
+      <p><strong>執筆</strong>　Codex</p>
+      <p><strong>対局日時</strong>　<time datetime="2026-12-13T10:57:38+09:00">2026年12月13日 10:57</time></p>
+      <p><strong>対局者</strong>　黒きふわらべ</p>
+      <p><strong>対局相手</strong>　白GNU Go 3.7.10</p>
+      <p><strong>対局条件</strong>　CGOS第1714740局、９路、コミ７</p>
+      <p><strong>結果</strong>　92手で白40点勝ち（CGOSの面積採点）</p>
+      <p><strong>棋譜</strong>　<a href="game.sgf" download>実戦SGF</a> ／ <a href="c9-j7.sgf" download>白J7で取る検討SGF</a> ／ <a href="e9.sgf" download>黒E9から助ける検討SGF</a></p>
+    </section>
+    <div data-article-replay="go" data-kifu="game.sgf" data-commentary="game.md"><figure id="game-board"><figcaption>実戦の棋譜</figcaption><a href="https://warabenture.com/play-ground/kifuwarabe-studio/go/latest/?kifu=%2Fgo%2Fgame-analysis%2F20261213-1057-kifuwarabe-vs-gnugo%2Fgame.sgf&amp;commentary=%2Fgo%2Fgame-analysis%2F20261213-1057-kifuwarabe-vs-gnugo%2Fgame.md">だれでも棋譜わらべで棋譜と解説を開く</a></figure></div>
+    <h2>黒C9なら、白J7から短く取れる</h2>
+    <div data-article-replay="go" data-kifu="c9-j7.sgf" data-commentary="c9-j7.md"><figure id="capture-board"><figcaption>黒63手目C9は実戦。白64手目J7からは検討。</figcaption><a href="https://warabenture.com/play-ground/kifuwarabe-studio/go/latest/?kifu=%2Fgo%2Fgame-analysis%2F20261213-1057-kifuwarabe-vs-gnugo%2Fc9-j7.sgf&amp;commentary=%2Fgo%2Fgame-analysis%2F20261213-1057-kifuwarabe-vs-gnugo%2Fc9-j7.md">だれでも棋譜わらべで棋譜と解説を開く</a></figure></div>
+    <h2>黒E9なら、同じ白J7に取り返せる</h2>
+    <div data-article-replay="go" data-kifu="e9.sgf" data-commentary="e9.md"><figure id="rescue-board"><figcaption>黒63手目E9からの検討</figcaption><a href="https://warabenture.com/play-ground/kifuwarabe-studio/go/latest/?kifu=%2Fgo%2Fgame-analysis%2F20261213-1057-kifuwarabe-vs-gnugo%2Fe9.sgf&amp;commentary=%2Fgo%2Fgame-analysis%2F20261213-1057-kifuwarabe-vs-gnugo%2Fe9.md">だれでも棋譜わらべで棋譜と解説を開く</a></figure></div>
+    <h2>エンジンの比較では、C9が一目上回った</h2>
+    <p>試作版でE9を候補に加え、同じ方針で双方を打ち継ぎました。C9から35手、E9から33手で、どちらも二パスになりました。死石とセキの裁定を省いた日本式の暫定差は、C9で白32目、E9で白33目でした。どちらも黒は白石を取らず、白は黒20石を取り、黒地は４目。E9の枝では白地が９目から10目に増えた分だけ差がつきました。面積差はどちらも白40点でした。</p>
+    <p>試作を同じ形の10局面で元の処理と比べたところ、選んだ手はすべて一致しました。この打ち継ぎではE9を採用する根拠が得られず、エンジンへの配布は見送りました。</p>
+    <details>
+      <summary>初回のパス直前に、４つの黒連を調べる</summary>
+      <p>白70手目J2の直後には、白が５回打つまでに黒の４連、計15石を取り切る手順がありました。黒が先に打つ場合も、白が先に打つ場合も成立します。白の候補は対象連の呼吸点に限り、黒の合法手はパスも含めて盤全体から調べました。</p>
+      <p>70手目の盤をそのまま数えると、日本式の暫定差は白５目、面積差は白５点です。その盤で15石だけを仮に取り上げ、アゲハマに数えると、日本式では白40目、面積では白40点になります。実戦の92手目では、面積は白40点、日本式の暫定差は白33目です。</p>
+    </details>
+    <details>
+      <summary>検証の範囲</summary>
+      <p>黒63手目の19通りと、各着手に対する全盤の合法応手を調べました。パスと単純コウを含め、二パスで打ち切ります。白が二着手以内に対象の黒石を強制捕獲できるかを比較しています。長い死活や勝敗までは調べていません。</p>
+    </details>
+  </article>
+</main>
+</body>
+</html>

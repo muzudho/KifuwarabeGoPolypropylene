@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同じ12空点でも、白の守りは一着と二着 | ワラベンチャー</title>
+<link rel="stylesheet" href="../../articles.css">
+<link rel="stylesheet" href="/assets/self-play.css">
+<link rel="stylesheet" href="/assets/article-data.css">
+<link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script>
+</head>
+<body data-research-world="go">
+<header><a href="../../index.html">きふわらべの囲碁研究</a></header>
+<main class="self-play-page">
+<nav class="self-play-nav" aria-label="記事の場所"><a href="../../index.html">自己対局分析</a></nav>
+<h1>同じ12空点でも、白の守りは一着と二着</h1>
+<p class="lead">白の生きた壁の中に、黒は三目眼を作れるでしょうか。白がパスする場合と、壁を伸ばして応戦する場合を調べました。</p>
+<section class="article-data" aria-label="検証データ">
+<p><strong>執筆日</strong>　2026-12-17</p>
+<p><strong>執筆</strong>　Codex</p>
+<p><strong>検討条件</strong>　13路盤。白壁にはA13・N13の一目眼があり、着手は局所とパスに限ります。</p>
+</section>
+<p><a href="../20261216-2306-anko-two-point-eyes/index.html">前回の二目眼の検討</a>に続き、眼の一方を三目に広げます。</p>
+<h2>三目眼のどこに入るか</h2>
+<p>白がパスを続ける条件では、隅12空点、辺14空点、中央18空点で、黒に三目眼と別の眼ができる形が見つかりました。三目眼とは、同じ一つの眼に空点が三つある形です。</p>
+<p>隅の図では白B1が三目眼の真ん中に入ります。黒A1で白をアタリにすると、白C1は自殺手です。黒は次にC1に打って白を取れます。別の一目眼A3は、途中も空いたままです。</p>
+<div data-article-replay="go" data-kifu="corner-middle.sgf" data-commentary="corner-middle.md"><figure><figcaption>隅の12空点。白はB1から三目眼の中央に入ります。</figcaption></figure></div>
+<p><a href="corner-middle.sgf" download>この検討の棋譜（SGF）</a></p>
+<p>辺の図では白F1が三目眼の端に入ります。黒G1で白の呼吸点がなくなり、一着で取れます。</p>
+<div data-article-replay="go" data-kifu="edge-end.sgf" data-commentary="edge-end.md"><figure><figcaption>辺の14空点。白はF1から三目眼の端に入ります。</figcaption></figure></div>
+<p><a href="edge-end.sgf" download>この検討の棋譜（SGF）</a></p>
+<p>中央には、別々の黒連が二つの眼を共有する形と、一つの黒連が曲がった三目眼を持つ形がありました。曲がった眼でも、三点をつなぐD4へ白が入ると、黒は二着で白を取れます。</p>
+<div data-article-replay="go" data-kifu="interior-shared.sgf" data-commentary="interior-shared.md"><figure><figcaption>中央の18空点。二つの黒連が二眼を共有します。</figcaption></figure></div>
+<p><a href="interior-shared.sgf" download>この検討の棋譜（SGF）</a></p>
+<div data-article-replay="go" data-kifu="interior-bent.sgf" data-commentary="interior-bent.md"><figure><figcaption>中央の18空点。曲がった三目眼はD4・D5・E4です。</figcaption></figure></div>
+<p><a href="interior-bent.sgf" download>この検討の棋譜（SGF）</a></p>
+<h2>白が先に壁を伸ばす</h2>
+<p>黒が二眼を作る前に、白が外壁に石をつないで空間を狭める手も調べました。隅の２×６の囲いでは、白B2とD2のどちらか一着で、黒が独立した眼を二つ確保できる配置が消えます。黒が先に一方を占めても、白はもう一方に打てます。</p>
+<p>同じ12空点でも、段のある隅の囲いでは、白がどこへ一着伸びても黒の二眼の配置が残ります。例えば黒A1に白C2、黒B1に白B2。二着続けて囲いを狭めると、黒の二眼の配置が消えます。</p>
+<div data-article-replay="go" data-kifu="corner-defense.sgf" data-commentary="corner-defense.md"><figure><figcaption>外壁に白C2と白B2をつなぎます。</figcaption></figure></div>
+<p><a href="corner-defense.sgf" download>この検討の棋譜（SGF）</a></p>
+<details><summary>検証の範囲</summary><p>白壁とその二眼を固定した13路盤で、局所の全空点を黒石か空点として列挙しました。三目眼の最小面積は、もう一方の眼が一〜三目の範囲です。壁を伸ばす比較では眼の大きさを限定せず、各空点に面した黒連と眼の関係から、相手に先に打たれても残る眼を調べました。５形で黒の初着後の白の応手を調べ、白の二着目が必要な形では黒の次の合法着点とパスを含めて770通りを C# で合法再生しました。壁につながない白の手、コウやセキを含む死活、最善手同士の勝敗は検討の範囲外です。</p></details>
+</main>
+</body>
+</html>

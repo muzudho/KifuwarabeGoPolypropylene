@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>白E1を足すと、黒C1で七石が取られる | きふわらべの囲碁研究</title>
+<meta name="description" content="CGOS第1716080局。白E1をパスに替え、黒C1の合法性と捕獲の違いを比べる。">
+<link rel="stylesheet" href="../../../../articles.css"><link rel="stylesheet" href="/assets/article-data.css"><link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script></head>
+<body><header><a href="../../../../index.html">きふわらべの囲碁研究</a></header><main>
+<nav aria-label="パンくず"><a href="../../../index.html">実戦棋譜分析</a></nav>
+<h1>白E1を足すと、黒C1で七石が取られる</h1>
+<section class="article-data" aria-labelledby="article-data-title"><h2 id="article-data-title" lang="en">DATA</h2>
+<p><strong>執筆日：</strong>2026-12-15<br><strong>執筆：</strong>Codex（AI Agent）<br>
+<strong>対局日時：</strong><time datetime="2026-12-15T23:04:16+09:00">2026-12-15 23:04（日本時間）</time><br>
+<strong>対局：</strong>黒GNU Go 3.7.10-a1、白きふわらべ<br>
+<strong>対象局：</strong>CGOS第1716080局、9路、コミ7、93手<br>
+<strong>結果：</strong>黒74点勝ち（CGOS記録）<br><a href="game.sgf" download>実戦棋譜（SGF）</a> ／ <a href="pass74.sgf" download>白74手パスの検討棋譜（SGF）</a></p></section>
+<p class="lead">白74手E1で、左下の白は六石から七石に増えた。その代わりに白の呼吸点が一つ減った。E1を空けておくと、実戦で七石を取った黒C1は、その手番には打てない。</p>
+<h2>実戦は白E1、黒A2、黒C1</h2>
+<div data-article-replay="go" data-kifu="game.sgf" data-commentary="game.md">
+<figure id="replay-board-game"><pre><code>   +-------------------+
+9 | x x x . o o o x . |
+8 | o o x x x x x x x |
+7 | o o o o x x o o x |
+6 | x . o . x o o x x |
+5 | x x o o x . o . o |
+4 | x o o o x x o o o |
+3 | x x x x . x x o x |
+2 | . o o o x x . x x |
+1 | o o . o o x . x . |
+   +-------------------+
+     A B C D E F G H J</code></pre><figcaption>白74手E1の直後。左下の白は七石になった。</figcaption></figure>
+<h3><span data-replay-at="game:73"><a href="#replay-board-game" data-replay-ply="73">73手目・白の手番</a></span></h3>
+<p><span data-replay-at="game:73">左下の白六石の呼吸点はA2、C1、E1。</span></p>
+
+<h3><span data-replay-at="game:74"><a href="#replay-board-game" data-replay-ply="74">白74手E1</a></span></h3>
+<p><span data-replay-at="game:74">E1を埋めて白は七石に。空いている呼吸点はA2とC1。</span></p>
+
+<h3><span data-replay-at="game:75"><a href="#replay-board-game" data-replay-ply="75">黒75手A2</a></span></h3>
+<p><span data-replay-at="game:75">左下の白に残った呼吸点はC1だけ。</span></p>
+
+<h3><span data-replay-at="game:77"><a href="#replay-board-game" data-replay-ply="77">黒77手C1</a></span></h3>
+<p><span data-replay-at="game:77">白七石を取った。</span></p>
+</div>
+<h2>白74手をパスに替える</h2>
+<div data-article-replay="go" data-kifu="pass74.sgf" data-commentary="pass74.md">
+<figure id="replay-board-pass74"><pre><code>   +-------------------+
+9 | x x x . o o o x . |
+8 | o o x x x x x x x |
+7 | o o o o x x o o x |
+6 | x . o . x o o x x |
+5 | x x o o x . o . o |
+4 | x o o o x x o o o |
+3 | x x x x . x x o x |
+2 | . o o o x x . x x |
+1 | o o . o . x . x . |
+   +-------------------+
+     A B C D E F G H J</code></pre><figcaption>変化図の白74手パス直後。E1を空けたままにした。</figcaption></figure>
+<h3><span data-replay-at="pass74:74"><a href="#replay-board-pass74" data-replay-ply="74">変化図の白74手パス</a></span></h3>
+<p><span data-replay-at="pass74:74">白六石を残し、E1を空ける。</span></p>
+
+<h3><span data-replay-at="pass74:75"><a href="#replay-board-pass74" data-replay-ply="75">黒75手A2</a></span></h3>
+<p><span data-replay-at="pass74:75">実戦と同じ着手で、白にはC1とE1が残る。</span></p>
+
+<h3><span data-replay-at="pass74:77"><a href="#replay-board-pass74" data-replay-ply="77">黒77手E1</a></span></h3>
+<p><span data-replay-at="pass74:77">黒C1は自殺手。合法な黒E1を試すと白六石はその場では残る。</span></p>
+
+<h3><span data-replay-at="pass74:79"><a href="#replay-board-pass74" data-replay-ply="79">黒79手C1</a></span></h3>
+<p><span data-replay-at="pass74:79">白78手もパスすると、黒C1で白六石を取れる。</span></p>
+</div>
+<h2>白B6から、アタリにされた連を助ける</h2>
+<p>白74手をパスに替えて黒がA2に来たとき、白は76手目にB6へ。黒E1で左下がアタリになっても、白E3でA2を含む黒九石を取れます。A2が空いて、黒は次にC1へ打っても白六石を取れません。この局所の手順では、先にE1を埋めるより左下が長く残ります。</p>
+<div data-article-replay="go" data-kifu="b6-counter.sgf" data-commentary="b6-counter.md">
+<figure id="replay-board-b6-counter"><pre><code>   +-------------------+
+9 | x x x . o o o x . |
+8 | o o x x x x x x x |
+7 | o o o o x x o o x |
+6 | . o o . x o o x x |
+5 | . . o o x . o . o |
+4 | . o o o x x o o o |
+3 | . . . . o x x o x |
+2 | . o o o x x . x x |
+1 | o o . o x x . x . |
+   +-------------------+
+     A B C D E F G H J</code></pre><figcaption>変化図の白78手E3の直後。A2が空いて、左下の白はまだ六石残る。</figcaption></figure>
+<h3><span data-replay-at="b6-counter:74"><a href="#replay-board-b6-counter" data-replay-ply="74">白74手パス</a></span></h3>
+<p><span data-replay-at="b6-counter:74">E1を空けて残す。</span></p>
+<h3><span data-replay-at="b6-counter:75"><a href="#replay-board-b6-counter" data-replay-ply="75">黒75手A2</a></span></h3>
+<p><span data-replay-at="b6-counter:75">実戦と同じくA2を詰める。</span></p>
+<h3><span data-replay-at="b6-counter:76"><a href="#replay-board-b6-counter" data-replay-ply="76">白76手B6</a></span></h3>
+<p><span data-replay-at="b6-counter:76">白は左下の連を直接伸ばさず、別の黒い連の呼吸点を詰める。</span></p>
+<h3><span data-replay-at="b6-counter:77"><a href="#replay-board-b6-counter" data-replay-ply="77">黒77手E1</a></span></h3>
+<p><span data-replay-at="b6-counter:77">黒はE1に打ち、白の左下をC1だけのアタリにする。</span></p>
+<h3><span data-replay-at="b6-counter:78"><a href="#replay-board-b6-counter" data-replay-ply="78">白78手E3</a></span></h3>
+<p><span data-replay-at="b6-counter:78">黒九石を取る。A2が空き、白の呼吸点はA2とC1。</span></p>
+</div>
+<h2>C1が打てるのは、白を取れるから</h2>
+<p>黒C1の上下左右は盤端と白石で、黒石にはすぐに使える呼吸点がない。実戦ではC1を埋めると白七石が取れ、空いた点が黒の呼吸点になる。白74手をパスに替えた図では、白にE1が残っていて、その場では取れない。だから黒C1は自殺手になる。</p>
+<p>検討では黒がE1に打ち、白もパスすると、二手後に黒C1で白六石を取れた。白がB6から反撃する変化では、黒九石を取って呼吸点を取り戻せた。白の六石が他の進行で生きるか、パスが全盤で最善だったかは保留した。</p>
+</main><footer>きふわらべの囲碁研究</footer></body></html>

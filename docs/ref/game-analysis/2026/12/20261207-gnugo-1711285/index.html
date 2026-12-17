@@ -42,6 +42,17 @@
 <p>実戦の白52～90手から18局面を選び、追撃版２系と旧３系で次の一手を再計算した。18局面すべてで両版の着手は実戦と一致した。</p></details>
 <details class="article-note"><summary>検証範囲と採点について</summary><p>黒の攻めは対象連の呼吸点への着手に限定し、白の応手は盤全体の合法着手とパスを調べた。白J3の変化は直後の捕獲を防いだ例で、長い読みでの生存は未確認。対局中に終局後の死石認定は行っていない。CGOS記録は黒50目勝ち。終局図を地・取り石・コミで暫定計算した値は黒35目有利だった。</p></details>
 <section id="countercapture-two-ways">
+<h2 id="j3-first">追記　白70手で先にJ3へ打つ</h2>
+<p>12月16日のCGOS第1716466局でも、黒77手J3、黒79手H6から白18石が取られました。この対局の黒69手F8の直後に戻り、白の合法15手（パスを含む）から、黒が四着手以内にF7を含む白連を取れるか調べ直しました。黒の攻めも白の応手も、盤全体の合法手とパスを候補にしました。</p>
+<p>実戦の白70手C9や、白E2・D4でも、黒がすぐJ3に打つと四着手以内の取りがありました。その範囲で黒の強制捕獲を外したのは、白70手J3だけです。黒J2で白J3とJ1の二石を取られる例でも、白72手D4なら、右辺の18石の呼吸点はF6・H6のまま残ります。</p>
+<p><a href="1716466-j3-real.sgf" download>第1716466局の実戦棋譜（SGF）</a> ／ <a href="1716466-j3-early.sgf" download>白70手J3の検討棋譜（SGF）</a></p>
+<div data-article-replay="go" data-kifu="1716466-j3-real.sgf" data-commentary="1716466-j3-real.md">
+<figure id="j3-repeated-game"><figcaption>実戦。白70手C9から黒85手F6の捕獲まで。</figcaption></figure>
+</div>
+<div data-article-replay="go" data-kifu="1716466-j3-early.sgf" data-commentary="1716466-j3-early.md">
+<figure id="j3-first-variation"><figcaption>検討。先に白70手J3と打ち、黒71手J2には白72手D4。</figcaption></figure>
+</div>
+<details class="article-note"><summary>追記の検証範囲</summary><p>単純コウ・自殺手禁止で読み、連続パスで探索を終了しました。四着手とは黒の手だけを数えた上限です。白J3はこの範囲の強制捕獲を外します。より長い手順での生存や、全盤の最善手は未判定です。</p></details>
 <h2>追記　白が取り返しを消した二つの方法</h2>
 <p>12月11日のCGOS第1713446局でも、GNU Goはアタリをかける前に、きふわらべの取り返しを防ぎました。9路・コミ7、114手で白88目勝ち（CGOS面積採点）。<a href="1713446-real-game.sgf" download>実戦棋譜（SGF）</a></p>
 <h3>右辺では、先に黒二石を取って呼吸点を増やす</h3>

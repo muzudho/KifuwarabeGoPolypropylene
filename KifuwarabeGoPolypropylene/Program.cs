@@ -24,7 +24,8 @@ try
     else
     {
         var settings = ResearchSettings.Load(ResearchSettings.InstalledPath);
-        new GtpEngine(settings.MaxThinkingTimePerMoveSeconds, settings.ScoringRule, enableResearchContinuation: true).Run(Console.In, Console.Out);
+        new GtpEngine(settings.MaxThinkingTimePerMoveSeconds, settings.ScoringRule, enableResearchContinuation: true,
+            avoidFutileEndgameExtensions: settings.AvoidFutileEndgameExtensions).Run(Console.In, Console.Out);
     }
 }
 catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or JsonException or ArgumentException)

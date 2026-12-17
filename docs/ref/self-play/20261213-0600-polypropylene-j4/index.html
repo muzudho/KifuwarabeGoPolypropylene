@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="黒7石を失った対局を、白が退路をふさぐ前までさかのぼって検討します。">
+  <title>黒7石を救うなら、J4を先に打つ | きふわらべの囲碁研究</title>
+  <link rel="stylesheet" href="../../articles.css">
+</head>
+<body>
+<header><a href="../../index.html">きふわらべの囲碁研究</a> ／ <a href="../index.html">自己対局分析</a></header>
+<main><article>
+  <h1>黒7石を救うなら、J4を先に打つ</h1>
+  <p class="lead">黒は73手目に白5石を取り、直後に自分の7石を取られました。黒7石が取られそうになったのは、右下を白にふさがれたもっと前の局面です。</p>
+  <section class="article-data" aria-label="対局データ">
+    <p><strong>執筆日</strong>　2026-12-13</p>
+    <p><strong>執筆</strong>　Codex</p>
+    <p><strong>対局日</strong>　2026年12月13日</p>
+    <p><strong>対局者</strong>　きふわらべポリプロピレン同士。棋譜上の表示は黒 Polypropylene 1、白 Polypropylene 3。</p>
+    <p><strong>対局条件</strong>　Game Oasis ローカルリーグ、9路、コミ7。棋譜のルール表記は中国式。</p>
+    <p><strong>結果</strong>　白14目勝ち。76手で互いにパス。</p>
+    <p><strong>棋譜</strong>　<a href="game.sgf" download>自己対局SGF</a> ／ <a href="variation.sgf" download>黒J4からの検討SGF</a></p>
+  </section>
+  <div data-article-replay="go" data-kifu="game.sgf" data-commentary="game.md"><figure id="game-board"><figcaption>実際の自己対局</figcaption><a href="/play-ground/kifuwarabe-studio/go/latest/?kifu=%2Fgo%2Fself-play%2F20261213-0600-polypropylene-j4%2Fgame.sgf&amp;commentary=%2Fgo%2Fself-play%2F20261213-0600-polypropylene-j4%2Fgame.md">棋譜と解説を開く</a></figure></div>
+
+  <h2>55手目を黒J4に変えて指し継ぐ</h2>
+  <div data-article-replay="go" data-kifu="variation.sgf" data-commentary="variation.md"><figure id="variation-board"><figcaption>黒J4からの検討。白は比較用の3系。</figcaption><a href="/play-ground/kifuwarabe-studio/go/latest/?kifu=%2Fgo%2Fself-play%2F20261213-0600-polypropylene-j4%2Fvariation.sgf&amp;commentary=%2Fgo%2Fself-play%2F20261213-0600-polypropylene-j4%2Fvariation.md">棋譜と解説を開く</a></figure></div>
+  <p>黒は比較用の3系に固定しました。55手目だけをA3またはJ4に指定し、あとは各エンジンが打ち、いずれも二パスまで進めました。盤上の石と囲った空点から数えた結果は次のとおりです。</p>
+  <table><thead><tr><th scope="col">比較用の白</th><th scope="col">黒55手目A3</th><th scope="col">黒55手目J4</th></tr></thead><tbody>
+    <tr><th scope="row">3系</th><td>白14目リード</td><td>同点</td></tr>
+    <tr><th scope="row">1系</th><td>同点</td><td>黒18目リード</td></tr>
+  </tbody></table>
+    <h2 id="league-game6">追記・８時のリーグ戦で黒がJ4を選んだ</h2>
+  <p>12月13日８時の第６局では、最初の54手が前局の第５局と同じでした。55手目に黒が選んだのはJ4です。今回はリーグの対局中に生成された着手です。２系の思考エンジンが対局開始時に２件起動したことも、切替ラッパーの記録で確認しました。</p>
+  <p>黒７石は取られず、79手で二パスになり、リーグの記録は引き分けでした。二つのエンジンを同時に切り替えた対局なので、結果の点差だけからJ4の効果や棋力の差は測れません。</p>
+  <p><a href="league-game6.sgf" download>第６局の棋譜をダウンロード（SGF）</a></p>
+  <div data-article-replay="go" data-kifu="league-game6.sgf" data-commentary="league-game6.md"><figure id="league-game6-board"><figcaption>８時のローカルリーグ第６局</figcaption><a href="/play-ground/kifuwarabe-studio/go/latest/?kifu=%2Fgo%2Fself-play%2F20261213-0600-polypropylene-j4%2Fleague-game6.sgf&amp;commentary=%2Fgo%2Fself-play%2F20261213-0600-polypropylene-j4%2Fleague-game6.md">棋譜と解説を開く</a></figure></div>
+    <h2>白が先にF8へ打ったら</h2>
+  <p>黒73手目G9の直後、パスを含めて白に12通りの合法手があり、そのうちF8だけが直後の黒F8による二眼作りを止めました。白74手目をF8に変え、その後は黒白とも２系で二パスまで指し継ぎました。</p>
+  <p><a href="league-f8-variation.sgf" download>白F8からの検討棋譜（SGF）</a></p>
+  <div data-article-replay="go" data-kifu="league-f8-variation.sgf" data-commentary="league-f8-variation.md"><figure id="league-f8-variation-board"><figcaption>白が先にF8へ打つ変化</figcaption><a href="/play-ground/kifuwarabe-studio/go/latest/?kifu=%2Fgo%2Fself-play%2F20261213-0600-polypropylene-j4%2Fleague-f8-variation.sgf&amp;commentary=%2Fgo%2Fself-play%2F20261213-0600-polypropylene-j4%2Fleague-f8-variation.md">棋譜と解説を開く</a></figure></div>
+  <p>この指し継ぎでは黒G9が盤上に残り、85手で終局しました。取り上げを省いた暫定の日本式では実戦と同じ白１目差。面積で数えると実戦の同点から黒２点差に変わりました。</p>
+  <details><summary>白F8を取るまでの読み</summary><p>白F8の直後の呼吸点はE8・F9・G8です。黒がそのどこから詰め始めても、白の全合法手とパスを調べた結果、黒３着手以内でF8の石を取れました。図の指し継ぎでは、黒は先にJ8とH9へ回っています。</p></details>
+  <h2 id="shared-eyes-and-territory">白二子を盤上で取ると、日本式では黒地が一目減る</h2>
+  <p>13時の第11局も、上の第6局と全79手が同じでした。黒75手目F8でG9の一子はF9・G8の二眼を共有しています。この時点で白H9・J9はまだ盤上に残っています。白76手目B4のあと、白二子の呼吸点はJ8だけです。実戦の黒77手目J8は、そこを詰めて白二子を取りました。</p>
+  <p>76手目の盤面で白二子を死石として取り上げると仮定し、実戦で打って取った場合と数え比べました。白二子はどちらも黒のアゲハマになります。実戦では黒がJ8を占めるため、日本式で黒の地が一目減ります。中国式の面積では、J8が黒地でも黒石でも一点です。</p>
+  <table><thead><tr><th scope="col">数え方</th><th scope="col">76手目で白二子を取り上げる仮定</th><th scope="col">77手目J8で取った実戦</th></tr></thead><tbody>
+    <tr><th scope="row">日本式の試算</th><td>黒14・白14</td><td>黒13・白14</td></tr>
+    <tr><th scope="row">中国式の面積</th><td>黒44・白44</td><td>黒44・白44</td></tr>
+  </tbody></table>
+  <p>白はコミ7を含みます。実戦の記録は中国式で引き分けです。76手目で取り上げる列は、両者が白二子を死石として扱った場合の試算です。</p>
+  <details><summary>検証の範囲</summary>
+    <p>捕獲を読む際、白は対象の黒連の呼吸点に打ち、黒は全盤の合法手とパスから応じました。黒J4は白の三着手以内で取られるのを防ぎます。指し継ぎの点差はこの局面と比較用の二つの相手に限ります。リーグ棋譜の対局者表示から、対局中にロードされた本体は特定していません。</p>
+  </details>
+</article></main>
+</body>
+</html>

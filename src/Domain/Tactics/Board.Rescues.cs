@@ -213,7 +213,7 @@ public sealed partial class Board
     }
 
     // 戦術#15: 単石は三呼吸点以上へ回復し、他の味方も直後に取られない場合だけ救う。
-    internal IReadOnlySet<int> FindSafeSingleStoneRescueMoves(int color)
+    internal IReadOnlySet<int> FindSafeSingleStoneRescueMoves(int color, int minimumLiberties = 3)
     {
         if (color is not (1 or 2)) throw new ArgumentException("invalid color");
         var result = new HashSet<int>();
@@ -237,7 +237,7 @@ public sealed partial class Board
                 if (protectedOwners[candidate] == color || IsEye(color, candidate)) continue;
                 var trial = Copy();
                 if (!trial.Play(color, candidate) || history.Contains(trial.PositionKey)
-                    || trial.cells[p] != color || trial.NeighborsOfGroup(p).Take(3).Count() < 3
+                    || trial.cells[p] != color || trial.NeighborsOfGroup(p).Take(minimumLiberties).Count() < minimumLiberties
                     || trial.HasImmediateFriendlyLoss(color)) continue;
                 result.Add(candidate);
             }
@@ -261,7 +261,7 @@ public sealed partial class Board
     }
 
     // 三呼吸点の同一連へ空間を増やさず足し、三手で取られる通常候補だけ後回し。
-    // 捕獲・アタリ・眼形成・連絡を除外し、打切りは不明として元の順位を保つ。
+    // 捕獲・眼形成・連絡を除外。大連の初手では、相手一石へのアタリも読みで確かめる。
     internal bool ShouldDeferFutileExtension(int color, int point)
     {
         if (Size != 9 || cells[point] != 0) return false;
@@ -279,7 +279,10 @@ public sealed partial class Board
         var after = Clone(this);
         if (!after.Play(color, point) || after.cells.Count(c => c == 3 - color) != cells.Count(c => c == 3 - color)
             || after.NeighborsOfGroup(point).Count() != 2 || after.HasRecognizedLife(color, point)
-            || after.Neighbors(point).Any(p => after.cells[p] == 3 - color && after.NeighborsOfGroup(p).Count() == 1)) return false;
+            || after.Neighbors(point).Any(p => after.cells[p] == 3 - color
+                && after.NeighborsOfGroup(p).Count() == 1
+                && (researchUseFixedContinuationPolicy || group.Count < 7 || after.Group(after.cells, p).stones.Count > 1)))
+            return false;
         var original = after.Group(after.cells, point).stones;
         int nodes = 0;
         bool Captured(Board b, int side, int depth)

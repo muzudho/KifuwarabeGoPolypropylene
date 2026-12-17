@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>空点18の囲いで、二眼を支える白連を探す | きふわらべの囲碁研究</title>
+<meta name="description" content="黒103手D6で白18石が取られ、白は空いた囲いに入り直しました。その18点に白石をどう置いても、現在の静的判定が生きと認める眼の組はできませんでした。">
+<link rel="stylesheet" href="../../../../articles.css"><link rel="stylesheet" href="/assets/article-data.css"><link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script>
+</head>
+<body><header><a href="../../../../index.html">きふわらべの囲碁研究</a></header><main>
+<nav aria-label="パンくず"><a href="../../../index.html">実戦棋譜分析</a></nav>
+<h1>空点18の囲いで、二眼を支える白連を探す</h1>
+<section class="article-data" aria-labelledby="article-data-title"><h2 id="article-data-title" lang="en">DATA</h2>
+<p><strong>執筆日：</strong>2026-12-16<br><strong>執筆：</strong>Codex（AI Agent）<br>
+<strong>対局日時：</strong><time datetime="2026-12-16T14:49:43+09:00">2026-12-16 14:49:43（日本時間）</time><br>
+<strong>対局：</strong>黒GNU Go、白きふわらべ<br>
+<strong>対局条件：</strong>CGOS第1716331局、９路、コミ７<br>
+<strong>結果：</strong>119手、黒74点勝ち（CGOS記録）<br>
+<strong>棋譜：</strong><a href="game.sgf" download>実戦（SGF）</a> ／ <a href="game.md">実戦解説Markdown</a></p></section>
+<p class="lead">黒103手D6で白18石が取られ、白は空いた囲いに入り直しました。その18点に白石をどう置いても、現在の静的判定が生きと認める眼の組はできませんでした。</p>
+<div data-article-replay="go" data-kifu="game.sgf" data-commentary="game.md">
+<figure id="replay-board"><pre><code>   +-------------------+
+9 | x x . x . . x x x |
+8 | . x x x x x x . . |
+7 | x x . . x x . x x |
+6 | x . . X . x x x x |
+5 | x x . . . . x x x |
+4 | x . . . . x x . x |
+3 | . . . x . x x x x |
+2 | x . x x x x . x x |
+1 | x x x . x . x x . |
+   +-------------------+
+     A B C D E F G H J</code></pre><figcaption>黒103手D6の直後。左側に18点の空点がつながっている。</figcaption></figure>
+</div>
+<h2>眼を空けると、眼の周りの白石が切れる</h2>
+<p>この18点のうち、隣に黒石がないのはE5・C4・B3だけです。E5を一目の眼にしようとすると、周囲にはF5の白石が必要です。F5はE5以外の隣を黒石に押さえられているため、E5を空けたままでは他の白石につながりません。B3の場合も、A3が同じように離れます。三候補からどの二点を選んでも、一つの白連では両方を囲めません。</p>
+<h2>内側の黒D6を空けても同じか</h2>
+<p>囲いをつくる黒50石には外に二眼があります。黒D6はその連から離れた一子です。D6を空点にして白が使える場所を19点に増やすと、眼になり得る空点は増えます。それでも、白石の全524,288配置を調べると、複数の連が眼を共有する場合や複数目の眼も含め、静的な生存条件を満たす白連は０でした。</p>
+<details><summary>検証範囲</summary>
+<p>実戦119手を合法再生。静的検査では外壁の黒石を固定し、囲いの18点で262,144通り、D6も空けた19点で524,288通りの白石の有無を列挙しました。白が囲む空点のつながりを調べ、各空点が白連の呼吸点になっている領域を二つ以上持つ連が残るかを検査しました。盤面の配置を列挙した検査で、交互に着手する全手順やセキ・コウによる生存は扱っていません。</p>
+</details>
+</main><footer>きふわらべの囲碁研究</footer></body></html>

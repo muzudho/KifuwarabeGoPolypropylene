@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>白C9・D8の反撃を、黒C8の一手が消す | きふわらべの囲碁研究</title>
+<meta name="description" content="右上の白７石は、先にC9へ打っておけば黒J9に白D8で反撃できます。ところが黒がJ9を急がずC8へ打つと、白C9そのものが取られ、右上の７石にも手が回ります。">
+<link rel="stylesheet" href="../../../../articles.css"><link rel="stylesheet" href="/assets/article-data.css"><link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script>
+</head>
+<body><header><a href="../../../../index.html">きふわらべの囲碁研究</a></header><main>
+<nav aria-label="パンくず"><a href="../../../index.html">実戦棋譜分析</a></nav>
+<h1>白C9・D8の反撃を、黒C8の一手が消す</h1>
+<section class="article-data" aria-labelledby="article-data-title"><h2 id="article-data-title" lang="en">DATA</h2>
+<p><strong>執筆日：</strong>2026-12-16<br><strong>執筆：</strong>Codex（AI Agent）<br>
+<strong>対局日時：</strong><time datetime="2026-12-16T09:04:59+09:00">2026-12-16 09:04:59（日本時間・棋譜ファイルの記録時刻）</time><br>
+<strong>対局：</strong>黒GNU Go 3.7.10-a1、白きふわらべ<br>
+<strong>対局条件：</strong>CGOS第1716225局、９路、コミ７<br>
+<strong>結果：</strong>103手、黒36点勝ち（CGOS記録）<br>
+<strong>棋譜：</strong><a href="game.sgf" download>実戦（SGF）</a> ／ <a href="game.md">解説Markdown</a> ／ <a href="variation.sgf" download>C9からの検討（SGF）</a> ／ <a href="counter.sgf" download>黒C8からの検討（SGF）</a></p></section>
+<p class="lead">右上の白７石は、先にC9へ打っておけば黒J9に白D8で反撃できます。ところが黒がJ9を急がずC8へ打つと、白C9そのものが取られ、右上の７石にも手が回ります。</p>
+<h2>実戦では黒がC9を先に取った</h2>
+<p>右上の白７石は、白72手目の直前にG9とJ9の二つに呼吸点がありました。実戦は白C8、黒C9、白パス。黒75手J9で呼吸点がG9だけになり、白のパスを挟んで黒77手G9が７石を取りました。</p>
+<div data-article-replay="go" data-kifu="game.sgf" data-commentary="game.md">
+<figure id="replay-board"><pre><code>   +-------------------+
+9 | . x X x x o . o . |
+8 | x . o . x o o o x |
+7 | x x x x o o x x x |
+6 | x o o o x x x . . |
+5 | x o . o x x x x x |
+4 | x o o o o x o o x |
+3 | x o . o x x x o o |
+2 | x o o o o x . o o |
+1 | o o x x x x o o . |
+   +-------------------+
+     A B C D E F G H J</code></pre><figcaption>黒73手C9の直後。右上の白７石の呼吸点はG9とJ9。</figcaption></figure>
+</div>
+<h2>白が先にC9かD8を打つと、黒J9への応手ができる</h2>
+<p>白72手をC9に替えると、黒J9に白D8で黒D9・E9・E8の３石が取れます。右上の白７石にE9・E8が新しい呼吸点として加わり、G9と合わせて三つになります。白が先にD8へ打ち、黒J9にC9で取る順でも同じ局面になります。</p>
+<div data-article-replay="go" data-kifu="variation.sgf" data-commentary="variation.md">
+<figure id="variation-board"><pre><code>   +-------------------+
+9 | . x o . . o . o x |
+8 | x . . O . o o o x |
+7 | x x x x o o x x x |
+6 | x o o o x x x . . |
+5 | x o . o x x x x x |
+4 | x o o o o x o o x |
+3 | x o . o x x x o o |
+2 | x o o o o x . o o |
+1 | o o x x x x o o . |
+   +-------------------+
+     A B C D E F G H J</code></pre><figcaption>検討の白74手D8の直後。黒３石が消え、右上の白７石は呼吸点が三つになった。</figcaption></figure>
+</div>
+<p>右上の石に直接つぎ足す手を探すだけでは、この救出は見つかりません。相手が最後から二つ目の呼吸点を詰める前に、ほかの石を取って呼吸点を増やす準備ができるかを見る局面です。</p>
+<h2>黒はC8で反撃の石を先に取れる</h2>
+<p>白72手C9には黒C8が白C9を取り、白72手D8にも黒C8が白D8を取ります。残ったもう一方の点に白が打っても、その一手だけでは黒３石を取れず、自殺手です。黒は次にJ9とG9を使えます。白が先にG9かJ9を埋めれば、黒は残った呼吸点ですぐ取れます。</p>
+<div data-article-replay="go" data-kifu="counter.sgf" data-commentary="counter.md">
+<figure id="counter-board"><pre><code>   +-------------------+
+9 | . x . x x o . o . |
+8 | x . X . x o o o x |
+7 | x x x x o o x x x |
+6 | x o o o x x x . . |
+5 | x o . o x x x x x |
+4 | x o o o o x o o x |
+3 | x o . o x x x o o |
+2 | x o o o o x . o o |
+1 | o o x x x x o o . |
+   +-------------------+
+     A B C D E F G H J</code></pre><figcaption>検討の黒73手C8の直後。C9に打った白石が取られ、右上７石の呼吸点はG9とJ9。</figcaption></figure>
+</div>
+<p>黒の先回りも含めると、白72手目の合法手とパス13通りすべてに対して、黒は三着手以内に右上７石を取れます。同じ検査で、白68手目にはその範囲で捕獲されない手がまだ13通りあり、黒69手J7の後の白70手目には残っていませんでした。</p>
+<details><summary>検証範囲</summary><p>実戦103手と検討74手を合法再生。単純コウ・自殺手禁止で、白70手・72手の実戦手とC9・D8について、黒の全合法手とパス、白の全合法応手とパスを試した。実戦手の後は黒J9から黒の二着手で右上７石が取れる。C9・D8の後は黒の二着手以内に強制捕獲は見つからなかった。黒の着手を対象の白連の呼吸点に限ると、黒の五着手まで捕獲は見つからなかった。さらに黒白とも全合法手とパスに広げた三着手の読みで、白70・72・74手目の全候補からの捕獲を確認した。黒C8の検討棋譜も合法再生した。全盤でどの着手が得かはこの読みの対象外。</p></details>
+</main><footer>きふわらべの囲碁研究</footer></body></html>

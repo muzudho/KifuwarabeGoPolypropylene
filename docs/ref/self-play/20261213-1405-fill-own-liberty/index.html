@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="黒F5で連は18石から19石になりましたが、呼吸点が減り、白の二着手で取られる形になりました。">
+  <title>石を伸ばしたのに、呼吸点が減った | きふわらべの囲碁研究</title>
+  <link rel="stylesheet" href="../../articles.css">
+  <link rel="stylesheet" href="/assets/article-data.css">
+</head>
+<body>
+<header><a href="../../index.html">きふわらべの囲碁研究</a> ／ <a href="../index.html">自己対局分析</a></header>
+<main><article>
+  <h1>石を伸ばしたのに、呼吸点が減った</h1>
+<section class="article-data" aria-labelledby="article-data-title"><h2 id="article-data-title" lang="en">DATA</h2>
+<p><strong>執筆日</strong>　2026-12-13</p>
+<p><strong>執筆</strong>　Codex</p>
+<p><strong>対局日時</strong>　<time datetime="2026-12-13T14:05:00+09:00">2026年12月13日14:05ごろ</time></p>
+    <p><strong>対局者</strong>　きふわらべポリプロピレン（白）</p>
+    <p><strong>対局相手</strong>　Kifuwarasus A（黒）</p>
+    <p><strong>対局条件</strong>　Game Oasis ローカルリーグ、9路、コミ7。棋譜のルール表記は中国式。</p>
+    <p><strong>結果</strong>　白88目勝ち。122手で互いにパス。</p>
+    <p><strong>棋譜</strong>　<a href="game.sgf" download>ローカルリーグの棋譜（SGF）</a></p>
+  </section>
+
+  <p class="lead">黒93手目F5で、右辺の連は18石から19石になりました。呼吸点は三つから二つに減り、白の二着手で取られる形になりました。</p>
+  <div data-article-replay="go" data-kifu="game.sgf" data-commentary="game.md"><figure id="replay-board"><figcaption>白92手目直後から、右辺と右上の黒が取られるまで。</figcaption><a href="/play-ground/kifuwarabe-studio/go/latest/?kifu=%2Fgo%2Fself-play%2F20261213-1405-fill-own-liberty%2Fgame.sgf&amp;commentary=%2Fgo%2Fself-play%2F20261213-1405-fill-own-liberty%2Fgame.md">棋譜と解説を開く</a></figure></div>
+  <h2>二手で取られる形に変わったのは93手目</h2>
+  <p>着手前の呼吸点はF5・H1・J7でした。F5へ打つと石はつながりますが、新しい呼吸点は増えません。白はH1でアタリにし、黒のどの合法応手にも、次の一手で元の黒連を取れました。実戦の黒95手目J9は右上のJ8とつながりました。右辺の黒19石と右上の黒２石は別々の連で、どちらも呼吸点はJ7だけでした。白96手目J7で合わせて21石が取られました。</p>
+  <h2>呼吸点に打てば助かるか</h2>
+  <p>93手目に黒が打てるのは盤上の四点とパスでした。J7・J9・パスでは、白の二着手以内の強制捕獲は確認できませんでした。ここで確かめたのは短い捕獲を避けられるかどうかです。</p>
+  <p>色を替えた前局でも、白86手目J9で白の呼吸点が三つから二つに減り、黒F7から二着手以内に取られる形になりました。石を足すときは、増えた石の数より、相手が次に詰められる呼吸点を数えます。</p>
+  <section aria-labelledby="life-death-92">
+    <h2 id="life-death-92">追加の研究　92手目で右辺の黒はもう死んでいたか</h2>
+    <p><a href="?teme=92#replay-board">白92手目直後の盤図を見る</a></p>
+    <p>白92手目の直後は黒番です。この時点で、<strong>右辺の黒18石と、離れているJ8の黒１石は、どちらも白が取り切れる</strong>と確認しました。18石の呼吸点はF5・H1・J7、J8の呼吸点はJ7・J9です。白44石はすべてつながり、左下のA1とC1に独立した一目の眼があるので生きています。</p>
+    <p>黒が最初に打てるのは４か所とパスです。それぞれに下の白の応手を選ぶと、その後の黒の着手とパスをすべて調べても、92手目にあった黒19石を取り切れます。白の着手数は、表に示す最初の応手を含みます。</p>
+    <table>
+      <thead><tr><th scope="col">黒の初手</th><th scope="col">白の応手</th><th scope="col">取り切るまでの白の着手数</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">J9</th><td>H1</td><td>３手以内</td></tr>
+        <tr><th scope="row">J7</th><td>J9</td><td>３手以内</td></tr>
+        <tr><th scope="row">F5（実戦）</th><td>H1</td><td>３手以内</td></tr>
+        <tr><th scope="row">H1</th><td>F5</td><td>３手以内</td></tr>
+        <tr><th scope="row">パス</th><td>H1</td><td>４手以内</td></tr>
+      </tbody>
+    </table>
+    <p>たとえば黒J7でJ8とつないでも、白J9で上から詰められます。そこから黒F5と伸びると呼吸点はH1だけになり、白H1でつないだ黒21石が一度に取られます。実戦の黒F5は、すでに餡子詰めだった連の呼吸点を一つ減らした手でした。</p>
+    <p>ポリプロピレンv0.4.0の死活レビュー（<code>--adjudicate-sgf game.sgf 92 chinese</code>）でも白44石は「二眼で生き」でした。黒の２連は92手目では保留、黒F5のあとに当たる93手目ではどちらも「単純コウ下で捕獲可能」に変わりました。</p>
+    <p>この局面を回帰検査に加え、ソース版では相手の生きた一連に囲まれた９路終盤で、相手が別の急所を先に打つ手も読むようにしました。修正後の同じコマンドは、92手目の黒２連をどちらも「単純コウ下で捕獲可能」と判定しました。思考エンジンに同じ局面で黒を任せると、死に石を増やす手を避けてパスを選びました。</p>
+    <p>今回調べた範囲は、92手目にあった黒石を取り切るところまでです。取った跡に黒が打ち直して新しい連を作り、その連が二眼で生きられるかは、別に調べる必要があります。</p>
+  </section>
+</article></main>
+</body>
+</html>

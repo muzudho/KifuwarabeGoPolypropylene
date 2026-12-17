@@ -27,12 +27,14 @@ internal static class SgfAdjudication
             try { text = new UTF8Encoding(false, throwOnInvalidBytes: true).GetString(bytes); }
             catch (DecoderFallbackException) { text = Encoding.Latin1.GetString(bytes); }
             var (board, width, height, move) = Position(text, ply);
-            var review = board.Adjudicate(TimeSpan.FromSeconds(1), rules: rules);
+            var review = board.AdjudicateSgf(TimeSpan.FromSeconds(1), rules);
             var locations = review.Groups.Select(group => new
             {
                 group.Color,
                 Points = group.Stones.Select(point => new string([Coordinates[point % width], Coordinates[point / width]])),
                 group.Status,
+                group.StoneStatus,
+                group.StoneStatusReason,
                 group.Reason
             });
             output.WriteLine(JsonSerializer.Serialize(new { Width = width, Height = height, Ply = move, Review = review, Locations = locations }));

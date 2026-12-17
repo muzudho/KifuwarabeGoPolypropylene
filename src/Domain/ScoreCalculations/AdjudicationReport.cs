@@ -10,12 +10,26 @@ namespace KifuwarabeGoPolypropylene.ThinkEngine;
 public sealed record AdjudicationGroup(int Color, int[] Stones, string Status,
     string Reason, int Nodes, int[][]? VitalRegions = null)
 {
+    public const string AliveStone = "生き石";
+    public const string DeadStone = "死に石";
+    public const string UndeterminedStone = "どちらでもない石";
+    public const string InterruptedStone = "判定を中断した石";
+
+    public string StoneStatus { get; init; } = UndeterminedStone;
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? StoneStatusReason { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal int[]? ClosedDeadRegion { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ImmediateReplacementEvidence? ImmediateReplacement { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ReplacementAfterOfferEvidence? ReplacementAfterOffer { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public OneAttackCaptureEvidence? OneAttackCapture { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ConnectionDefenseEvidence? ConnectionDefense { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ShortCaptureUnderSimpleKoEvidence? ShortCaptureUnderSimpleKo { get; init; }
 }
 
 // 両手番で、攻め手の最初の一着手までに取れることを浅い読みで確認した証拠。
@@ -66,6 +80,10 @@ public sealed record MutualCaptureReply(int FirstColor, int FirstPoint, int Repl
 public sealed record ClosedMutualCaptureEvidence(int BlackEye, int WhiteEye, int SharedLiberty,
     MutualCaptureReply[] Replies);
 
+// 局所の四つの応手だけの観測。セキの確定や採点指定は行わない。
+public sealed record LocalMutualCaptureObservation(int BlackAnchor, int WhiteAnchor,
+    int BlackEye, int WhiteEye, int SharedLiberty, MutualCaptureReply[] Replies);
+
 public sealed record ClosedSharedLibertiesCaptureEvidence(int[] SharedLiberties, MutualCaptureReply[] Replies);
 
 // 双方の石をセキと見なした場合だけの点。暫定得点と公式結果は元のまま。
@@ -85,6 +103,8 @@ public sealed record AdjudicationReport(string Rules, string Model, Adjudication
     public ClosedMutualCaptureEvidence? ClosedMutualCapture { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ClosedSharedLibertiesCaptureEvidence? ClosedSharedLibertiesCapture { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public LocalMutualCaptureObservation[]? LocalMutualCaptures { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public JapaneseRootKoObservation? JapaneseRootKo { get; init; }
 }

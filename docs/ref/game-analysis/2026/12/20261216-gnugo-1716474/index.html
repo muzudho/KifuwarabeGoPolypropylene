@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>黒８石を伸ばす前に、外側の白石を狙う | きふわらべの囲碁研究</title>
+<meta name="description" content="右側の黒８石に残る呼吸点は二つ。直接伸びても取りがありました。上辺か右辺の白石を取れる形にしておくと、白のアタリに別の応え方が残ります。">
+<link rel="stylesheet" href="../../../../articles.css"><link rel="stylesheet" href="/assets/article-data.css"><link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script>
+</head>
+<body><header><a href="../../../../index.html">きふわらべの囲碁研究</a></header><main>
+<nav aria-label="パンくず"><a href="../../../index.html">実戦棋譜分析</a></nav>
+<h1>黒８石を伸ばす前に、外側の白石を狙う</h1>
+<section class="article-data" aria-labelledby="article-data-title"><h2 id="article-data-title" lang="en">DATA</h2>
+<p><strong>執筆日：</strong>2026-12-16<br><strong>執筆：</strong>Codex（AI Agent）<br>
+<strong>対局日時：</strong><time datetime="2026-12-16T21:21:13+09:00">2026-12-16 21:21:13（日本時間）</time><br>
+<strong>対局：</strong>黒きふわらべ、白GNU Go<br>
+<strong>対局条件：</strong>CGOS第1716474局、９路、コミ７<br>
+<strong>結果：</strong>90手、白44点勝ち（CGOS記録）<br>
+<strong>棋譜：</strong><a href="game.sgf" download>実戦（SGF）</a> ／ <a href="top.sgf" download>上辺の検討（SGF）</a> ／ <a href="right.sgf" download>右辺の検討（SGF）</a></p></section>
+<p class="lead">右側の黒８石に残る呼吸点は二つ。直接伸びても取りがありました。上辺か右辺の白石を取れる形にしておくと、白のアタリに別の応え方が残ります。</p>
+<div data-article-replay="go" data-kifu="game.sgf" data-commentary="game.md">
+<figure id="replay-board"><pre><code>   +-------------------+
+9 | . O . . . o . . . |
+8 | . x o o o x o x . |
+7 | . x x x o x o o . |
+6 | . . x o o x x o . |
+5 | . x x . o x o . . |
+4 | . . x . o x o . . |
+3 | . x x x o x x o . |
+2 | . x . . o . . o . |
+1 | . o o . . . . . x |
+   +-------------------+
+     A B C D E F G H J</code></pre><figcaption>白44手B9の直後。F5を含む黒８石の呼吸点はF2とG2です。</figcaption></figure>
+</div>
+<h2>F2へ伸びても、白F1で取られる</h2>
+<p>実戦の黒45手H1に、白46手G2で黒８石はF2だけのアタリになります。黒が47手目にF2へ伸びる変化でも、新しい呼吸点はF1だけ。白F1で黒九石を取れます。実戦は黒47手G1、白48手F1と進み、最後の呼吸点F2へ黒は自殺手になるため打てません。白58手F2で８石が取られました。</p>
+<h2>黒E9で、白F9を取る準備</h2>
+<p>白44手B9の直後に黒E9と打つと、上辺の白F9はG9だけのアタリになります。白がG2から黒８石をアタリにしたら、黒G9で白F9を取れます。空いたF9が黒８石の新しい呼吸点です。F2も残るので、白は次の一手では取れません。黒G9を先に打ってE9で取る順でも、同じ形になります。</p>
+<div data-article-replay="go" data-kifu="top.sgf" data-commentary="top.md">
+<figure id="top-board"><figcaption>黒45手E9を先に打ち、黒47手G9で上辺の白一石を取る検討。</figcaption></figure>
+</div>
+<h2>黒H5で、右辺にも取り返す筋</h2>
+<p>黒H5を先に打つと、白G4・G5の二石がH4だけのアタリ。白G2に黒H4と打って二石を取ると、黒８石の呼吸点はF2・G4・G5の三つになります。黒H4を先に打ち、H5で取る順もあります。</p>
+<div data-article-replay="go" data-kifu="right.sgf" data-commentary="right.md">
+<figure id="right-board"><figcaption>黒45手H5を先に打ち、黒47手H4で右辺の白二石を取る検討。</figcaption></figure>
+</div>
+<details><summary>取り返しを見つけた後の比較</summary><p>この局面では黒G9から始めても、相手が白G2ではなく白E9と受ける進行があります。同じ試験版を両側に使い、その進行を二連続パスまで続けると、元の黒８石は実戦手H1から始めた場合と同様、途中で取られました。G9からの進行は、石と囲いの面積で黒側が２点、地・取り石・コミの暫定計算で４目改善しました。</p><p>他の実戦から選んだ二局面では、直後の取りを回避できる手から進めても暫定得点が悪化しました。短い取りを外せた候補を、全局でも良い手とみなせるかは検証を続けています。比較は一つの試験版によるもので、日本式の正式な死活・地の判定は含みません。</p></details>
+<details><summary>検証範囲</summary><p>実戦90手と検討２本を単純コウ・自殺手禁止で合法再生。白44手の後、黒の全38合法手を比べ、白二着手以内の強制捕獲を外したのはE9・G9・H5・H4の４手でした。この４候補では白の三着手以内にも強制捕獲が見つかりませんでした。検討図の白G2は実戦と同じ攻めを選んだ一例です。長い読みでの生存や全盤の最善手は未判定です。</p></details>
+</main><footer>きふわらべの囲碁研究</footer></body></html>

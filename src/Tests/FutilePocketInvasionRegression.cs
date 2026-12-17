@@ -433,6 +433,33 @@ internal static class FutilePocketInvasionRegression
                 && actual.ConsecutivePasses == 1 && actual.PositionKey == before, "1709139 avoid D4");
         }
 
+        // 2026-12-12のGNU Go戦。黒J2で白14石が取られ、F4に一石だけ打ち直した後の囲い。
+        // G3（別連）とF5（連絡手）の両方を見送り、盤上の着手と捕獲数は変えずにパスする。
+        string[] reentryMoves = "F6 C4 C6 G4 E5 D3 E3 F3 H5 C5 B6 D6 D5 E7 F7 D7 B8 G5 E2 G6 D2 D4 E4 C7 B7 G7 F8 B2 C2 H7 H1 G3 G8 H2 G1 C8 E8 H8 H9 H3 F2 A1 C3 B5 B3 A5 G2 B1 J8 A9 J2 A8 B9 C1 J9 C9 A7 D1 E1 J3 J5 J1 J7 PASS J6 F4 J2 PASS D9 J1 J4 F5 J2 A3 B4 J1 H4 A4 A6 A8 A2 B1 B2 PASS B5 F9 G9 PASS E6 PASS C1 PASS E9 PASS A9 PASS D8 PASS H6 PASS A1 PASS J2 F4 J3".Split(' ');
+        foreach (bool reverse in new[] { false, true })
+        {
+            var actual = new Board(9);
+            int invader = reverse ? 1 : 2;
+            for (int i = 0; i < reentryMoves.Length; i++)
+            {
+                string vertex = reentryMoves[i];
+                int? move = vertex == "PASS" ? null : "ABCDEFGHJ".IndexOf(vertex[0]) + 9 * (vertex[1] - '1');
+                int color = i % 2 + 1;
+                check(actual.Play(reverse ? 3 - color : color, move), "post-capture pocket replay");
+                if (i == 102)
+                    check(!actual.FillsTrappedChain(invader, 32), "F4 before the inside stone is played");
+            }
+
+            string before = actual.PositionKey;
+            int blackPrisoners = actual.BlackPrisoners, whitePrisoners = actual.WhitePrisoners;
+            check(actual.FillsTrappedChain(invader, 24) && actual.FillsTrappedChain(invader, 41)
+                && !actual.FillsTrappedChain(invader, 32), "avoid G3 and F5, exclude occupied F4");
+            check(actual.Generate(invader) is null && !actual.LastGenerationTimedOut
+                && actual.ConsecutivePasses == 1 && actual.PositionKey == before
+                && actual.BlackPrisoners == blackPrisoners && actual.WhitePrisoners == whitePrisoners,
+                "pass without adding another stone in the capture pocket");
+        }
+
         // 第1713697局。盤端の白J5と白H6のコスミを一手で切ることはできない。
         foreach (bool reverse in new[] { false, true })
         {

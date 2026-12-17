@@ -27,6 +27,7 @@ public sealed partial class Board
         LastResearchContinuationChoice = null;
         if (ReachedMoveLimit) return null;
         var work = Copy();
+        work.PreserveUrgentCaptureOnTimeout = PreserveUrgentCaptureOnTimeout && EnableResearchContinuation;
         work.candidateCheckpoint = checkpoint;
         work.ResearchRanks = ResearchRanks;
         work.history.Clear();
@@ -40,13 +41,23 @@ public sealed partial class Board
             + (long)(budget.TotalSeconds * System.Diagnostics.Stopwatch.Frequency);
         if (priorDeadline is long parent) generationDeadline = Math.Min(parent, generationDeadline!.Value);
         int? move;
+        long fullDeadline = generationDeadline.Value;
+        bool reservedCaptureCheckTime = false;
         try
         {
             CheckGenerationDeadline();
             move = work.GenerateCore(color);
             CheckGenerationDeadline();
+
             if (EnableResearchContinuation && Size == 9 && move is not null)
             {
+                if (work.urgentCaptureRoot is not null && work.bestTimedMove is not null
+                    && work.bestTimedRank is [0, 0, int.MaxValue, 0, 0, ..])
+                {
+                    // 継続比較を早めに打ち切り、元の締切まで最大2msを捕獲の確認に使う。
+                    reservedCaptureCheckTime = true;
+                    generationDeadline = fullDeadline - System.Diagnostics.Stopwatch.Frequency / 500;
+                }
                 // 比較は実着手前のthisで行い、模擬着手済みの盤を実局面に戻さない。
                 var selection = ResearchChooseContinuation(color, ResearchContinuationKomi,
                     ResearchContinuationBudget, ResearchContinuationMaxPlies, ResearchContinuationCheckpoint,
@@ -54,7 +65,9 @@ public sealed partial class Board
                 LastResearchContinuationChoice = selection;
                 ResearchSelectionCheckpoint?.Invoke();
                 CheckGenerationDeadline();
-                if (selection.AllCompleted && selection.Chosen != move)
+                if (selection.AllCompleted && selection.Chosen != move
+                    && !(AvoidFutileEndgameExtensions && selection.Chosen is int chosen && FindLivingEndgameWall(color) is not null
+                        && ShouldSkipLostEndgameMove(color, chosen, System.Diagnostics.Stopwatch.StartNew())))
                 {
                     // 通常の最終検査と戦術記録を共用し、選んだ一手だけを適用する。
                     var replacement = ResearchClone();
@@ -82,6 +95,12 @@ public sealed partial class Board
             LastGenerationTimedOut = true;
             LastResearchContinuationChoice = null;
             move = work.bestTimedMove;
+            if (reservedCaptureCheckTime && move is int fallback && work.urgentCaptureRoot is { } root)
+            {
+                generationDeadline = fullDeadline;
+                try { move = FindUrgentTimeoutCapture(color, fallback, root) ?? move; }
+                catch (TimeoutException) { /* 予算内に確認できなかったら事前検証済みの手を使う。 */ }
+            }
         }
         finally { generationDeadline = priorDeadline; }
         if (LastGenerationTimedOut)
@@ -91,6 +110,7 @@ public sealed partial class Board
             return move;
         }
         cells = work.cells;
+        endgameWalls = work.endgameWalls;
         researchCapturedOwners = work.researchCapturedOwners;
         previous = work.previous;
         MoveCount = work.MoveCount;
@@ -132,6 +152,16 @@ public sealed partial class Board
         bestTimedRank = rank;
     }
 
+    private IReadOnlySet<int> PlannedCornerExclusions(int color)
+    {
+        var planned = FindPlannedCornerPoints(color);
+        // 相手のパス直後は、予定地にかかる捕獲も通常の着手検査に通す。
+        return ConsecutivePasses == 1
+            ? planned.Where(point => !Neighbors(point).Any(stone =>
+                cells[stone] == 3 - color && NeighborsOfGroup(stone).Take(2).Count() == 1)).ToHashSet()
+            : planned;
+    }
+
     private int? GenerateCore(int color)
     {
         if (color is not (1 or 2)) throw new ArgumentException("invalid color");
@@ -140,11 +170,16 @@ public sealed partial class Board
         var invasionCaptures = SmallInvasionCapturePoints(color);
         var rescues = AtariRescuePoints(color);
         var twoLibRescues = TwoLibertyRescuePoints(color);
-        var largeCaptureThreats = FindLargeCaptureThreats(color);
+        var twoEyeCompletions = Size == 9 ? FindTwoEyeCompletingMoves(color) : Array.Empty<int>();
+        Dictionary<int, (int[] Stones, int Plies)>? captureTargets =
+            MoveCount >= 55 && twoEyeCompletions.Count > 0 ? new() : null;
+        var largeCaptureThreats = ReadLargeCaptureThreats(color, captureTargets);
+        var (deferredEyes, earlyCapture) = captureTargets is null
+            ? (new HashSet<int>(), (int?)null)
+            : CompareEyeAndCaptureOrder(color, twoEyeCompletions, captureTargets, TimeSpan.FromMilliseconds(35));
         var splits = FindSmallInvasionAtariMoves(color).Concat(FindEdgePocketDefenses(color)).Distinct().ToArray();
         var singleRescues = FindSafeSingleStoneRescueMoves(color);
         // 戦術#23：9路の二眼完成を通常の形回避より優先。既存緊急手と除外検査は維持。
-        var twoEyeCompletions = Size == 9 ? FindTwoEyeCompletingMoves(color) : Array.Empty<int>();
         // 戦術#12: 空盤の初手だけ小目C4を優先し、通常の戦訓検査を通す。
         bool komokuOpening = Size >= 9 && MoveCount == 0 && cells.All(c => c == 0);
         int komoku = 3 * Size + 2;
@@ -152,7 +187,7 @@ public sealed partial class Board
         bool cornerOpening = MoveCount < 8 && (Size is 9 or 19 || !Enumerable.Range(0, cells.Length)
             .Any(p => cells[p] != 0 && Neighbors(p).Any(n => cells[n] == 3 - cells[p])));
         var openCorners = cornerOpening ? FindOpenCornerKomokuMoves() : Array.Empty<int>();
-        var plannedCorners = FindPlannedCornerPoints(color);
+        var plannedCorners = PlannedCornerExclusions(color);
         // 戦術#14: 通常候補は三/四線から。手数だけで解除せず、生きた壁の局所防御は従来順を守る。
         bool expandOpening = Size >= 9
             && !Enumerable.Range(0, cells.Length).Any(q => cells[q] == color && HasRecognizedLife(color, q));
@@ -163,6 +198,11 @@ public sealed partial class Board
             return Math.Min(Math.Abs(edge - 2), Math.Abs(edge - 3));
         }
         var skippedInvasions = new HashSet<int>();
+        var endgameWatch = AvoidFutileEndgameExtensions && researchPreferredMove is null && !researchUseFixedContinuationPolicy
+            && FindLivingEndgameWall(color) is not null
+            ? System.Diagnostics.Stopwatch.StartNew() : null;
+        if (PreserveUrgentCaptureOnTimeout && Size == 9 && MoveCount >= 40)
+            urgentCaptureRoot = new(protectedOwners, plannedCorners, skippedInvasions);
         // 着手できる交点だけを評価する。中断試験のコールバックは従来の順で呼ぶ。
         foreach (int p in Enumerable.Range(0, cells.Length)
             .Where(p => cells[p] == 0 || candidateCheckpoint is not null)
@@ -175,7 +215,8 @@ public sealed partial class Board
                 int[] rank = [
                     -rescues.GetValueOrDefault(p), -Flag(invasionCaptures.Contains(p)),
                     splits.Contains(p) ? splits.ToList().IndexOf(p) : int.MaxValue,
-                    -Flag(singleRescues.Contains(p)), -Flag(twoEyeCompletions.Contains(p)),
+                    -Flag(singleRescues.Contains(p)),
+                    -Flag((twoEyeCompletions.Contains(p) && !deferredEyes.Contains(p)) || p == earlyCapture),
                     -Math.Max(CaptureAndAtariPressure(color, p), largeCaptureThreats.GetValueOrDefault(p)),
                     -Flag(twoLibRescues.Contains(p)),
                     -Flag(ShouldPrioritizeSinglePointEye(color, p, out bool trappedEye)),
@@ -189,7 +230,8 @@ public sealed partial class Board
                     openCorners.Contains(p) ? openCorners.ToList().IndexOf(p) : int.MaxValue,
                     Flag(ShouldDeferDumpling(color, p)), expandOpening ? LinePenalty(p) : 0,
                     -Flag(expandOpening && IsOpeningKosumiExpansion(color, p)), p];
-                bool skip = ShouldSkipQuietInvasion(color, p, rank, protectedOwners[p]);
+                bool skip = ShouldSkipQuietInvasion(color, p, rank, protectedOwners[p])
+                    || endgameWatch is not null && ShouldSkipLostEndgameMove(color, p, endgameWatch);
                 if (skip) skippedInvasions.Add(p);
                 ResearchRanks?.Add(new ResearchMoveRank(p, rank, ordinary));
                 // 固定の継続比較は期限切れで枝を破棄するため、代替着手を保存しない。

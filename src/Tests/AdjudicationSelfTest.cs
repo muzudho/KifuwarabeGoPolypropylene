@@ -27,6 +27,15 @@ internal static class AdjudicationSelfTest
             "Article 8 diagram 13 proves four local captures while outside white stones are present");
         check(thirteen.PositionKey == original && thirteen.ResearchLocalMutualCapture(342, 345) is null,
             "local capture checks keep the original board and reject anchors of the wrong color");
+        foreach (var rules in new[] { AdjudicationRules.Japanese, AdjudicationRules.Chinese })
+        {
+            var observed = thirteen.AdjudicateSgf(TimeSpan.FromSeconds(1), rules);
+            check(observed.LocalMutualCaptures is [{ BlackEye: 327, WhiteEye: 343, SharedLiberty: 304 } localObservation]
+                  && localObservation.Replies.SequenceEqual(local!.Value.Replies),
+                "SGF diagnostics report all four local responses in Article 8 diagram 13");
+            check(thirteen.Adjudicate(TimeSpan.Zero, rules: rules).LocalMutualCaptures is null,
+                "ordinary adjudication does not add local shared-liberty diagnostics");
+        }
         var beforeThirteen = thirteen.ScoreTerritory(0);
         var afterThirteen = thirteen.ResearchScoreTerritoryWithSeki(0, [342, 345]);
         check(beforeThirteen.BlackTerritory - afterThirteen.BlackTerritory == 1
@@ -37,6 +46,8 @@ internal static class AdjudicationSelfTest
             "oooox...", ".oxxx...", "oox.....", "xxx....."]);
         check(fifteen.ResearchLocalMutualCapture(344, 342) is null,
             "a shared dame alone does not establish four local mutual captures");
+        check(fifteen.AdjudicateSgf(TimeSpan.FromSeconds(1), AdjudicationRules.Japanese).LocalMutualCaptures is null,
+            "SGF diagnostics do not report four local captures in Article 8 diagram 15");
         var provisional = fifteen.ScoreTerritory(0);
         var beforeFilling = fifteen.ResearchScoreTerritoryWithSeki(0, [342, 344]);
         check(provisional.BlackTerritory - beforeFilling.BlackTerritory == 3
@@ -272,6 +283,7 @@ internal static class AdjudicationSelfTest
         CheckFuegoAdjacentEdgeLiberties(check);
         CheckGnuGoF4TerminalCapture(check);
         CheckGnuGoA7TerminalCapture(check);
+        ThreeLibertyFinalReviewSelfTest.Run(check);
         SharedLibertiesAdjudicationSelfTest.Run(check);
         CheckResearchCountercapture(check);
         foreach (int own in new[] { 1, 2 })

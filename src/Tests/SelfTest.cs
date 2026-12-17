@@ -18,6 +18,9 @@ internal static class SelfTest
             count++;
         }
         AdjudicationSelfTest.Run(Check);
+        ConnectionDefenseReviewRegression.Run(Check);
+        WideConnectionDefenseReviewRegression.Run(Check);
+        ShortCaptureUnderSimpleKoRegression.Run(Check);
         SgfAdjudicationSelfTest.Run(Check);
         EnclosurePassComparisonTest.Run(Check);
         OutsideFirstCaptureReviewSelfTest.Run(Check);
@@ -25,6 +28,7 @@ internal static class SelfTest
         CgosKoReviewSelfTest.Run(Check);
         ConfirmationKoSelfTest.Run(Check);
         ConfirmationKoObservationSelfTest.Run(Check);
+        EyeCaptureOrderSelfTest.Run(Check);
         ConfirmationApproachSelfTest.Run(Check);
         ConfirmationAttackingConnectionSelfTest.Run(Check);
         LargeCaptureFollowupSelfTest.Run(Check);
@@ -36,10 +40,14 @@ internal static class SelfTest
         AtariRescuePriorityRegression.Run(Check);
         GtpMoveLimitRegression.Run(Check);
         ResearchTieCandidateRegression.Run(Check);
+        UrgentCaptureTimeoutRegression.Run(Check);
+        PassSingleRescueRegression.Run(Check);
+        FutileAtariExtensionRegression.Run(Check);
         EdgePocketDefenseRegression.Run(Check);
         CapturedMemoryRegression.Run(Check);
         RememberedPassRegression.Run(Check);
         NakadeReentryRegression.Run(Check);
+        TwoWallReentryRegression.Run(Check);
         SeparateReentryRegression.Run(Check);
         FutilePocketInvasionRegression.Run(Check);
         PocketBetweenLivingWallsRegression.Run(Check);
@@ -62,6 +70,10 @@ internal static class SelfTest
             Check(rule.GetProperty("type").GetString() == "combo"
                 && rule.GetProperty("default").GetString() == ScoringRules.Japanese
                 && rule.GetProperty("vars").GetArrayLength() == 2, "GUI scoring combo uses vars schema and Japanese default");
+            var tactic = optionJson.RootElement.GetProperty("options").EnumerateArray()
+                .Single(x => x.GetProperty("id").GetString() == ResearchSettings.AvoidFutileEndgameExtensionsId);
+            Check(tactic.GetProperty("type").GetString() == "check" && tactic.GetProperty("value").GetString() == "true",
+                "strategy 51 is exposed as an enabled engine checkbox");
         }
         foreach (string side in new[] { "b", "w" })
         {
@@ -71,6 +83,11 @@ internal static class SelfTest
         }
         Check(Exchange("kfw-set-option ScoringRule きふわらべ流純碁ルール\nclear_board\nboardsize 9\nkfw-get-option ScoringRule\n").EndsWith("= " + ScoringRules.PureGo + "\n\n"), "rule survives board resets");
         string timeId = ResearchSettings.MoveTimeId;
+        string tacticId = ResearchSettings.AvoidFutileEndgameExtensionsId;
+        Check(Exchange($"kfw-set-option {tacticId} off\nclear_board\nboardsize 9\nkfw-get-option {tacticId}\n").EndsWith("= false\n\n"),
+            "strategy 51 is configurable and survives board resets");
+        Check(Exchange($"play b A1\nkfw-set-option {tacticId} off\nkfw-get-option {tacticId}\n").EndsWith("= true\n\n"),
+            "strategy 51 setting cannot change midgame");
         Check(Exchange($"kfw-get-option {timeId}\n") == "= 7.5\n\n", "move time default is fractional seconds");
         var settingsPath = Path.GetTempFileName();
         File.Delete(settingsPath);
@@ -79,8 +96,13 @@ internal static class SelfTest
             Check(ResearchSettings.Load(settingsPath).MaxThinkingTimePerMoveSeconds == 7.5, "missing settings use the default");
             ResearchSettings.Set(settingsPath, timeId, "0.125");
             Check(ResearchSettings.Load(settingsPath).ScoringRule == ScoringRules.Japanese, "legacy settings default to Japanese");
+            File.WriteAllText(settingsPath, """{"version":1,"maxThinkingTimePerMoveSeconds":0.125}""");
+            Check(ResearchSettings.Load(settingsPath).AvoidFutileEndgameExtensions, "old settings default strategy 51 to on");
+            ResearchSettings.Set(settingsPath, tacticId, "off");
+            Check(!ResearchSettings.Load(settingsPath).AvoidFutileEndgameExtensions, "strategy 51 off persists for this installation");
             ResearchSettings.Set(settingsPath, ScoringRules.OptionId, ScoringRules.PureGo);
             Check(ResearchSettings.Load(settingsPath).ScoringRule == ScoringRules.PureGo, "scoring rule persists");
+            Check(!ResearchSettings.Load(settingsPath).AvoidFutileEndgameExtensions, "changing other options preserves strategy 51");
             var configured = ResearchSettings.Load(settingsPath).MaxThinkingTimePerMoveSeconds;
             Check(configured == 0.125, "configured move time survives a new load");
             Check(Exchange($"kfw-set-option {timeId} 0.5\nclear_board\nboardsize 19\nkfw-get-option {timeId}\n", configured)
@@ -527,6 +549,36 @@ internal static class SelfTest
             var small = new Board(size);
             Check(small.FindOpenCornerKomokuMoves().Count == 0 && small.FindPlannedCornerPoints(1).Count == 0,
                 "tactic#13 small research boards unchanged");
+        }
+        // ローカルリーグ第６局。白のパス後に黒F8で、予定地に接する白２石を取る。
+        {
+            var cornerCaptureAfterPass = new Board(9);
+            int[] moves =
+            [
+                29, 54, 33, 74, 51, 34, 21, 55, 59, 56, 23, 65, 39, 64, 31, 5,
+                49, 66, 41, 53, 47, 69, 15, 46, 48, 68, 52, 27, 10, 71, 25, 20,
+                19, 45, 28, 77, 11, 73, 12, 8, 0, 2, 26, 1, 9, 80, 3, 13,
+                35, 42, 22, 72, 37, 76, 36, 7, 18, 57, 58, 17, 43, 44, 62, 1,
+                2, 6, 4, 60, 14, 75, 16, 61, 53, 7, 6, 8, 17, 67, 79, 7,
+                8, -1, 70, 78, 63, 73, 45, 65, 54, 68, 55, 78, 56, 57, 66, 77,
+                60, 80, 71, 67, 69, -1, 72, 76, 75, 78, 77, 67, 74, 76, 64, -1
+            ];
+            for (int i = 0; i < moves.Length; i++)
+                Check(cornerCaptureAfterPass.Play(1 + i % 2, moves[i] < 0 ? null : moves[i]),
+                    "tactic#13 replay of capture after a pass");
+
+            const int capture = 7 * 9 + 5; // F8
+            Check(cornerCaptureAfterPass.FindPlannedCornerPoints(1).Contains(capture),
+                "tactic#13 F8 is a planned point");
+            var withContinuation = cornerCaptureAfterPass.ResearchClone();
+            withContinuation.EnableResearchContinuation = true;
+            Check(withContinuation.Generate(1) == capture,
+                "tactic#13 research continuation also allows the capture");
+            int before = cornerCaptureAfterPass.BlackPrisoners;
+            Check(cornerCaptureAfterPass.Generate(1) == capture,
+                "tactic#13 planned points allow an immediate capture after a pass");
+            Check(cornerCaptureAfterPass.BlackPrisoners == before + 2,
+                "tactic#13 F8 takes both stones");
         }
         // 戦術#24：局所アタリの救出は空き角への展開より優先する。
         foreach (int cornerColor in new[] { 1, 2 })

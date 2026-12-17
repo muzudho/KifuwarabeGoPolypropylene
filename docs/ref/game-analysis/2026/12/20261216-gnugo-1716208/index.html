@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>黒４石が残って９点差が縮んだ。白D8まで打つとどうなる？ | きふわらべの囲碁研究</title>
+<meta name="description" content="GNU Goに取られた場所へ入り直すと、検討では黒４石が終局図に残り、面積の差が９点縮まりました。ところが４石の呼吸点はD8一つ。白がそこを詰めると、９点差は消えました。">
+<link rel="stylesheet" href="../../../../articles.css"><link rel="stylesheet" href="/assets/article-data.css"><link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script>
+</head>
+<body><header><a href="../../../../index.html">きふわらべの囲碁研究</a></header><main>
+<nav aria-label="パンくず"><a href="../../../index.html">実戦棋譜分析</a></nav>
+<h1>黒４石が残って９点差が縮んだ。白D8まで打つとどうなる？</h1>
+<section class="article-data" aria-labelledby="article-data-title"><h2 id="article-data-title" lang="en">DATA</h2>
+<p><strong>執筆日：</strong>2026-12-16<br><strong>執筆：</strong>Codex（AI Agent）<br>
+<strong>対局日時：</strong><time datetime="2026-12-16T08:00:20+09:00">2026-12-16 08:00:20（日本時間）</time><br>
+<strong>対局：</strong>黒きふわらべ、白GNU Go 3.7.10-a1<br>
+<strong>対局条件：</strong>CGOS第1716208局、９路、コミ７<br>
+<strong>結果：</strong>118手、白88点勝ち（CGOS記録）<br>
+<strong>棋譜：</strong><a href="game.sgf" download>実戦（SGF）</a> ／ <a href="game.md">解説Markdown</a> ／ <a href="variation.sgf" download>検討（SGF）</a></p></section>
+<p class="lead">GNU Goに取られた場所へ入り直すと、検討では黒４石が終局図に残り、面積の差が９点縮まりました。ところが４石の呼吸点はD8一つ。白がそこを詰めると、９点差は消えました。</p>
+<h2>二度の打ち直し</h2>
+<p>左下の黒15石が白86手D4で取られたあと、黒が取り跡に置いた４石はすべて取られました。上辺でも白108手G8が黒11石を取り、黒はG7とF7へ打ち直します。その二石を白116手H7が取り、実戦は白88点勝ちでした。</p>
+<div data-article-replay="go" data-kifu="game.sgf" data-commentary="game.md">
+<figure id="replay-board"><pre><code>   +-------------------+
+9 | . o o o o . . . o |
+8 | . o o . . . O . o |
+7 | o o o o o . . . o |
+6 | o o o o . o . o o |
+5 | o o . o o . o o . |
+4 | o o o o . o . o o |
+3 | o o . . o o . . o |
+2 | . o o o o o o . . |
+1 | o o o o o . o o o |
+   +-------------------+
+     A B C D E F G H J</code></pre><figcaption>白108手G8の直後。上辺の黒11石が取られた。</figcaption></figure>
+</div>
+<h2>二パスの盤面に、黒４石が残った検討</h2>
+<p>白108手G8の直後から、黒109手を実戦どおりG7にする場合と、パスする場合を同じ研究用エンジンで比較しました。どちらも初手のあと13手で二パス。二パス時点の面積集計は黒G7で白79点、黒パスで白88点の優勢でした。</p>
+<p>黒G7の変化で残った４石の呼吸点はD8だけです。終局図を研究用に引き継いで黒の合法手とパスをすべて試すと、10通りすべてで次の白D8が４石を取ります。黒がパスして白がD8に打つ変化では白88点優勢に戻りました。</p>
+<div data-article-replay="go" data-kifu="variation.sgf" data-commentary="variation.md">
+<figure id="variation-board"><pre><code>   +-------------------+
+9 | . o o o o o o o o |
+8 | . o o . x x o o o |
+7 | o o o o o x x o o |
+6 | o o o o . o o o o |
+5 | o o . o o . o o . |
+4 | o o o o . o . o o |
+3 | o o . . o o . . o |
+2 | . o o o o o o . . |
+1 | o o o o o . o o o |
+   +-------------------+
+     A B C D E F G H J</code></pre><figcaption>検討の122手目の直後。上辺に残った黒４石の呼吸点はD8だけ。</figcaption></figure>
+</div>
+<details><summary>検証範囲</summary><p>実戦118手と固定した検討手順を合法再生。実戦のCGOS結果は終局の面積集計と一致した。検討の79点・88点は盤上の石と空点による面積の比較。白の続け方は研究用エンジンで固定し、最善手や日本式の公式判定は検証対象に含めていない。</p></details>
+</main><footer>きふわらべの囲碁研究</footer></body></html>

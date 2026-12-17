@@ -23,7 +23,10 @@ public sealed partial class Board
             || researchCapturedOwners is null || researchCapturedOwners[point] != color) return false;
         int defender = 3 - color;
         var enemyWall = Neighbors(point).Where(p => cells[p] == defender).ToArray();
-        if (enemyWall.Length == 0 || enemyWall.Any(p => !HasRecognizedLife(defender, p))) return false;
+        if (enemyWall.Length == 0) return false;
+        bool recognizedWalls = enemyWall.All(p => HasRecognizedLife(defender, p));
+        bool betweenWalls = IsSingleReentryBetweenWalls(color, point);
+        if (!recognizedWalls && !betweenWalls) return false;
 
         Board Clone(Board position)
         {
@@ -40,12 +43,13 @@ public sealed partial class Board
 
         int liberties = after.NeighborsOfGroup(point).Count();
         int depth = 3;
-        if (liberties == 3 && IsSeparateInvasionInSmallPocket(color, point, enemyWall[0]))
+        if (liberties == 3 && (betweenWalls || IsSeparateInvasionInSmallPocket(color, point, enemyWall[0])))
         {
             depth = 5;
             nodeLimit = 2048;
         }
-        else if (liberties != 2 || after.HasRecognizedLife(color, point)) return false;
+        else if (!(betweenWalls && liberties is 1 or 2)
+            && (!recognizedWalls || liberties != 2 || after.HasRecognizedLife(color, point))) return false;
 
         int nodes = 0;
         bool cutoff = false;
@@ -76,6 +80,45 @@ public sealed partial class Board
         }
 
         return Captured(after, defender, depth) && !cutoff;
+    }
+
+
+    // 実戦第1714570局の黒H5。複数の白連が囲う取り跡では、形だけで死活を決めない。
+    // 自石の被捕獲記録が残る十点の袋の単独石に限って、既存の短い捕獲読みへ渡す。
+    private bool IsSingleReentryBetweenWalls(int color, int point)
+    {
+        if (MoveCount < 60 || researchCapturedOwners is null
+            || Neighbors(point).Any(p => cells[p] == color)) return false;
+
+        int defender = 3 - color;
+        var pocket = new HashSet<int> { point };
+        var queue = new Queue<int>();
+        var boundary = new HashSet<int>();
+        queue.Enqueue(point);
+        int remembered = 0;
+        while (queue.TryDequeue(out int p))
+        {
+            if (cells[p] != 0) return false;
+            if (researchCapturedOwners[p] == color) remembered++;
+            foreach (int q in Neighbors(p))
+            {
+                if (cells[q] == defender)
+                    boundary.Add(q);
+                else if (pocket.Add(q))
+                {
+                    if (pocket.Count > 10) return false;
+                    queue.Enqueue(q);
+                }
+            }
+        }
+        if (pocket.Count != 10 || remembered < 6 || boundary.Count == 0) return false;
+
+        var first = Group(cells, boundary.First()).stones;
+        if (first.Count < 3) return false;
+        var other = boundary.FirstOrDefault(p => !first.Contains(p), -1);
+        if (other < 0) return false;
+        var second = Group(cells, other).stones;
+        return second.Count >= 3 && boundary.All(p => first.Contains(p) || second.Contains(p));
     }
 
     // 餡子詰め候補。先に入った自石とつながらない単独の侵入だけを読む。

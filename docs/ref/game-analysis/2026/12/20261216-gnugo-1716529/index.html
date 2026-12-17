@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中央に二眼がある一方、下辺の12石は取られた | きふわらべの囲碁研究</title>
+<link rel="canonical" href="https://warabenture.com/go/game-analysis/20261216-2344-kifuwarabe-vs-gnugo/">
+<link rel="stylesheet" href="../../../../articles.css"><link rel="stylesheet" href="/assets/article-data.css"><link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script>
+</head><body data-research-world="go"><header><a href="../../../../index.html">きふわらべの囲碁研究</a></header><main>
+<nav aria-label="パンくず"><a href="../index.html">実戦棋譜分析</a></nav><h1>中央に二眼がある一方、下辺の12石は取られた</h1>
+<p class="lead">中央の黒はD4とD6に二眼。下辺はA2からA4へ伸びても二眼ができず、白B2で12石が取られました。</p>
+<section class="article-data" aria-label="対局データ">
+<p><strong>執筆日</strong>　2026-12-16<br><strong>執筆</strong>　Codex<br>
+<strong>対局日時</strong>　<time datetime="2026-12-16T23:44:15+09:00">2026-12-16 23:44（日本時間）</time><br>
+<strong>対局</strong>　黒きふわらべ、白GNU Go<br><strong>対局条件</strong>　CGOS第1716529局、９路、コミ７<br>
+<strong>結果</strong>　76手、白54点勝ち（CGOS記録）</p>
+<p><a href="game.sgf" download>実戦</a> ／ <a href="variation.sgf" download>黒59手パスの検討</a>（SGF）</p>
+</section>
+<h2>中央のD4とD6は、離れた二つの眼</h2>
+<p>黒31手E7で、左上と中央の石が一つにつながりました。白58手J5の直後には、中央の黒14石がD4とD6を囲っています。白はどちらにも自殺手になるため打てません。黒59手E5で石を足す前から、中央は二眼を持っていました。</p>
+<div data-article-replay="go" data-kifu="game.sgf" data-commentary="game.md"><figure><figcaption>中央の二眼と、下辺の黒が取られるまでを実戦で見比べます。</figcaption></figure></div>
+<p>同じ局面で右辺の黒５石にはJ3しか残っていません。白58手の後の黒の合法22着点とパスを調べると、どの手にも白J3でその５石を取れます。黒59手をパスに替えた図でも、中央の二眼が残る一方で、右辺の石が取られます。この図は二つの連の違いを見るための検討です。</p>
+<div data-article-replay="go" data-kifu="variation.sgf" data-commentary="variation.md"><figure><figcaption>黒59手をパスに替え、白60手J3で右辺の５石を取る。</figcaption></figure></div>
+<h2>下辺は伸ばしても、二つの呼吸点しか残らない</h2>
+<p>黒が下辺のA1からJ1までをつないだ後、白52手J2で黒９石の呼吸点はA2とB2になりました。実戦では黒A2・A3・A4と縦に伸びますが、A列の呼吸点が一つ先へ動くだけで、B2と合わせて二呼吸のままです。白70手A5で進む先をふさがれると、白B2で12石が取られます。この時点では黒がどこへ打っても、またパスしても白B2で取れました。</p>
+<p>黒59手E5・F6・G6・A2・パスを、同じ試験版同士で盤の向きを４通りに変えて打ち継ぎました。全20試行が二連続パスで終わり、面積はどれも白50点有利でした。中央の二眼がある局面で着手を替えただけでは、この比較で面積差は縮まりませんでした。</p>
+<details><summary>検証条件</summary><p>実戦76手を独立の実装と隔離したきふわらべで合法再生し、右辺と下辺の捕獲を黒の全応手に対して照合しました。黒59手の最善手や、もっと早く別の形を取った場合の勝敗は未判定です。</p></details>
+</main></body></html>

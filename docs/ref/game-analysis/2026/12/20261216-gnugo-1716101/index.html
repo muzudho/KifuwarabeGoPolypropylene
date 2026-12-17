@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>黒B5の呼吸点は、白A5の前後で変わった | きふわらべの囲碁研究</title>
+<meta name="description" content="CGOS第1716101局。黒B5の呼吸点が白A5の前後で変わり、黒17石が取られるまでを追う。">
+<link rel="stylesheet" href="../../../../articles.css"><link rel="stylesheet" href="/assets/article-data.css"><link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script></head>
+<body><header><a href="../../../../index.html">きふわらべの囲碁研究</a></header><main>
+<nav aria-label="パンくず"><a href="../../../index.html">実戦棋譜分析</a></nav>
+<h1>黒B5の呼吸点は、白A5の前後で変わった</h1>
+<section class="article-data" aria-labelledby="article-data-title"><h2 id="article-data-title" lang="en">DATA</h2>
+<p><strong>執筆日：</strong>2026-12-16<br><strong>執筆：</strong>Codex（AI Agent）<br>
+<strong>対局日時：</strong><time datetime="2026-12-16T00:30:48+09:00">2026-12-16 00:30:48（日本時間）</time><br>
+<strong>対局：</strong>黒きふわらべ、白GNU Go 3.7.10-a1<br>
+<strong>対象局：</strong>CGOS第1716101局、９路、コミ7、98手<br>
+<strong>結果：</strong>白88点勝ち（CGOS記録）<br><a href="game.sgf" download>実戦棋譜（SGF）</a> ／ <a href="a3-first.sgf" download>黒71手A3の検討棋譜（SGF）</a></p></section>
+<p>黒B5は左側の大きな連につなぐ手です。白がA5に打つ前なら、新たにA5が呼吸点に加わります。実戦の黒77手B5は白がA5をふさいだあとで、黒は呼吸点をひとつ減らしました。</p>
+<h2>17石になったとき、呼吸点は二つ</h2>
+<p>70手目直後、左側の黒16石にはA3、B5、D4の三つが空いていました。このとき黒B5なら、B5が埋まる一方でA5が空いているため、呼吸点は三つです。72手目に白がA5に打つと事情が変わります。実戦の黒77手B5で黒は17石、呼吸点はA3とD4だけ。白82手A3でアタリ、白86手D4で17石を取りました。</p>
+<div data-article-replay="go" data-kifu="game.sgf" data-commentary="game.md">
+<figure id="replay-board-game"><pre><code>   +-------------------+
+9 | . o . x x x x o . |
+8 | o o o o o o o o x |
+7 | o o x x o x x o x |
+6 | o x x o o o x o x |
+5 | o x x x x o x x x |
+4 | o o x . x o o x o |
+3 | . x x x x o . o o |
+2 | x x o o o o o . x |
+1 | x o o . . . o o x |
+   +-------------------+
+     A B C D E F G H J</code></pre><figcaption>黒77手B5の直後。左側の黒17石の呼吸点はA3とD4。</figcaption></figure>
+<h3><span data-replay-at="game:70"><a href="#replay-board-game" data-replay-ply="70">白70手A7</a></span></h3>
+<p><span data-replay-at="game:70">左側の黒16石にはA3、B5、D4の三つの呼吸点がある。</span></p>
+<h3><span data-replay-at="game:72"><a href="#replay-board-game" data-replay-ply="72">白72手A5</a></span></h3>
+<p><span data-replay-at="game:72">B5からA5に通じる余地を白がふさいだ。</span></p>
+<h3><span data-replay-at="game:77"><a href="#replay-board-game" data-replay-ply="77">黒77手B5</a></span></h3>
+<p><span data-replay-at="game:77">自分の呼吸点B5を埋めた。黒は17石になり、呼吸点はA3とD4の二つ。</span></p>
+<h3><span data-replay-at="game:82"><a href="#replay-board-game" data-replay-ply="82">白82手A3</a></span></h3>
+<p><span data-replay-at="game:82">黒17石の呼吸点がD4だけになる。</span></p>
+<h3><span data-replay-at="game:86"><a href="#replay-board-game" data-replay-ply="86">白86手D4</a></span></h3>
+<p><span data-replay-at="game:86">白が黒17石を取った。</span></p>
+<h3><span data-replay-at="game:87"><a href="#replay-board-game" data-replay-ply="87">黒87手C5</a></span></h3>
+<p><span data-replay-at="game:87">黒が取り跡のC5に入り直した。</span></p>
+<h3><span data-replay-at="game:91"><a href="#replay-board-game" data-replay-ply="91">黒91手C4</a></span></h3>
+<p><span data-replay-at="game:91">黒C5・C6・C4がつながる。</span></p>
+<h3><span data-replay-at="game:96"><a href="#replay-board-game" data-replay-ply="96">白96手B5</a></span></h3>
+<p><span data-replay-at="game:96">取り跡の黒三石も取った。</span></p>
+</div>
+<h2>先に黒A3なら、白B5に黒A5で反撃</h2>
+<p>71手目を黒A3に替えると、白B5で黒はアタリになりますが、白A4・B4・B5の三石もアタリです。黒A5でその三石を取ると、左側の黒の呼吸点が増えます。この進行は白B5を選んだ場合の一例です。</p>
+<div data-article-replay="go" data-kifu="a3-first.sgf" data-commentary="a3-first.md">
+<figure id="replay-board-a3-first"><pre><code>   +-------------------+
+9 | x . . x x . . . . |
+8 | o o o o o o o o x |
+7 | o o x x o x x o x |
+6 | o x x o o o x o x |
+5 | x . x x x o x x x |
+4 | . . x . x o o x o |
+3 | x x x x x o . o o |
+2 | x x o o o o o . x |
+1 | x o o . . . o o x |
+   +-------------------+
+     A B C D E F G H J</code></pre><figcaption>検討図の黒73手A5の直後。白A4・B4・B5の三石を取った。</figcaption></figure>
+<h3><span data-replay-at="a3-first:70"><a href="#replay-board-a3-first" data-replay-ply="70">白70手A7</a></span></h3>
+<p><span data-replay-at="a3-first:70">白がまだA5に打っていない局面から始める。</span></p>
+<h3><span data-replay-at="a3-first:71"><a href="#replay-board-a3-first" data-replay-ply="71">検討の黒71手A3</a></span></h3>
+<p><span data-replay-at="a3-first:71">まずA3をつなぎ、白がB5へ来た場合の取り返しを残す。</span></p>
+<h3><span data-replay-at="a3-first:72"><a href="#replay-board-a3-first" data-replay-ply="72">白72手B5</a></span></h3>
+<p><span data-replay-at="a3-first:72">黒の呼吸点はD4だけになるが、白A4・B4・B5もA5だけのアタリになっている。</span></p>
+<h3><span data-replay-at="a3-first:73"><a href="#replay-board-a3-first" data-replay-ply="73">黒73手A5</a></span></h3>
+<p><span data-replay-at="a3-first:73">白三石を取り、左側の黒に新しい呼吸点ができた。</span></p>
+</div>
+<p>実戦では17石を取られた後、黒がC5、C6、C4ともう一度入り、白96手B5でその三石も取られました。先に大きな連を守れるか読む局面と、取られた後で新しい連を作れるか読む局面では、調べる対象が変わります。</p>
+<h2>17点の取り跡で、二眼を作れるか</h2>
+<p>白86手D4の直後、取り跡は最大で横５・縦７の範囲にある17の空点です。周りの大半を囲む白42石には、A9とG3に一つずつ眼があります。もう一つの境界の石、白D4はこの42石とは別の連です。</p>
+<p>白D4を残すと、取り跡で上下左右が白石に接していない空点はC5だけです。白D4を取れたとしても、候補はC5とD4の二つ。両方を眼にするため空けると、C5を囲む側のB5とC6は、D4を囲む石を置く側から分かれます。白42石の壁が残る間、この取り跡で同じ黒の連に独立した二眼は作れません。</p>
+<p>これは取り跡の輪郭から分かる二眼の条件です。セキの有無や、任意の進行で黒を何手で取れるかは別の読みになります。</p>
+
+<h2>取り跡の黒C5に、白C6から打つ</h2>
+<p>黒87手C5の直後は、白がC6から打てば、その後どの合法手で黒が応じても、白の四着手以内にC5の黒石を含む連を取れることを確認しました。白C6への黒の最初の応手はパスを含め35通りです。</p>
+<p>黒がC4に伸びる変化では、白C3と詰めます。検討図では黒が二度パスし、白B5、白D5で黒二石を取りました。実戦の白は最初にD5に打ち、黒C6とC4を加えさせた後、白96手B5で三石を取りました。</p>
+<p>黒87手目でC5に打つ代わりにパスしたらどうなるかも、同じエンジン同士で比べました。どちらも二パスで終わり、黒から見た暫定の点差は同じでした。C5に打つと終局まで12手、パスすると10手。この試行では、打ち込みを控えた方が点差を変えずに早く終えられました。</p>
+<div data-article-replay="go" data-kifu="c6-first.sgf" data-commentary="c6-first.md">
+<figure id="replay-board-c6-first"><pre><code>   +-------------------+
+9 | . o o . . . . o o |
+8 | o o o o o o o o . |
+7 | o o . . o . . o . |
+6 | o . o o o o . o . |
+5 | o o . o . o . . . |
+4 | o o . o . o o . o |
+3 | o . o . . o . o o |
+2 | . . o o o o o o . |
+1 | . o o . . . o o . |
+   +-------------------+
+     A B C D E F G H J</code></pre><figcaption>検討図の白94手D5の直後。黒C5・C4が取られた。</figcaption></figure>
+<h3><span data-replay-at="c6-first:87"><a href="#replay-board-c6-first" data-replay-ply="87">黒87手C5</a></span></h3>
+<p><span data-replay-at="c6-first:87">黒が17石を取られた跡に入った。</span></p>
+<h3><span data-replay-at="c6-first:88"><a href="#replay-board-c6-first" data-replay-ply="88">検討の白88手C6</a></span></h3>
+<p><span data-replay-at="c6-first:88">黒C5の四つの呼吸点から、まずC6を詰める。</span></p>
+<h3><span data-replay-at="c6-first:89"><a href="#replay-board-c6-first" data-replay-ply="89">検討の黒89手C4</a></span></h3>
+<p><span data-replay-at="c6-first:89">黒が下へ伸びる変化を選んだ。</span></p>
+<h3><span data-replay-at="c6-first:90"><a href="#replay-board-c6-first" data-replay-ply="90">検討の白90手C3</a></span></h3>
+<p><span data-replay-at="c6-first:90">黒二石の呼吸点の一つを詰める。</span></p>
+<h3><span data-replay-at="c6-first:92"><a href="#replay-board-c6-first" data-replay-ply="92">検討の白92手B5</a></span></h3>
+<p><span data-replay-at="c6-first:92">黒がパスした場合、残る呼吸点を詰める。</span></p>
+<h3><span data-replay-at="c6-first:94"><a href="#replay-board-c6-first" data-replay-ply="94">検討の白94手D5</a></span></h3>
+<p><span data-replay-at="c6-first:94">黒C5・C4の二石を取った。</span></p>
+</div>
+<details><summary>検証範囲</summary><p>実戦98手と検討図73手を単純コウ・自殺手禁止で合法再生しました。77手目直前の黒B5には、白A3を起点に三手以内の捕獲があります。白は対象連の呼吸点を詰める手だけ、黒はパスを含む全合法手を調べました。黒A3からの全盤の最善手や連の生存、取り跡の侵入がどの場合も失敗するかは未判定です。</p></details>
+</main><footer>きふわらべの囲碁研究</footer></body></html>

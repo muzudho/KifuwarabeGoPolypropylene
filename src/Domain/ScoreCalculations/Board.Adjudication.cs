@@ -18,8 +18,18 @@ public sealed partial class Board
         AdjudicationRules rules = AdjudicationRules.Japanese)
         => AdjudicateCore(budget, maxDepth, maxNodes, rules, tryThreeAttackCapture: false);
 
+    internal AdjudicationReport AdjudicateSgf(TimeSpan budget, AdjudicationRules rules)
+    {
+        var watch = Stopwatch.StartNew();
+        var report = AdjudicateCore(budget, maxDepth: 5, maxNodes: 20000, rules,
+            tryThreeAttackCapture: false, includeLocalMutualCaptures: true);
+        report = ReviewEnclosedEndgame(report, watch, budget);
+        report = ObserveConnectionDefenses(report, watch, budget);
+        return ObserveShortCaptures(report, watch, budget);
+    }
+
     private AdjudicationReport AdjudicateCore(TimeSpan budget, int maxDepth, int maxNodes,
-        AdjudicationRules rules, bool tryThreeAttackCapture)
+        AdjudicationRules rules, bool tryThreeAttackCapture, bool includeLocalMutualCaptures = false)
     {
         if (!Enum.IsDefined(rules)) throw new ArgumentOutOfRangeException(nameof(rules));
         if (budget < TimeSpan.Zero || budget > TimeSpan.FromSeconds(30))
@@ -57,7 +67,15 @@ public sealed partial class Board
                     replacements.Add(target[0], evidence);
             }
         }
+        var localMutualCaptures = includeLocalMutualCaptures ? ObserveLocalMutualCaptures(chains, watch, budget) : null;
         var staticLife = CertifyStaticLife().ToDictionary(c => c.Stones[0]);
+        var twoEyeWalls = new Dictionary<int, HashSet<int>>();
+        foreach (var (_, target) in chains)
+        {
+            if (!HasTwoSinglePointEyes(target)) continue;
+            var wall = target.ToHashSet();
+            foreach (int stone in wall) twoEyeWalls[stone] = wall;
+        }
         var shallowNodes = new Dictionary<int, int>();
         var shallowCaptures = new Dictionary<int, OneAttackCaptureEvidence>();
         if (maxDepth > 2 && nodes < maxNodes / 5)
@@ -116,16 +134,18 @@ public sealed partial class Board
         if (tryThreeAttackCapture && Size == 9 && height == 9 && maxDepth >= 5)
         {
             // 攻撃三着手を、攻撃先手の五手と防御先手の六手で確認する。
-            int ceiling = Math.Min(maxNodes, nodes + maxNodes / 5);
-            foreach (var (color, target) in chains)
+            var candidates = chains.Where(chain => !staticLife.ContainsKey(chain.Stones[0])
+                && !twoEyeWalls.ContainsKey(chain.Stones[0])
+                && NeighborsOfGroup(chain.Stones[0]).Take(4).Count() == 3).ToArray();
+            // 先行探索に最大四分の三を配り、残りを他の連と通常探索に残す。
+            int ceiling = nodes + (maxNodes - nodes) * 3 / 4;
+            for (int index = 0; index < candidates.Length; index++)
             {
                 if (nodes >= ceiling || watch.Elapsed >= budget) break;
-                if (staticLife.ContainsKey(target[0])) continue;
-                int libertyCount = target.SelectMany(Neighbors).Where(point => cells[point] == 0)
-                    .Distinct().Take(4).Count();
-                if (libertyCount != 3) continue;
+                var (color, target) = candidates[index];
                 int start = nodes;
-                if (Probe(color, target, 5, ceiling, defenderDepthLimit: 6).Captured)
+                int chainCeiling = nodes + (ceiling - nodes) / (candidates.Length - index);
+                if (Probe(color, target, 5, chainCeiling, defenderDepthLimit: 6).Captured)
                     threeAttackCaptures.Add(target[0]);
                 shallowNodes[target[0]] = nodes - start;
             }
@@ -136,20 +156,27 @@ public sealed partial class Board
             string status = "Unknown", reason;
             int[][]? vitalRegions = null;
             OneAttackCaptureEvidence? oneAttackCapture = null;
-            if (HasTwoSinglePointEyes(target))
+            string stoneStatus = AdjudicationGroup.UndeterminedStone;
+            string? stoneStatusReason = null;
+            int[]? closedRegion = null;
+            if (twoEyeWalls.ContainsKey(target[0]))
             {
                 status = "AliveByTwoEyes";
+                stoneStatus = AdjudicationGroup.AliveStone;
                 reason = "同じ連に独立した一目の眼が二つある";
             }
             else if (staticLife.TryGetValue(target[0], out var certificate))
             {
                 status = "AliveByStaticRegions";
+                stoneStatus = AdjudicationGroup.AliveStone;
                 reason = "境界連を反復除去しても二つ以上のvital空点領域が残る。自殺禁止下の静的生存十分条件";
                 // 公開JSON用の配列を変更されても、盤面キャッシュの証拠を壊さない。
                 vitalRegions = certificate.VitalRegions.Select(region => (int[])region.Clone()).ToArray();
             }
             else
             {
+                if (watch.Elapsed < budget)
+                    closedRegion = FindClosedDeadRegion(color, target, twoEyeWalls);
                 bool shallow = shallowCaptures.TryGetValue(target[0], out var shallowEvidence);
                 // 防御側がパスを続けると、攻撃の１着手で対象連の呼吸点を減らせるのは最大１つ。
                 // 深さ５の攻撃は最大３着手なので、４呼吸点以上の連はこの段階では保留する。
@@ -168,10 +195,23 @@ public sealed partial class Board
                 else reason = exhausted ? "時間または節点上限"
                     : proof.KoOrCycle ? "コウまたは反復が関係し判定保留"
                     : "探索範囲では確定せず。セキ・生存・死を区別できない";
+                if (closedRegion is not null)
+                {
+                    stoneStatus = AdjudicationGroup.DeadStone;
+                    stoneStatusReason = "領域内の全交点が同じ二眼の相手連に接し、取られた跡でも眼を作れない";
+                }
+                else if (!proof.Captured && watch.Elapsed >= budget)
+                {
+                    stoneStatus = AdjudicationGroup.InterruptedStone;
+                    reason = "時間上限に達したため判定を中断";
+                }
             }
             var replacement = replacements.GetValueOrDefault(target[0]);
             reports.Add(new(color, target, status, reason, nodes - startNodes + shallowNodes.GetValueOrDefault(target[0]), vitalRegions)
             {
+                StoneStatus = stoneStatus,
+                StoneStatusReason = stoneStatusReason,
+                ClosedDeadRegion = closedRegion,
                 ImmediateReplacement = replacement.Immediate,
                 ReplacementAfterOffer = replacement.AfterOffer,
                 OneAttackCapture = oneAttackCapture
@@ -182,6 +222,7 @@ public sealed partial class Board
         {
             ClosedMutualCapture = mutualCapture,
             ClosedSharedLibertiesCapture = sharedLibertiesCapture,
+            LocalMutualCaptures = localMutualCaptures,
             JapaneseRootKo = rootKo
         };
 
@@ -319,6 +360,26 @@ public sealed partial class Board
         }
     }
 
+    // 保守的な死の証明。領域の全交点が同じ二眼の相手連に接するなら、相手は
+    // 自分の二眼を保ったまま領域を埋められる。取った跡への打ち直しでも眼はできない。
+    private int[]? FindClosedDeadRegion(int color, int[] target, Dictionary<int, HashSet<int>> twoEyeWalls)
+    {
+        int boundary = target.SelectMany(Neighbors).FirstOrDefault(point => cells[point] == 3 - color
+            && twoEyeWalls.ContainsKey(point), -1);
+        if (boundary < 0) return null;
+        var wall = twoEyeWalls[boundary];
+        var visited = new HashSet<int> { target[0] };
+        var pending = new Queue<int>();
+        pending.Enqueue(target[0]);
+        while (pending.TryDequeue(out int point))
+        {
+            if (cells[point] == 3 - color || !Neighbors(point).Any(wall.Contains)) return null;
+            foreach (int next in Neighbors(point))
+                if (!wall.Contains(next) && visited.Add(next)) pending.Enqueue(next);
+        }
+        return visited.Order().ToArray();
+    }
+
     // 時間内に確認できた石と空点の組だけを示す。履歴はこの観測の対象外。
     private JapaneseRootKoObservation? ObserveJapaneseRootKo(List<(int Color, int[] Stones)> chains,
         Stopwatch watch, TimeSpan budget)
@@ -342,7 +403,8 @@ public sealed partial class Board
     {
         if (!double.IsFinite(komi)) throw new ArgumentException("invalid komi");
         if (ConsecutivePasses < 2) throw new ArgumentException("game not finished; pass twice");
-        var life = AdjudicateCore(budget, maxDepth: 5, maxNodes: 20000, rules, tryThreeAttackCapture: true);
+        int maxNodes = Size == 9 && height == 9 ? 30000 : 20000;
+        var life = AdjudicateCore(budget, maxDepth: 5, maxNodes, rules, tryThreeAttackCapture: true);
         // CapturableUnderSimpleKoを日本ルールの死石へ勝手に格上げしない。
         // 現在は原盤をそのまま採点し、生死の検討結果を同じ応答に添える。
         FinalScoreReview review;

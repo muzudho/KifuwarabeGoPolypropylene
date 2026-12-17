@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>下辺で３石を取ると、右辺の10石に呼吸点が増える | きふわらべの囲碁研究</title>
+<meta name="description" content="黒F4で白10石の呼吸点が二つに。下辺の白H1・J1を使うと、黒が右辺を先に攻めたときに呼吸点を増やせます。">
+<link rel="canonical" href="https://warabenture.com/go/game-analysis/20261216-2329-gnugo-vs-kifuwarabe/">
+<link rel="stylesheet" href="../../../../articles.css"><link rel="stylesheet" href="/assets/article-data.css"><link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script>
+</head>
+<body data-research-world="go"><header><a href="../../../../index.html">きふわらべの囲碁研究</a></header>
+<main><nav aria-label="パンくず"><a href="../index.html">実戦棋譜分析</a></nav>
+<h1>下辺で３石を取ると、右辺の10石に呼吸点が増える</h1>
+<section class="article-data" aria-label="対局データ"><p>
+<strong>執筆日</strong>　2026-12-16<br>
+<strong>執筆</strong>　Codex<br>
+<strong>対局日時</strong>　<time datetime="2026-12-16T23:29:57+09:00">2026-12-16 23:29（日本時間）</time><br>
+<strong>対局</strong>　黒GNU Go、白きふわらべ<br>
+<strong>対局条件</strong>　CGOS第1716523局、９路、コミ７<br>
+<strong>結果</strong>　97手、黒74点勝ち（CGOS記録）</p></section>
+<p class="lead">黒F4で白10石の呼吸点が二つに。下辺の白H1・J1を使うと、黒が右辺を先に攻めたときに呼吸点を増やせます。</p>
+<p><a href="game.sgf" download>実戦</a> ／ <a href="countercapture.sgf" download>白J1の反撃</a> ／ <a href="black-counters.sgf" download>黒J1の先回り</a>（SGF）</p>
+<h2>右辺に二呼吸、下辺に一呼吸</h2>
+<p>黒65手F4の直後、右辺のG4を含む白10石にはF5とH5が残っています。白が右辺でどちらかを詰めると、残りの一点で黒に11石を取られます。離れた下辺の白G1・G2もアタリで、こちらの呼吸点はH1です。</p>
+<div data-article-replay="go" data-kifu="game.sgf" data-commentary="game.md"><figure><figcaption>実戦65手目の黒F4。右辺と下辺にある白の連を見比べます。</figcaption></figure></div>
+<h2>白H1のあと、黒が右辺を先に攻めたら</h2>
+<p>白66手をH1に替え、黒がF5で右辺をアタリにすると、白J1でH2・J2・J3の黒３石を取れます。空いたH2とJ3が右辺の白10石の呼吸点に加わり、H5を足して三呼吸になります。白66手J1からH1を狙う順もあります。</p>
+<div data-article-replay="go" data-kifu="countercapture.sgf" data-commentary="countercapture.md"><figure><figcaption>白H1、黒F5、白J1。下辺で黒３石を取ると、右辺の白に二つの呼吸点が増えます。</figcaption></figure></div>
+<p>黒には先回りがあります。白H1の直後に黒J1と打てば、黒が下辺の白３石を取ります。白がパスを続ける下の検討では、その後に黒F5・H5で右辺の白10石も取られました。右辺へ直接詰めると反撃があるため、黒にはJ1を先に選ぶ理由があります。</p>
+<div data-article-replay="go" data-kifu="black-counters.sgf" data-commentary="black-counters.md"><figure><figcaption>白H1の直後、黒J1で下辺を取る。続きは白がパスした参考手順です。</figcaption></figure></div>
+<h2>実戦の黒75手の時点では、３つの連がそれぞれ二呼吸</h2>
+<p>実戦の白66手目は上辺のG9。黒69手H1で下辺の白２石が取られました。黒75手D9の後、左の白12石、右の白10石、左下の白７石はいずれも二呼吸です。この時点の白の合法11着点とパスをすべて調べると、黒はどの白手に対しても、それぞれの連を狙えば黒二着以内で取れます。３つを同時に二着で取れるという意味ではなく、狙う連ごとに別の手順です。</p>
+<details><summary>検証条件</summary><p>実戦97手を独立の囲碁ルール実装と隔離したきふわらべで再生しました。黒75手後の捕獲は、最初の白手の後に黒がアタリをかけ、次の白の全合法手とパスに捕獲の応手があることを照合しました。黒が右辺を先に攻める検討で白石が助かるのは、その二着以内の捕獲に対してです。対局全体の最善手や勝敗の変化は未判定です。</p></details>
+</main></body></html>

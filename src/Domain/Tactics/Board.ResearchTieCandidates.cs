@@ -50,10 +50,19 @@ public sealed partial class Board
         if(selected is null)return new(null,Array.Empty<int>(),null,false);
         var best=probe.ResearchRanks.Single(r=>r.Point==selected.Value);
         if(!best.Ordinary)return new(selected,new[]{selected.Value},best.Rank,false);
-        var owners=ProtectedTerritoryOwners();var planned=FindPlannedCornerPoints(color);
+        var owners=ProtectedTerritoryOwners();var planned=PlannedCornerExclusions(color);
         // 線の順位だけを緩め、地・眼・反復・直後の取り返しの検査は同じものを通す。
         int[] preemptiveRescues = includePreemptiveRescues
             ? ResearchPreemptiveRescuePoints(color, selected.Value, TimeSpan.FromMilliseconds(35)) : [];
+        // パスを比較する局面では、二呼吸点に戻る単石の救出も一候補として読む。
+        // 通常順位と単石救出の三呼吸点条件は維持し、既存の合法性と取り返し検査を通す。
+        int? singleRescue = null;
+        if (includePreemptiveRescues && ShouldComparePass(color, selected.Value, best.Rank))
+        {
+            var rescuePoints = FindSafeSingleStoneRescueMoves(color, minimumLiberties: 2);
+            if (rescuePoints.Count == 1 && !rescuePoints.Contains(selected.Value))
+                singleRescue = rescuePoints.Single();
+        }
         var candidates=new List<int>();
         foreach(var entry in probe.ResearchRanks.OrderBy(r=>r.Point))
         {
@@ -62,7 +71,7 @@ public sealed partial class Board
             bool sameRank = entry.Rank.Take(entry.Rank.Length - 1).SequenceEqual(best.Rank.Take(best.Rank.Length - 1));
             bool differsOnlyInLine = preemptiveRescues.Contains(p) && entry.Rank[17] == best.Rank[17]
                 && entry.Rank.Take(16).SequenceEqual(best.Rank.Take(16));
-            if (!entry.Ordinary || !sameRank && !differsOnlyInLine) continue;
+            if (!entry.Ordinary || !sameRank && !differsOnlyInLine && p != singleRescue) continue;
             if(ShouldSkipQuietInvasion(color,p,entry.Rank,owners[p]))continue;
             if(owners[p]==color || planned.Contains(p))continue;
             var trial=ResearchClone();

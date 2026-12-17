@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>二つの連が同じ二呼吸。つなぐと19石がアタリ | ワラベンチャー</title>
+<link rel="stylesheet" href="../../articles.css">
+<link rel="stylesheet" href="/assets/self-play.css">
+<link rel="stylesheet" href="/assets/article-data.css">
+<link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script>
+</head>
+<body data-research-world="go">
+<header><a href="../../index.html">きふわらべの囲碁研究</a></header>
+<main class="self-play-page">
+<nav class="self-play-nav" aria-label="記事の場所"><a href="../../index.html">自己対局分析</a></nav>
+<h1>二つの連が同じ二呼吸。つなぐと19石がアタリ</h1>
+<p class="lead">石がつながると、連は大きくなります。この９路の自己対局では、二つの連をつないだ瞬間に呼吸点が一つになりました。</p>
+<section class="article-data" aria-label="検証データ">
+<p><strong>執筆日</strong>　2026-12-17</p>
+<p><strong>執筆</strong>　Codex</p>
+<p><strong>対局</strong>　2026-12-17、ゲームオアシス ローカルリーグ第３局、９路</p>
+</section>
+<h2>下辺で、石が一つ増えて呼吸点が一つ減る</h2>
+<p>白62手目H2は下辺の白を13石から14石に増やします。黒石を取る手でも外に出る手でもないので、H2にあった呼吸点が一つ減ります。黒がJ3を詰めると呼吸点はG2だけ。白には盤上17か所の合法着点とパスがありますが、そのどれに対しても黒G2で白14石を取れます。</p>
+<div data-article-replay="go" data-kifu="lower-side.sgf" data-commentary="lower-side.md"><figure><figcaption>実戦61〜65手目。下辺の白の呼吸点が三つ、二つ、一つと減ります。</figcaption></figure></div>
+<h2>上辺で、二つの連が呼吸点を共有する</h2>
+<p>白94手目F8の直後、上辺の白には９石の連が二つあります。どちらの呼吸点もD8とD9です。白98手目D9は二つをつなぎますが、両方の呼吸点だったD9を自分で埋めるので、19石が一度にアタリになります。実戦の黒99手目D8で、19石が取られました。</p>
+<div data-article-replay="go" data-kifu="upper-side.sgf" data-commentary="upper-side.md"><figure><figcaption>実戦93〜99手目。左右の白が共有するD8・D9に注目。</figcaption></figure></div>
+<p>黒93手目J5の直後から読み直すと、白F8、D8、D9には黒二着以内で左の白C8を含む連を取る手順があります。白H2、J2、パスでも黒三着以内です。白98手目より前から、上辺は苦しくなっていました。</p>
+<h2>つながずにパスしたら</h2>
+<p>黒97手目H2の直後、白に残るのはD8・D9・パスです。パスなら、黒はD9から攻められます。白D8で黒一石を取れても、黒D9の打ち直しで19石が取られます。白がもう一度パスすれば、黒D8で18石が取られます。この局面では、つなぐか迷う段階までに逃げ道がなくなっていました。</p>
+<div data-article-replay="go" data-kifu="white-passes.sgf" data-commentary="white-passes.md"><figure><figcaption>白98手目をパスに置き換えた検討。白が一石取った直後に取り返されます。</figcaption></figure></div>
+<p>連をつなげるかを見るときは、着手後の呼吸点を数えます。特に、両方が同じ空点を呼吸点にしていると、その一つを埋めてつなぐ手は、つながった連の呼吸点を減らすことがあります。</p>
+<details><summary>棋譜と検証の範囲</summary><p>Game Oasis ローカルリーグ第３局。黒はPolypropylene試験03（Polypropylene 2）、白はPolypropylene試験01（ランダムムーブ）。９路・中国ルール・コミ７、119手で黒74点勝ち。元の棋譜と短い捕獲変化130線と、三着以内の捕獲を確かめた23線を隔離したC#エンジンで再生しました。図は注目局面からの抜粋です。</p><p><a href="game.sgf" download>対局全体の棋譜（SGF）</a></p></details>
+</main>
+</body>
+</html>

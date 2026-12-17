@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>共有二眼を作る一手を、盤の向きを変えて比べる | きふわらべの囲碁研究</title>
+<link rel="stylesheet" href="../../articles.css"><link rel="stylesheet" href="/assets/article-data.css"><link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script>
+</head>
+<body data-research-world="go"><header><a href="../../index.html">きふわらべの囲碁研究</a></header>
+<main><nav aria-label="パンくず"><a href="../index.html">開発の読み物</a></nav>
+<h1>共有二眼を作る一手を、盤の向きを変えて比べる</h1>
+<p class="lead">同じ色の二つの連が眼を共有すると、片方だけを取ることはできない場合があります。その生き判定を着手の優先順位にも使えるか、実戦の黒43手目から試験版同士で続きを打って比べました。</p>
+<section class="article-data" aria-label="検証データ">
+  <p><strong>執筆日</strong>　2026-12-16</p>
+  <p><strong>執筆</strong>　Codex</p>
+  <p><strong>実戦の材料</strong>　CGOS第1716393局、９路、コミ７。黒きふわらべ、白GNU Go。</p>
+  <p><strong>検討棋譜</strong>　<a href="baseline.sgf" download>黒B4から（SGF）</a> ／ <a href="shared.sgf" download>黒C3から（SGF）</a></p>
+</section>
+<h2>黒C3で15石の生存を確認できる</h2>
+<p>実戦の黒43手目はB4でした。C3を打つと、離れた黒連が眼を共有し、現行の生存判定では新しいC3を含む15石を確認できます。この局面で同じ連に二眼を作る候補はD4。共有二眼ができるC3やE3は、その候補には入りません。</p>
+<p>元の向きで試験版同士が二連続パスまで打つと、B4からは黒が18点不利、C3からは28点有利でした。どちらの進行でも、C3が支えることになる元の黒14石は盤上に残りました。</p>
+<div data-article-replay="go" data-kifu="baseline.sgf" data-commentary="baseline.md"><figure><figcaption>実戦の黒B4を固定し、その後を試験版同士で打った比較。</figcaption></figure></div>
+<div data-article-replay="go" data-kifu="shared.sgf" data-commentary="shared.md"><figure><figcaption>黒43手目をC3へ替えた比較。</figcaption></figure></div>
+<h2>盤の向きを変えると、全盤の点差が変わった</h2>
+<p>同じ局面と着手を、盤面ごと回転・反転させました。C3に当たる手はすべての向きで15石の生存を確保しました。以降の着手順には差が出て、４通りのうち３通りでB4に当たる手より黒の最終点差が悪化しました。色を入れ替えても、各向きでの比較結果は同じでした。</p>
+<table><thead><tr><th scope="col">元の盤面からの変換</th><th scope="col">B4に当たる手</th><th scope="col">C3に当たる手</th><th scope="col">C3側の面積差の変化</th></tr></thead><tbody>
+<tr><td>なし</td><td>B4</td><td>C3</td><td>＋46点</td></tr>
+<tr><td>時計回り90度</td><td>D8</td><td>C7</td><td>−２点</td></tr>
+<tr><td>左右反転</td><td>H4</td><td>G3</td><td>−10点</td></tr>
+<tr><td>左右反転後に時計回り90度</td><td>D2</td><td>C3</td><td>−８点</td></tr>
+</tbody></table>
+<p>共有二眼の確認は、生きた石を取り違えないために使います。着手の優先順位への追加は、局所の生存を確保した後に他の場所へどう打てるかも比べて判断します。今回は自動優先を見送りました。</p>
+<details><summary>検証条件</summary><p>同一の隔離版で、固定した黒43手目から１手250ミリ秒までで打ち継ぎました。この表の16試行はすべて二連続パスに達し、時間切れはありませんでした。面積は盤上の石と片色だけが囲む空点から計算し、C3の進行からB4の進行を引きました。CGOSの正式結果、棋力差、日本式の死活認定とは別の比較です。</p></details>
+<p><a href="../../game-analysis/2026/12/20261216-gnugo-1716393/index.html">CGOS第1716393局の実戦分析</a></p>
+</main></body></html>

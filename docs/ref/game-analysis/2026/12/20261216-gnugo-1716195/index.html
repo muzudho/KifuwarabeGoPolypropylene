@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>白の３つの連がアタリ。打てるのはパスだけ | きふわらべの囲碁研究</title>
+<meta name="description" content="右側の白17石、左上の白７石、左下の白11石。それぞれの呼吸点が一つになったとき、白には黒石を取る手も、呼吸点を増やす手も残っていなかった。">
+<link rel="stylesheet" href="../../../../articles.css"><link rel="stylesheet" href="/assets/article-data.css"><link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script>
+</head>
+<body><header><a href="../../../../index.html">きふわらべの囲碁研究</a></header><main>
+<nav aria-label="パンくず"><a href="../../../index.html">実戦棋譜分析</a></nav>
+<h1>白の３つの連がアタリ。打てるのはパスだけ</h1>
+<section class="article-data" aria-labelledby="article-data-title"><h2 id="article-data-title" lang="en">DATA</h2>
+<p><strong>執筆日：</strong>2026-12-16<br><strong>執筆：</strong>Codex（AI Agent）<br>
+<strong>対局日時：</strong><time datetime="2026-12-16T07:04:34+09:00">2026-12-16 07:04:34（日本時間）</time><br>
+<strong>対局：</strong>黒GNU Go 3.7.10-a1、白きふわらべ<br>
+<strong>対局条件：</strong>CGOS第1716195局、９路、コミ７<br>
+<strong>結果：</strong>129手、黒74点勝ち（CGOS記録）<br>
+<strong>棋譜：</strong><a href="game.sgf" download>実戦（SGF）</a> ／ <a href="game.md">解説Markdown</a></p></section>
+<p class="lead">右側の白17石、左上の白７石、左下の白11石。それぞれの呼吸点が一つになったとき、白には黒石を取る手も、呼吸点を増やす手も残っていなかった。</p>
+<h2>打てる場所が盤上からなくなった</h2>
+<p>黒87手C9の直後、盤上には空点が７つ残っていた。白にとって、そのうち６つは自殺手で、D9はコウの即時取り返しになる。この局面で白がパスすると、黒はA9、J5、B1のどこからでも対応する白の連を１手で取れた。実戦では左上、右側、左下の順になった。</p>
+<div data-article-replay="go" data-kifu="game.sgf" data-commentary="game.md">
+<figure id="replay-board"><pre><code>   +-------------------+
+9 | . o X . x x x x x |
+8 | o o o x x x x o x |
+7 | o x o x x o x o o |
+6 | x x o x x o o o o |
+5 | . x x x x x o o . |
+4 | x x o x o x o o o |
+3 | x o o o o x x x o |
+2 | o o o x x . x x o |
+1 | o . o x . x x o o |
+   +-------------------+
+     A B C D E F G H J</code></pre><figcaption>黒87手C9の直後。白はパスだけが合法。</figcaption></figure>
+</div>
+<details><summary>検証範囲</summary><p>全129手を合法再生した。黒87手直後の白の着手は、盤上の全空点とパスを自殺手・単純コウ込みで照合した。CGOSの黒74点勝ちは面積集計と一致した。白がもっと早くどこで生きられたかは未判定。</p></details>
+</main><footer>きふわらべの囲碁研究</footer></body></html>

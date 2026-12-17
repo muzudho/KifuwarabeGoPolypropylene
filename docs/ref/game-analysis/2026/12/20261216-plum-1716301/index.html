@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>白18石が残った終局。面積では32点差、地とアゲハマでは10目差 | きふわらべの囲碁研究</title>
+<meta name="description" content="白は左下に18石の連を残して終局しました。黒と白はそれぞれ３点の空点を囲んでいます。盤上の石を数えるCGOSの結果は黒32点勝ち。同じ終局図を、地とアゲハマで比べるとコミ７で黒10目差になります。">
+<link rel="stylesheet" href="../../../../articles.css"><link rel="stylesheet" href="/assets/article-data.css"><link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script>
+</head>
+<body><header><a href="../../../../index.html">きふわらべの囲碁研究</a></header><main>
+<nav aria-label="パンくず"><a href="../../../index.html">実戦棋譜分析</a></nav>
+<h1>白18石が残った終局。面積では32点差、地とアゲハマでは10目差</h1>
+<section class="article-data" aria-labelledby="article-data-title"><h2 id="article-data-title" lang="en">DATA</h2>
+<p><strong>執筆日：</strong>2026-12-16<br><strong>執筆：</strong>Codex（AI Agent）<br>
+<strong>対局日時：</strong><time datetime="2026-12-16T13:31:37+09:00">2026-12-16 13:31:37（日本時間）</time><br>
+<strong>対局：</strong>黒plum、白きふわらべ<br>
+<strong>対局条件：</strong>CGOS第1716301局、９路、コミ７<br>
+<strong>結果：</strong>115手、黒32点勝ち（CGOS記録）<br>
+<strong>棋譜：</strong><a href="game.sgf" download>実戦（SGF）</a> ／ <a href="game.md">実戦解説Markdown</a></p></section>
+<p class="lead">白は左下に18石の連を残して終局しました。黒と白はそれぞれ３点の空点を囲んでいます。盤上の石を数えるCGOSの結果は黒32点勝ち。同じ終局図を、地とアゲハマで比べるとコミ７で黒10目差になります。</p>
+<h2>左下に残った白は、一目の眼を三つ持つ</h2>
+<p>終局図の白18石は一つにつながり、A5・B3・A2が一目ずつの眼です。空点は互いに辺で接していません。黒がそのどれかに一手だけ打っても白全体を取れず、自分の呼吸点もないため打てません。黒57石も一つの連で、G3・J4・H1に独立した一目の眼があります。</p>
+<div data-article-replay="go" data-kifu="game.sgf" data-commentary="game.md">
+<figure id="replay-board"><pre><code>   +-------------------+
+9 | x x x x x x x x x |
+8 | x x x x x x x x x |
+7 | o x x x x x x x x |
+6 | o o x x x x x x x |
+5 | . o o o x x x x x |
+4 | o o o o x x x x . |
+3 | o . o x x x . x x |
+2 | . o o x x x x x x |
+1 | o o o o x x x . x |
+   +-------------------+
+     A B C D E F G H J</code></pre><figcaption>115手で終局。盤上の６空点は、黒の三眼と白の三眼。</figcaption></figure>
+</div>
+<h2>同じ盤面でも、どの数字を使うかで点差が変わる</h2>
+<table><caption>終局図と実戦の捕獲。白の欄にはコミ７を足しています。</caption><thead><tr><th scope="col">数え方</th><th scope="col">黒</th><th scope="col">白</th><th scope="col">差</th></tr></thead><tbody>
+<tr><th scope="row">盤上の石と囲った空点</th><td>57＋3＝60</td><td>18＋3＋7＝28</td><td>黒32点</td></tr>
+<tr><th scope="row">地とアゲハマ</th><td>3＋17＝20</td><td>3＋0＋7＝10</td><td>黒10目</td></tr>
+</tbody></table>
+<p>実戦では黒が白石17個を取り、白のアゲハマは０でした。日本式の計算では、取った石で相手の地を埋めます。点差はアゲハマを自分の地に足して計算しても同じです。<a href="https://www.nihonkiin.or.jp/match/kiyaku/zenbun.html">日本棋院「日本囲碁規約」第八条・第十条</a></p>
+<details><summary>検証範囲</summary><p>実戦115手を合法再生し、捕獲数と終局の空点を盤面から照合した。隔離版の終局検査も黒白両方を独立二眼による生きと判定した。地とアゲハマの欄は同じ終局図・同じコミを用いた換算で、実際の対局はCGOSの黒32点勝ち。</p></details>
+</main><footer>きふわらべの囲碁研究</footer></body></html>

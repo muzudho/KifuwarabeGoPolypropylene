@@ -29,6 +29,10 @@ public sealed partial class Board
     internal ResearchContinuationChoice? LastResearchContinuationChoice;
     private int? researchPreferredMove;
     private bool researchUseFixedContinuationPolicy;
+    private bool ShouldComparePass(int color, int baseline, int[] rank)
+        => (rank[15] == 1 || rank[11] == 1 || HasShortExtensionCaptureEvidence(color, baseline))
+            && rank[2] == int.MaxValue && rank.Take(8).All(value => value >= 0);
+
     internal ResearchContinuationChoice ResearchChooseContinuation(int color, double komi,
         TimeSpan comparisonBudget, int maxFollowupPlies = 60, Action<int>? completedCheckpoint = null,
         bool includePreemptiveRescues = false)
@@ -38,8 +42,22 @@ public sealed partial class Board
         if (maxFollowupPlies < 0 || maxFollowupPlies > 120)
             throw new ArgumentOutOfRangeException(nameof(maxFollowupPlies));
         var ties = ResearchTiedCandidates(color, includePreemptiveRescues && comparisonBudget > TimeSpan.Zero);
-        bool comparePass = ties.Ordinary && ties.Rank is int[] rank && (rank[15] == 1 || rank[11] == 1 || (ties.Baseline is int baselinePoint && HasShortExtensionCaptureEvidence(color,baselinePoint)))
-            && rank[2] == int.MaxValue && rank.Take(8).All(value => value >= 0);
+        bool narrowedLargeRescue = false;
+        if (includePreemptiveRescues && comparisonBudget > TimeSpan.Zero && ties.Ordinary
+            && ties.Candidates.Length > 8 && ties.Baseline is int ordinaryMove && ties.PreemptiveRescues.Length == 0)
+        {
+            // 大きな連を調べるのは、通常の同順位比較が候補数の上限で見送られる場合だけ。
+            var rescueBudget = TimeSpan.FromMilliseconds(Math.Min(35, comparisonBudget.TotalMilliseconds));
+            var largeRescues = ResearchPreemptiveRescuePoints(color, ordinaryMove, rescueBudget, largeOnly: true)
+                .Intersect(ties.Candidates).ToArray();
+            if (largeRescues is [int rescueMove])
+            {
+                ties = ties with { Candidates = [ordinaryMove, rescueMove], PreemptiveRescues = largeRescues };
+                narrowedLargeRescue = true;
+            }
+        }
+        bool comparePass = ties.Ordinary && ties.Rank is int[] rank && ties.Baseline is int passBaseline
+            && ShouldComparePass(color, passBaseline, rank);
         if (!ties.Ordinary || ties.Candidates.Length > 8 || ties.Candidates.Length < (comparePass ? 1 : 2))
             return new(ties.Baseline, ties.Baseline, false, false, []);
         int?[] firsts = ties.Candidates.Select(p => (int?)p).Concat(comparePass ? new int?[]{null} : Array.Empty<int?>()).ToArray();
@@ -94,7 +112,7 @@ public sealed partial class Board
         catch (TimeoutException) { timedOut = true; }
         finally { generationDeadline = prior; }
         bool all = !timedOut && completed.Count == firsts.Length
-            && (!comparePass || completed.All(branch => branch.Finished));
+            && (!(comparePass || narrowedLargeRescue) || completed.All(branch => branch.Finished));
         return new(ties.Baseline, all ? chosen : ties.Baseline, all, timedOut, completed.ToArray());
     }
 }

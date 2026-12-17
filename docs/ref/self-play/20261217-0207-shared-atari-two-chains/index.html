@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>呼吸点を共有すると、離れた二つの連も一着で取られる | ワラベンチャー</title>
+<link rel="canonical" href="https://warabenture.com/go/self-play/20261217-0207-shared-atari-two-chains/">
+<link rel="stylesheet" href="../../articles.css">
+<link rel="stylesheet" href="/assets/self-play.css">
+<link rel="stylesheet" href="/assets/article-data.css">
+<link rel="stylesheet" href="/assets/commentary-board.css">
+<script type="module" src="/assets/go-board-controls.js"></script>
+</head>
+<body data-research-world="go">
+<header><a href="../../index.html">きふわらべの囲碁研究</a></header>
+<main class="self-play-page">
+<nav class="self-play-nav" aria-label="記事の場所"><a href="../../index.html">自己対局分析</a></nav>
+<h1>呼吸点を共有すると、離れた二つの連も一着で取られる</h1>
+<p class="lead">黒は左上に４石、その下に１石。互いにつながっていませんが、両方の最後の呼吸点がB7なので、白B7で合わせて５石が取られます。</p>
+<section class="article-data" aria-label="対局データ">
+<p><strong>執筆日</strong>　2026-12-17</p><p><strong>執筆</strong>　Codex</p>
+<p><strong>対局</strong>　ゲームオアシスのローカルリーグ第４局、９路、中国ルール、コミ７。黒は試験01のランダムムーブ、白は試験03のPolypropylene 2。</p>
+<p><strong>棋譜保存時刻</strong>　<time datetime="2026-12-17T02:07:50+09:00">2026年12月17日 02:07</time> ／ <strong>結果</strong>　120手、白88点勝ち</p>
+<p><a href="game.sgf" download>対局全体の棋譜</a> ／ <a href="join-at-b7.sgf" download>黒がB7でつなぐ検討</a>（SGF）</p>
+</section>
+<h2>B7を二つの連が頼っている</h2>
+<p>白112手目A6の直後、左上の黒３石にはC8とB7の二呼吸があり、B6の黒１石にはB7しかありません。実戦の黒113手目C8は石を一つ増やしますが、左上の呼吸点をB7だけにします。左上の四つとB6の一つはつながらないまま、同じB7のアタリです。白114手目B7で一度に５石が取れました。</p>
+<div data-article-replay="go" data-kifu="game.sgf" data-commentary="game.md"><figure><figcaption>実戦。左上の４石とB6の１石を取り上げます。</figcaption></figure></div>
+<h2>黒がB7でつなぐと、今度はC8が最後の呼吸点</h2>
+<p>黒113手目には、C8・B7への着手とパスがあります。B7でつなぐと、左上とB6が一つの５石の連になります。残る空点はC8だけで、次の白C8で５石を取れます。黒がパスなら、白B7でまずB6の一石を取れます。左上に残った黒３石もC8だけのアタリです。</p>
+<div data-article-replay="go" data-kifu="join-at-b7.sgf" data-commentary="join-at-b7.md"><figure><figcaption>検討。黒B7でつなぎ、白C8が取ります。</figcaption></figure></div>
+<p>隔離した試験版では、112手目の局面から黒はパスを選びました。黒がC8かB7へ打った検討では、続く白がどちらも５石を取る手を選びました。３局面をそれぞれ回転・反転と黒白の入れ替えで16通りずつ試し、同じ結果でした。</p>
+<details><summary>検証範囲</summary><p>実戦120手と捕獲変化42線を隔離したC#エンジンで再生。黒113手目の合法着点とパスを全て比較しました。前の局面で左上に打ち込んだ石の生死や、対局全体の最善手は調べていません。</p></details>
+</main></body></html>

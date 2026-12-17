@@ -29,10 +29,10 @@ dotnet .\KifuwarabeGoPolypropylene.dll --self-test
 ## SGF の指定局面を死活レビューする
 
 ```powershell
-dotnet run --project KifuwarabeGoPolypropylene -c Release -- --adjudicate-sgf game.sgf 42 japanese
+dotnet run --project KifuwarabeGoPolypropylene -c Release -- --adjudicate-sgf game.sgf 42 japanese --timeout 2.5
 ```
 
-指定手直後の局面を再生し、JSON の `Locations` に連ごとの色・SGF 座標・判定・理由を、`Review` に検証の詳細を出します。`0` は着手前、`last` は主変化の最後の着手です。パスは１手と数え、採点時に最後の着手より後のノードに書かれた除去は適用しません。判定ルールは `japanese`（既定）または `chinese` を指定できます。
+指定手直後の局面を再生し、JSON の `Locations` に連ごとの色・SGF 座標・判定・理由を、`Review` に検証の詳細を出します。`0` は着手前、`last` は主変化の最後の着手です。パスは１手と数え、採点時に最後の着手より後のノードに書かれた除去は適用しません。判定ルールは `japanese`（既定）または `chinese` を指定できます。`--timeout` は死活の探索時間を 0〜30 秒の範囲で指定します。小数も指定でき、既定値は 1 秒です。時間切れまでに得られた結果は JSON に残り、`TimedOut` は `true` になります。
 
 囲碁の SGF（UTF-8・ISO-8859-1、先頭の対局・最初の変化）を読み込みます。SGF の `SZ` に従って縦横それぞれ1〜52路に対応し、`AB`・`AW`・`AE` の配置と範囲指定も再現します。着手の再生にはエンジンの単純コウ・自殺手禁止の処理を使います。`CapturableUnderSimpleKo` は捕獲の根拠、`Unknown` は保留です。棋譜の結果や日本囲碁規約による正式な死石認定は出力しません。
 

@@ -92,5 +92,38 @@ internal static class SgfAdjudicationSelfTest
         check(SgfAdjudication.Run(["--adjudicate-sgf", "file.sgf", "-1"], data, errors) == 1
             && data.ToString().Length == 0 && errors.ToString().Contains("Invalid ply"),
             "SGF adjudication reports invalid ply on stderr");
+
+        string fixture = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(fixture, enclosedEndgame);
+            data.GetStringBuilder().Clear();
+            errors.GetStringBuilder().Clear();
+            int exit = SgfAdjudication.Run(["--adjudicate-sgf", fixture, "last", "chinese", "--timeout", "0"], data, errors);
+            using var timed = System.Text.Json.JsonDocument.Parse(data.ToString());
+            var result = timed.RootElement;
+            var locations = result.GetProperty("Locations").EnumerateArray().ToArray();
+            check(exit == 0 && errors.ToString().Length == 0 && result.GetProperty("TimedOut").GetBoolean()
+                && result.GetProperty("TimeoutSeconds").GetDouble() == 0
+                && locations.Any(group => group.GetProperty("StoneStatus").GetString() == AdjudicationGroup.AliveStone)
+                && locations.Any(group => group.GetProperty("StoneStatus").GetString() == AdjudicationGroup.InterruptedStone),
+                "SGF zero timeout returns confirmed life and interrupted groups in partial JSON");
+
+            data.GetStringBuilder().Clear();
+            errors.GetStringBuilder().Clear();
+            exit = SgfAdjudication.Run(["--adjudicate-sgf", fixture, "last", "--timeout", "0.25"], data, errors);
+            using var fractional = System.Text.Json.JsonDocument.Parse(data.ToString());
+            check(exit == 0 && fractional.RootElement.GetProperty("TimeoutSeconds").GetDouble() == 0.25,
+                "SGF accepts fractional seconds without an explicit rules argument");
+
+            foreach (string invalid in new[] { "NaN", "Infinity", "-0.1", "30.01" })
+            {
+                data.GetStringBuilder().Clear();
+                errors.GetStringBuilder().Clear();
+                check(SgfAdjudication.Run(["--adjudicate-sgf", fixture, "last", "--timeout", invalid], data, errors) == 1
+                    && data.ToString().Length == 0 && errors.ToString().Contains("Timeout must"), "SGF rejects timeout " + invalid);
+            }
+        }
+        finally { File.Delete(fixture); }
     }
 }

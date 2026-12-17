@@ -4,6 +4,8 @@ namespace KifuwarabeGoPolypropylene.ThinkEngine;
 
 public sealed partial class Board
 {
+    internal const int MaximumAdjudicationSeconds = 30;
+
     /// <summary>
     ///     <pre>
     ///         ［日本ルール死活研究］終局盤面から両方の手番で対抗読みする。
@@ -22,21 +24,24 @@ public sealed partial class Board
     {
         var watch = Stopwatch.StartNew();
         var report = AdjudicateCore(budget, maxDepth: 5, maxNodes: 20000, rules,
-            tryThreeAttackCapture: false, includeLocalMutualCaptures: true);
+            tryThreeAttackCapture: false, includeLocalMutualCaptures: true, watch: watch);
         report = ReviewEnclosedEndgame(report, watch, budget);
         report = ObserveConnectionDefenses(report, watch, budget);
-        return ObserveShortCaptures(report, watch, budget);
+        report = ObserveShortCaptures(report, watch, budget);
+        var elapsed = watch.Elapsed;
+        return report with { BudgetExhausted = report.BudgetExhausted || elapsed >= budget,
+            ElapsedMilliseconds = elapsed.TotalMilliseconds };
     }
 
     private AdjudicationReport AdjudicateCore(TimeSpan budget, int maxDepth, int maxNodes,
-        AdjudicationRules rules, bool tryThreeAttackCapture, bool includeLocalMutualCaptures = false)
+        AdjudicationRules rules, bool tryThreeAttackCapture, bool includeLocalMutualCaptures = false, Stopwatch? watch = null)
     {
         if (!Enum.IsDefined(rules)) throw new ArgumentOutOfRangeException(nameof(rules));
-        if (budget < TimeSpan.Zero || budget > TimeSpan.FromSeconds(30))
+        if (budget < TimeSpan.Zero || budget > TimeSpan.FromSeconds(MaximumAdjudicationSeconds))
             throw new ArgumentOutOfRangeException(nameof(budget));
         if (maxDepth < 1 || maxDepth > 12) throw new ArgumentOutOfRangeException(nameof(maxDepth));
         if (maxNodes < 1 || maxNodes > 1000000) throw new ArgumentOutOfRangeException(nameof(maxNodes));
-        var watch = Stopwatch.StartNew();
+        watch ??= Stopwatch.StartNew();
         int nodes = 0;
         bool exhausted = false;
         var reports = new List<AdjudicationGroup>();

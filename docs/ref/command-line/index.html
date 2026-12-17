@@ -36,8 +36,8 @@ quit</code></pre>
     <dl>
       <dt><code>--self-test</code></dt>
       <dd>エンジンの回帰テストを実行して終了します。</dd>
-      <dt><code>--adjudicate-sgf &lt;棋譜.sgf&gt; &lt;手数|last&gt; [japanese|chinese]</code></dt>
-      <dd>SGF の主変化を再生し、指定手直後の死活レビューを JSON で出力します。<code>0</code> は着手前、<code>last</code> は最後の着手です。判定ルールの既定値は <code>japanese</code> です。</dd>
+      <dt><code>--adjudicate-sgf &lt;棋譜.sgf&gt; &lt;手数|last&gt; [japanese|chinese] [--timeout &lt;秒&gt;]</code></dt>
+      <dd>SGF の主変化を再生し、指定手直後の死活レビューを JSON で出力します。<code>0</code> は着手前、<code>last</code> は最後の着手です。判定ルールの既定値は <code>japanese</code> です。<code>--timeout 0.25</code> のように、死活の探索時間を小数の秒で指定できます。範囲は 0〜30 秒で、既定値は 1 秒です。0 秒では静的な判定を返します。時間切れでも判定済みの結果を含む JSON を出力し、<code>TimedOut</code> が <code>true</code> になります。</dd>
       <dt><code>--show-research-options</code></dt>
       <dd>この配備先の研究設定を JSON で表示します。</dd>
       <dt><code>--set-research-option &lt;ID&gt; &lt;値&gt;</code></dt>
@@ -46,7 +46,7 @@ quit</code></pre>
       <dd>研究用の対局を実行し、出力先へ <code>games.jsonl</code> と <code>summary.json</code> を書きます。ファイルは上書きされるため、試行ごとに新しい <code>--output</code> を指定します。</dd>
     </dl>
     <pre><code>.\KifuwarabeGoPolypropylene.exe --self-test
-.\KifuwarabeGoPolypropylene.exe --adjudicate-sgf .\game.sgf 42 japanese
+.\KifuwarabeGoPolypropylene.exe --adjudicate-sgf .\game.sgf 42 japanese --timeout 2.5
 .\KifuwarabeGoPolypropylene.exe --show-research-options
 .\KifuwarabeGoPolypropylene.exe --set-research-option MaxThinkingTimePerMoveSeconds 0.5
 .\KifuwarabeGoPolypropylene.exe --lesson-cycle --games 2 --seed 1 --board-size 9 --time-limit 30 --self-play-only --output .\trial-001</code></pre>

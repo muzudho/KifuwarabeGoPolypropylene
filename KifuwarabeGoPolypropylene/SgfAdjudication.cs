@@ -6,28 +6,40 @@ namespace KifuwarabeGoPolypropylene.ThinkEngine;
 
 internal static class SgfAdjudication
 {
-    internal const string Usage = "--adjudicate-sgf <file.sgf> <ply|last> [japanese|chinese]";
+    internal const string Usage = "--adjudicate-sgf <file.sgf> <ply|last> [japanese|chinese] [--timeout <seconds>]";
     private const string Coordinates = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
     internal static int Run(string[] args, TextWriter output, TextWriter error)
     {
         try
         {
-            if (args.Length is < 3 or > 4 || args[0] != "--adjudicate-sgf")
+            if (args.Length < 3 || args[0] != "--adjudicate-sgf")
                 throw new ArgumentException(Usage);
             int? ply = args[2] == "last" ? null : Number(args[2], "ply");
-            var rules = (args.Length == 3 ? "japanese" : args[3].ToLowerInvariant()) switch
+            int next = 3;
+            var rules = AdjudicationRules.Japanese;
+            if (next < args.Length && args[next] != "--timeout")
+                rules = args[next++].ToLowerInvariant() switch
+                {
+                    "japanese" => AdjudicationRules.Japanese,
+                    "chinese" => AdjudicationRules.Chinese,
+                    _ => throw new ArgumentException(Usage)
+                };
+            double timeoutSeconds = 1;
+            if (next < args.Length)
             {
-                "japanese" => AdjudicationRules.Japanese,
-                "chinese" => AdjudicationRules.Chinese,
-                _ => throw new ArgumentException(Usage)
-            };
+                if (args[next..] is not ["--timeout", var value]) throw new ArgumentException(Usage);
+                if (!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out timeoutSeconds) ||
+                    !double.IsFinite(timeoutSeconds) || timeoutSeconds < 0 || timeoutSeconds > Board.MaximumAdjudicationSeconds)
+                    throw new ArgumentException($"Timeout must be between 0 and {Board.MaximumAdjudicationSeconds} seconds. Use a decimal point.");
+            }
+            var budget = TimeSpan.FromSeconds(timeoutSeconds);
             var bytes = File.ReadAllBytes(args[1]);
             string text;
             try { text = new UTF8Encoding(false, throwOnInvalidBytes: true).GetString(bytes); }
             catch (DecoderFallbackException) { text = Encoding.Latin1.GetString(bytes); }
             var (board, width, height, move) = Position(text, ply);
-            var review = board.AdjudicateSgf(TimeSpan.FromSeconds(1), rules);
+            var review = board.AdjudicateSgf(budget, rules);
             var locations = review.Groups.Select(group => new
             {
                 group.Color,
@@ -37,7 +49,11 @@ internal static class SgfAdjudication
                 group.StoneStatusReason,
                 group.Reason
             });
-            output.WriteLine(JsonSerializer.Serialize(new { Width = width, Height = height, Ply = move, Review = review, Locations = locations }));
+            output.WriteLine(JsonSerializer.Serialize(new
+            {
+                Width = width, Height = height, Ply = move, Review = review, Locations = locations,
+                TimeoutSeconds = timeoutSeconds, TimedOut = review.ElapsedMilliseconds >= budget.TotalMilliseconds
+            }));
             return 0;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException)
